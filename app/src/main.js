@@ -32,7 +32,7 @@ import { openExerciseSheet } from './exercise-view.js';
 import {
   initBarcodeView, openBarcodeScanner, closeBarcodeScanner,
 } from './barcode-scan.js';
-import { loadModelBytes, MODEL_CACHE } from './model-cache.js';
+import { saveModel, modelsSaved, MODELS } from './model-cache.js';
 import { openBarcodeDb, warmBarcodeDb } from './barcode-db.js';
 import { hydrateIcons } from './icons.js';
 import { confidenceLevel, confidenceNeedsReview } from './confidence.js';
@@ -66,9 +66,9 @@ addEventListener('online', updateOffline);
 addEventListener('offline', updateOffline);
 updateOffline();
 
-if ('serviceWorker' in navigator && !import.meta.env.DEV) {
-  navigator.serviceWorker.register('/sw.js');
-}
+/** Save the app itself for offline use. Does nothing once that has worked. */
+const registerApp = () => (import.meta.env.DEV ? undefined : navigator.serviceWorker?.register('/sw.js'));
+registerApp()?.catch((err) => console.warn('app not saved for offline use', err));
 
 // ---------------------------------------------------------------------------
 // Nutrition data (small JSONs, loaded eagerly)
@@ -92,23 +92,23 @@ let workerReady = null;
 let rpcId = 0;
 const pending = new Map();
 
+/** A worker error in words the user can act on: a missing model names only a file. */
+const workerError = (m) => new Error(m.unavailable
+  ? 'This needs a model that is not on this device yet. Go online once, then use Settings → Offline models → Download all models.'
+  : m.message);
+
 function ensureWorker() {
   if (workerReady) return workerReady;
   worker = new InferenceWorker();
   workerReady = new Promise((resolve, reject) => {
-    const fail = (cause) => {
-      // Offline with models never downloaded surfaces as a bare "Failed to
-      // fetch"; say what is missing and how to get it instead.
-      const err = navigator.onLine ? cause : new Error(
-        'Photo analysis needs its models on this device first. Connect once, then use Settings → Offline models → Download all models.',
-        { cause },
-      );
+    const fail = (err) => {
       // Clear the memo so a network blip during the first download does not
       // leave the app permanently broken until a reload.
       workerReady = null;
       worker?.terminate();
       worker = null;
       state.imageEncoded = false;
+      setModelStatus(null);
       for (const { reject: rej } of pending.values()) rej(err);
       pending.clear();
       reject(err);
@@ -128,11 +128,12 @@ function ensureWorker() {
         // interim notification, not the RPC result — must not resolve pending
         setSpinner(`Scanning the plate… ${m.done}/${m.total}`);
       } else if (m.type === 'error' && m.id == null) {
-        fail(new Error(m.message));
+        fail(workerError(m));
       } else if (pending.has(m.id)) {
         const { resolve: res, reject: rej } = pending.get(m.id);
         pending.delete(m.id);
-        if (m.type === 'error') rej(new Error(m.message)); else res(m);
+        setModelStatus(null); // whatever it had to download first is over
+        if (m.type === 'error') rej(workerError(m)); else res(m);
       }
     };
     worker.onerror = (e) => fail(new Error(e.message || 'inference worker crashed'));
@@ -454,18 +455,7 @@ async function runPortionEstimation(point) {
     if (point) {
       if (!state.seg || point) {
         setSpinner(state.imageEncoded ? 'Refining portion…' : 'Measuring portion…');
-        const detectPlate = !state.imageEncoded;
-        const m = await rpcImage({
-          type: 'segment',
-          image: detectPlate ? rawToMsg(raw) : undefined,
-          detectPlate,
-          points: [point],
-        });
-        state.imageEncoded = true;
-        // Only a run that actually looked for a plate may set it — and when one
-        // did look, "no plate" is an answer, not a reason to keep the old one.
-        if (detectPlate) state.plate = m.plate ?? null;
-        state.seg = { mask: new Uint8Array(m.mask), areaPx: m.areaPx };
+        state.seg = await segmentAt(point);
         drawOverlay();
       }
       const estimator = new PortionEstimator({ plateDiameterCm: plateCm() });
@@ -484,11 +474,29 @@ async function runPortionEstimation(point) {
   } catch (err) {
     console.warn('portion estimation failed, using serving prior', err);
     const s = prior.servingG ?? 250;
-    state.portion = { grams: s, low: Math.round(s / 2), high: Math.round(s * 2), method: 'serving-prior' };
+    state.portion = {
+      grams: s, low: Math.round(s / 2), high: Math.round(s * 2), method: 'serving-prior', failed: err.message,
+    };
   } finally {
     setSpinner(null);
   }
   renderPortion();
+}
+
+/** Outline whatever is under a tap. The worker needs the photo once, so the first tap sends it. */
+async function segmentAt(point) {
+  const first = !state.imageEncoded;
+  const m = await rpcImage({
+    type: 'segment',
+    image: first ? rawToMsg(state.raw) : undefined,
+    detectPlate: first,
+    points: [point],
+  });
+  state.imageEncoded = true;
+  // Only a run that actually looked for a plate may set it — and when one
+  // did look, "no plate" is an answer, not a reason to keep the old one.
+  if (first) state.plate = m.plate ?? null;
+  return { mask: new Uint8Array(m.mask), areaPx: m.areaPx, bbox: m.bbox };
 }
 
 const plateCm = () => Number(localStorage.getItem('plateCm') ?? 26);
@@ -535,6 +543,7 @@ $('overlay-canvas').addEventListener('click', async (e) => {
     if (state.candidates.length) await selectFood(state.candidates[0].id, { point: { x, y } });
   } catch (err) {
     console.error(err);
+    showError(`Could not read that spot: ${err.message}`);
   } finally {
     setSpinner(null);
   }
@@ -542,9 +551,9 @@ $('overlay-canvas').addEventListener('click', async (e) => {
 
 async function addMealItemAt(x, y) {
   setSpinner('Adding that item…');
+  $('nonfood-warning').hidden = true;
   try {
-    const m = await rpcImage({ type: 'segment', points: [{ x, y }] }); // image already encoded
-    const region = { mask: new Uint8Array(m.mask), areaPx: m.areaPx, bbox: m.bbox };
+    const region = await segmentAt({ x, y });
     if (!region.bbox) return;
     // Same crop the automatic pass uses, from the same helper — tapping a spot
     // should not name it differently from finding it.
@@ -563,6 +572,7 @@ async function addMealItemAt(x, y) {
     renderMeal();
   } catch (err) {
     console.error(err);
+    showError(`Could not add that dish: ${err.message}`);
   } finally {
     setSpinner(null);
   }
@@ -626,7 +636,9 @@ function renderPortion() {
   } else {
     methodTag.textContent = 'typical serving';
     methodTag.className = 'tag warn';
-    $('portion-note').textContent = 'No plate found for scale — showing a typical serving. Adjust to match your portion.';
+    $('portion-note').textContent = p.failed
+      ? `Could not measure this one, so it is a typical serving. ${p.failed}`
+      : 'No plate found for scale — showing a typical serving. Adjust to match your portion.';
   }
   const item = { id: state.selectedId, grams: currentGrams() };
   fill($('single-portion-control'), portionControl(item, foodById(state.selectedId), (_changed, unit) => {
@@ -1195,31 +1207,37 @@ $('restore-file').onchange = async (event) => {
 };
 
 
-const PREFETCH_URLS = [
-  '/models/swin-food101/onnx/model_int8.onnx',
-  '/models/swin-food101/config.json',
-  '/models/mobileclip-s2/onnx/vision_model_fp16.onnx',
-  '/models/slimsam/onnx/vision_encoder_quantized.onnx',
-  '/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx',
-  '/data/nutrition-db.json', '/data/vocabulary.json',
-  '/data/label-embeddings.json', '/data/label-embeddings.bin',
-];
+/** Resolves once the app itself opens offline, finishing an install a weak network cut short. */
+async function appSaved() {
+  if (import.meta.env.DEV) return; // the dev server has no service worker
+  const reg = await registerApp();
+  const sw = reg?.installing ?? reg?.waiting;
+  if (sw && !reg.active) {
+    await new Promise((done) => sw.addEventListener('statechange', () => {
+      if (sw.state === 'activated' || sw.state === 'redundant') done();
+    }));
+  }
+  if (!reg?.active) throw new Error('the app itself could not be saved');
+}
 
 /**
- * Download-and-cache all model assets into Cache Storage, directly from the
- * page. Deliberately NOT delegated to the service worker: SWs are terminated
- * by the browser mid-download on ~100 MB files, and page-side caching also
- * works on the very first visit before the SW controls the page.
+ * Save the app and all model files into Cache Storage, directly from the page;
+ * rejects if any of them could not be kept. Deliberately NOT delegated to the
+ * service worker: SWs are terminated by the browser mid-download on ~100 MB
+ * files, and page-side caching also works on the very first visit before the
+ * SW controls the page.
  */
 let prefetchRun = null;
 function swPrefetch(onProgress) {
   prefetchRun ??= (async () => {
+    const files = Object.values(MODELS);
     try {
-      for (let i = 0; i < PREFETCH_URLS.length; i++) {
-        await loadModelBytes(PREFETCH_URLS[i], (loaded, total) => {
-          onProgress?.((i + (total ? loaded / total : 0)) / PREFETCH_URLS.length);
+      await appSaved();
+      for (const [i, url] of files.entries()) {
+        await saveModel(url, (loaded, total) => {
+          onProgress?.((i + (total ? loaded / total : 0)) / files.length);
         });
-        onProgress?.((i + 1) / PREFETCH_URLS.length);
+        onProgress?.((i + 1) / files.length);
       }
     } finally {
       prefetchRun = null;
@@ -1246,19 +1264,20 @@ async function refreshBarcodeDbStatus() {
       : 'Barcodes: the offline table downloads the next time you are online.';
   }
 }
-dataReady.then(() => (globalThis.requestIdleCallback ?? setTimeout)(() => {
-  if (navigator.onLine) warmBarcodeDb().catch(() => {});
-}));
+const saveBarcodes = () => { if (navigator.onLine) warmBarcodeDb().catch(() => {}); };
+dataReady.then(() => (globalThis.requestIdleCallback ?? setTimeout)(saveBarcodes));
+// An update has just taken over, and may have brought a new table.
+navigator.serviceWorker?.addEventListener('controllerchange', saveBarcodes);
+// Whatever the first visit could not download gets another chance.
+addEventListener('online', () => { registerApp()?.catch(() => {}); saveBarcodes(); });
 
-/** Say so when every model is already cached, instead of offering a download. */
+/** Say so when photo analysis already works offline, instead of offering a download. */
 async function refreshPrefetchButton() {
   const btn = $('btn-prefetch');
   if (prefetchRun) return;
   try {
-    const cache = await caches.open(MODEL_CACHE);
-    // Only the model binaries: the data files are precached by the shell too.
-    const hits = await Promise.all(PREFETCH_URLS.filter((u) => u.endsWith('.onnx')).map((u) => cache.match(u)));
-    const ready = hits.every(Boolean);
+    const reg = await navigator.serviceWorker?.getRegistration();
+    const ready = !!reg?.active && await modelsSaved(Object.values(MODELS));
     btn.disabled = ready;
     btn.textContent = ready ? 'Available offline' : 'Download all models';
   } catch { /* Cache Storage unavailable: leave the button as it is */ }

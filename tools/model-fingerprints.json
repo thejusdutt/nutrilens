@@ -1,0 +1,10 @@
+{
+  "cache": "nutrilens-models-v1",
+  "files": {
+    "/models/swin-food101/onnx/model_int8.onnx": "e4ee9f777bd3c25c73e4822cd5a3f0442bf6f74bb7da2a301b4d0056208704e4",
+    "/models/swin-food101/config.json": "6a5aca5f46b61c07e36521af58fd67ec6c4c7318b319db3c2e01fa7908fa7d26",
+    "/models/mobileclip-s2/onnx/vision_model_fp16.onnx": "e011629d1490897f039fd8fbf1d6c677a03e0ffd1b5cea7cec5099bd8fea9476",
+    "/models/slimsam/onnx/vision_encoder_quantized.onnx": "cce23c7b2e5d4f330932738fb67ba518e04b0d99ccdd1cccd22a7da4e01f2971",
+    "/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx": "cb90b279f549d2cab7fd6e20c38522438c65d84bdcca3d2a764cff7d857fdce2"
+  }
+}

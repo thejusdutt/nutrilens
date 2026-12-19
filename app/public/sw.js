@@ -7,10 +7,10 @@
  *  - Models + data (large, immutable per release): runtime cache-first into a
  *    separate cache; fetched lazily by the inference worker (with progress UI)
  *    or eagerly via Settings → "Download all models".
- *  - Navigations fall back to the cached shell when offline.
+ *  - Navigations are always answered with the saved page.
  */
 
-/** Stamped from the precached file contents by tools/postbuild.mjs. */
+/** Stamped from this file and the precached file contents by tools/postbuild.mjs. */
 const SHELL_VERSION = '__NUTRILENS_SHELL_VERSION__';
 /**
  * Stamped from app/src/model-cache.js by tools/postbuild.mjs. Models are
@@ -19,13 +19,20 @@ const SHELL_VERSION = '__NUTRILENS_SHELL_VERSION__';
 const MODEL_CACHE = '__NUTRILENS_MODEL_CACHE__';
 const SHELL_CACHE = `nutrilens-shell-${SHELL_VERSION}`;
 
+/**
+ * Everything the app needs to run with no network, and nothing it does not:
+ * one missing file fails the install. tools/postbuild.mjs fails the build when
+ * a file in it is neither here nor on its list of files the app never loads.
+ */
 const SHELL_ASSETS = [
+  // The page. Never '/index.html': Cloudflare Pages answers that with a
+  // redirect to '/', and a browser refuses to open a page from a saved redirect.
   '/',
-  '/index.html',
   '/manifest.webmanifest',
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
+  '/icons/icon-512-maskable.png',
   '/assets/index.js',
   '/assets/index.css',
   // The type system is not decoration: without these the app falls back to a
@@ -35,10 +42,6 @@ const SHELL_ASSETS = [
   '/fonts/martian-mono.woff2',
   '/assets/inference-worker.js',
   // ONNX Runtime web runtime (needed to run any model offline)
-  '/ort/ort-wasm-simd-threaded.wasm',
-  '/ort/ort-wasm-simd-threaded.mjs',
-  '/ort/ort-wasm-simd-threaded.jsep.wasm',
-  '/ort/ort-wasm-simd-threaded.jsep.mjs',
   '/ort/ort-wasm-simd-threaded.asyncify.wasm',
   '/ort/ort-wasm-simd-threaded.asyncify.mjs',
   // Small data files
@@ -56,17 +59,44 @@ const SHELL_ASSETS = [
   '/data/barcodes.json',
 ];
 
+/**
+ * Every version up to December 2026 saved the page as '/index.html', redirect
+ * included, so on Cloudflare Pages the app opened once and never again. This
+ * version replaces it only when all of it is here: 6 seconds on a fast line, 24
+ * at 4 Mbit/s, and nobody looks at an error page that long. So first save the
+ * old page again without the redirect. That needs no download: the old version
+ * opens on the next visit, and this one arrives while it is in use.
+ */
+async function mendOldPages() {
+  for (const name of await caches.keys()) {
+    if (!name.startsWith('nutrilens-shell-')) continue;
+    const cache = await caches.open(name);
+    const page = await cache.match('/index.html');
+    if (page?.redirected) {
+      // The headers stay: without them the page loses its threads.
+      await cache.put('/index.html', new Response(await page.blob(), { headers: page.headers }));
+    }
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
+    await mendOldPages().catch(() => {}); // an old page beyond repair must not stop the new version
     const cache = await caches.open(SHELL_CACHE);
-    // allSettled: optional files (e.g. jsep variants across ORT versions) may 404.
-    // `reload` prevents a new shell cache being populated from a stale HTTP cache.
-    await Promise.allSettled(SHELL_ASSETS.map(async (url) => {
-      const request = new Request(url, { cache: 'reload' });
-      const response = await fetch(request);
-      if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+    const saves = await Promise.allSettled(SHELL_ASSETS.map(async (url) => {
+      // Already saved by an attempt at this same version that a weak network cut
+      // short. The cache is named after its contents, so the file is still right.
+      if (await cache.match(url)) return;
+      // `reload` prevents a new shell cache being populated from a stale HTTP cache.
+      const response = await fetch(new Request(url, { cache: 'reload' }));
+      if (!response.ok || response.redirected) throw new Error(`${url}: HTTP ${response.status}`);
       await cache.put(url, response);
     }));
+    // All or nothing. A version that is missing a file must not replace the one
+    // before it: activating deletes the old files, and offline there is nowhere
+    // to get them back from. The browser tries again on the next visit.
+    const failed = saves.find((save) => save.status === 'rejected');
+    if (failed) throw failed.reason;
     await self.skipWaiting();
   })());
 });
@@ -83,9 +113,9 @@ self.addEventListener('activate', (event) => {
 });
 
 // NOTE: model prefetching is intentionally done page/worker-side via the
-// Cache API (see app/src/main.js swPrefetch and the inference worker's
-// fetchWithProgress): browsers terminate service workers mid-download on
-// ~100 MB files, so the SW's job here is only to *serve* the caches.
+// Cache API (see app/src/model-cache.js): browsers terminate service workers
+// mid-download on ~100 MB files, so the SW's job here is only to *serve* the
+// caches.
 
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
@@ -105,11 +135,9 @@ self.addEventListener('fetch', (event) => {
     }
     return;
   }
-  // SPA navigations → shell.
+  // The app is one page, whatever path it was opened under.
   if (event.request.mode === 'navigate') {
-    event.respondWith(
-      cacheFirst(SHELL_CACHE, new Request('/index.html')).catch(() => fetch(event.request)),
-    );
+    event.respondWith(cacheFirst(SHELL_CACHE, new Request('/')));
     return;
   }
   event.respondWith(cacheFirst(SHELL_CACHE, event.request));
@@ -120,6 +148,6 @@ async function cacheFirst(cacheName, request) {
   const hit = await cache.match(request, { ignoreSearch: true });
   if (hit) return hit;
   const res = await fetch(request);
-  if (res.ok) cache.put(request, res.clone());
+  if (res.ok && !res.redirected) cache.put(request, res.clone());
   return res;
 }

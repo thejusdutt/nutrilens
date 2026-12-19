@@ -5,7 +5,7 @@ that ships; only the dataset fetch in layer 6 needs the network.
 
 ## 1. Unit tests — "is the math right?" (`npm test`)
 
-308 vitest cases in 20 files, across every package plus the app:
+373 vitest cases in 28 files, across every package plus the app:
 
 - **image-preprocess** (13): resize correctness (solid-colour invariance, seam
   interpolation, aspect preservation), crop/pad geometry, tensor normalization
@@ -36,7 +36,8 @@ that ships; only the dataset fetch in layer 6 needs the network.
   (no shipped file names an external origin).
 - **claude-nutrition** (14): the build-time estimate/cross-verify/adjudicate
   logic — Atwater and range validation, fat reconciliation, agreement scoring.
-- **app** (36): the tick-scale readout, the icon set, serving wording.
+- **app** (68): the tick-scale readout, the icon set, serving wording, and what
+  keeps the app working offline (the service worker, saved models, the barcode table).
 - **provenance** (8): every shipped per-100 g value traced back to the FNDDS
   CSVs, or to the recorded overlay for a corrected food. Skips itself when
   `tools/data/` is absent.
@@ -133,12 +134,36 @@ micronutrient rows, analysed at 1280, service worker active. It then taps
 *Split the plate* and asserts that path still reaches the plate card (2 dishes,
 500 kcal) — opt-in behaviour that no browser test would otherwise touch — PASS.
 
-`npm run test:offline` proves the offline claim: prefetch the models online →
-force the browser fully offline (CDP emulation) → reload → the shell serves from
-cache → a complete analysis succeeds with zero network. Verified: PASS
-("Beignets, 473 kcal" offline).
+`npm run test:offline` proves the offline claim. It installs the app, opens it a
+second time, downloads the models, then closes Chrome and opens it again with
+every host name unresolvable. The app has to open, draw every screen, resolve a
+barcode, analyse a photo and split its plate.
 
-Both read the figure off whichever card is on screen, and **not** with `??`.
+It serves the build the way Cloudflare Pages does, and takes a URL, because the
+host is part of the result: `node eval/offline-test.mjs
+https://nutrilens-e4o.pages.dev` after a deploy. The live app once opened on the
+first visit and never again. Pages redirects `/index.html` to `/`, the service
+worker had saved that redirect, and a browser will not open a page from one. No
+local server redirected, so every local test passed.
+
+Cutting the network by restarting Chrome is deliberate too. DevTools' offline
+switch covers the page but not its service worker, which then quietly fetches
+whatever was never saved.
+
+`npm run test:offline-failures` breaks one thing at a time and checks that the
+app still opens and still tells the truth: an update that loses a file, a first
+visit that does, a new barcode table that has not arrived, a model that fails to
+download once, a full disk, an Android phone without Google's barcode library,
+a phone that an old version locked out.
+`app/test/offline.test.js` checks the same rules without a browser, in
+milliseconds. Use `--only <regex>` to run some of the scenarios; the two that
+read photos take over a minute, the rest about twenty seconds.
+
+The build itself is the first check: `tools/postbuild.mjs` fails when a file in
+it would be missing offline, or when a model changed but the name it is saved
+under did not.
+
+Smoke and offline both read the figure off whichever card is on screen, and **not** with `??`.
 The plate card's elements exist in the document even when it is hidden, so
 `plate-kcal ?? kcal-value` answers "0" the moment one dish became the default —
 which is exactly what happened. Smoke failed on it; the offline test did not,
@@ -150,7 +175,8 @@ numbers differ from the 440 kcal recorded before: same food, measured off a
 larger canvas. The whole-image label is unaffected — 100% beignets at either
 size.
 
-All four browser layers share port 5199 and **reuse whatever is already serving
+The offline tests start their own server on a free port. The other browser layers
+share port 5199 and **reuse whatever is already serving
 it** rather than starting a second one, so run them one at a time. The catch is
 that killing one of these scripts on Windows leaves its `vite preview` behind —
 the child outlives the shell that spawned it. The next run then silently reuses

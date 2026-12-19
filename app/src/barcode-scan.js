@@ -4,8 +4,8 @@
  * Two decoders, in order of preference:
  *   1. BarcodeDetector — native, GPU-assisted, present on Android Chrome.
  *   2. @nutrilens/barcode — our own EAN/UPC scanline decoder, everywhere else
- *      (desktop browsers, every iOS browser). A scanner that only works on some
- *      phones is not a feature.
+ *      (desktop browsers, every iOS browser), and wherever the native one finds
+ *      nothing. A scanner that only works on some phones is not a feature.
  *
  * Product data comes from the bundled table (app/src/barcode-db.js, built
  * from Open Food Facts at release time), so a scan needs no network. Whatever
@@ -23,6 +23,13 @@ let stream = null;
 let running = false;
 let detector = null;
 let navigate = () => {};
+
+/**
+ * Frames the native detector gets to itself, about two seconds. On Android it
+ * runs on a library that Google Play downloads on first use, and until that has
+ * happened it reports an empty frame rather than an error — offline, forever.
+ */
+const NATIVE_HEAD_START = 15;
 
 /** Does this browser have a native detector that can read product codes? */
 async function nativeDetector() {
@@ -85,12 +92,15 @@ async function scanLoop(video, native, ctx) {
     if (!video.videoWidth) continue;
     frames++;
     let hit = null;
-    try {
-      if (native) {
+    if (native) {
+      try {
         const codes = await native.detect(video);
         const first = codes.find((c) => isValidBarcode(c.rawValue));
         if (first) hit = { code: first.rawValue, format: first.format };
-      } else {
+      } catch { /* not ready yet, or not working at all: ours joins in below */ }
+    }
+    if (!hit && (!native || frames > NATIVE_HEAD_START)) {
+      try {
         // Sample the middle band at a modest width: barcodes are wide and short,
         // and full-resolution frames waste time without helping the decode.
         const w = Math.min(960, video.videoWidth);
@@ -99,8 +109,8 @@ async function scanLoop(video, native, ctx) {
         ctx2d.drawImage(video, 0, Math.round((video.videoHeight - h / (w / video.videoWidth)) / 2),
           video.videoWidth, Math.round(video.videoHeight * 0.5), 0, 0, w, h);
         hit = decodeImage(ctx2d.getImageData(0, 0, w, h), { rows: 25 });
-      }
-    } catch { /* keep scanning */ }
+      } catch { /* keep scanning */ }
+    }
 
     if (hit) {
       if (navigator.vibrate) navigator.vibrate(40);
@@ -124,8 +134,10 @@ export async function handleCode(barcode, ctx) {
   if (cached) { openProduct(cached, barcode, ctx, 'from your device'); return; }
 
   let bundled = null;
+  let reason = 'This product is not in the offline table yet. Create it once from the label and it will be found next time.';
   try { bundled = await bundledProduct(barcode); } catch (err) {
-    toast(`Offline barcode table unavailable: ${err.message}`, { ms: 5000 });
+    console.warn('barcode table unavailable', err);
+    reason = 'The barcode table is not on this device yet; it downloads the next time you are online. You can also create this food from its label.';
   }
   if (bundled) {
     await rememberProduct(barcode, bundled);
@@ -134,7 +146,7 @@ export async function handleCode(barcode, ctx) {
     return;
   }
 
-  openUnknown(barcode, ctx, 'This product is not in the offline table yet. Create it once from the label and it will be found next time.');
+  openUnknown(barcode, ctx, reason);
 }
 
 /** Found it: show what we know, then hand over to the normal food detail sheet. */

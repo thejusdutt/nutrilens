@@ -9,7 +9,7 @@
  *   ← { type:'recognized', id, result }
  *   → { type:'segment', id, image?:{...}, points:[{x,y,label}], detectPlate:boolean }
  *   ← { type:'segmented', id, mask:ArrayBuffer, width, height, areaPx, areaFraction, iou, bbox, plate }
- *   ← { type:'error', id?, message }
+ *   ← { type:'error', id?, message, unavailable:boolean }   (unavailable: a model is not on this device)
  */
 import * as ort from 'onnxruntime-web/webgpu';
 import {
@@ -18,7 +18,7 @@ import {
 import { SlimSamSegmenter } from '@nutrilens/food-segmentation';
 import { detectPlateEllipse } from '@nutrilens/portion-estimator';
 import { proposeRegions } from '@nutrilens/plate-analyzer';
-import { loadModelBytes, MODEL_CACHE } from '../model-cache.js';
+import { loadModelBytes, saveModel, MODELS, ModelUnavailableError } from '../model-cache.js';
 
 ort.env.wasm.wasmPaths = '/ort/';
 // Multi-threaded WASM when the page is crossOriginIsolated (COOP/COEP served).
@@ -28,6 +28,7 @@ let recognizer = null;
 let segmenter = null;
 let backend = 'wasm';
 let samLoading = null;
+let samSaved = Promise.resolve();
 
 // Model bytes are read/written to Cache Storage directly from this worker (see
 // ../model-cache.js): the Cache API has no service-worker lifetime limits (SWs
@@ -76,16 +77,8 @@ async function createSession(bytes) {
 // Session factory that plugs pre-fetched bytes into the library loaders.
 const ortLike = { Tensor: ort.Tensor, InferenceSession: { create: (bytes) => createSession(bytes) } };
 
-/** Cache-first JSON fetch through the same model cache (offline safety). */
-async function cachedJson(url) {
-  const cache = await caches.open(MODEL_CACHE).catch(() => null);
-  const hit = cache && await cache.match(url);
-  if (hit) return hit.json();
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  if (cache) await cache.put(url, res.clone()).catch(() => {});
-  return res.json();
-}
+/** JSON that ships with a model, through the same model cache (offline safety). */
+const cachedJson = async (url) => JSON.parse(new TextDecoder().decode(await loadModelBytes(url)));
 
 /**
  * The trained linear probe, blended into region naming beside the text
@@ -118,7 +111,7 @@ async function loadProbe() {
 async function init() {
   console.log('[nutrilens-worker] init start');
   const [swinCfg, vocab, embMeta] = await Promise.all([
-    cachedJson('/models/swin-food101/config.json'),
+    cachedJson(MODELS.classifierConfig),
     fetch('/data/vocabulary.json').then((r) => r.json()),
     fetch('/data/label-embeddings.json').then((r) => r.json()),
   ]);
@@ -126,27 +119,34 @@ async function init() {
   const embBuf = await (await fetch('/data/label-embeddings.bin')).arrayBuffer();
   const matrix = new Float32Array(embBuf);
 
-  const swinBytes = await fetchWithProgress('/models/swin-food101/onnx/model_int8.onnx', 'Food classifier');
+  const swinBytes = await fetchWithProgress(MODELS.classifier, 'Food classifier');
   console.log('[nutrilens-worker] creating swin session…');
   const swin = await SwinFoodClassifier.load(ortLike, swinBytes, labels);
   console.log('[nutrilens-worker] swin ready, backend:', backend);
-  const clipBytes = await fetchWithProgress('/models/mobileclip-s2/onnx/vision_model_fp16.onnx', 'Open-vocabulary model');
+  const clipBytes = await fetchWithProgress(MODELS.openVocabulary, 'Open-vocabulary model');
   const zs = await ZeroShotFoodClassifier.load(ortLike, clipBytes, {
     labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale,
   }, { probe: await loadProbe() });
   recognizer = new FoodRecognizer(swin, zs, new FusionScorer(vocab));
   console.log('[nutrilens-worker] ready');
   postMessage({ type: 'ready', backend });
+  // Splitting a plate and measuring a tapped dish need two more models (13 MB),
+  // wanted later and maybe with no network. Save them while there is one.
+  samSaved = Promise.allSettled([saveModel(MODELS.segmentEncoder), saveModel(MODELS.segmentDecoder)]);
 }
 
 async function loadSegmenter() {
   if (segmenter) return segmenter;
   samLoading ??= (async () => {
-    const enc = await fetchWithProgress('/models/slimsam/onnx/vision_encoder_quantized.onnx', 'Segmentation encoder');
-    const dec = await fetchWithProgress('/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx', 'Segmentation decoder');
+    await samSaved; // rather than download the same files a second time
+    const enc = await fetchWithProgress(MODELS.segmentEncoder, 'Segmentation encoder');
+    const dec = await fetchWithProgress(MODELS.segmentDecoder, 'Segmentation decoder');
     segmenter = await SlimSamSegmenter.load(ortLike, enc, dec);
     return segmenter;
-  })();
+  })().catch((err) => {
+    samLoading = null; // so the next attempt downloads again
+    throw err;
+  });
   return samLoading;
 }
 
@@ -224,6 +224,8 @@ self.onmessage = async (e) => {
       postMessage(payload, [...payload.regions.map((r) => r.mask), ...(payload.dominant ? [payload.dominant.mask] : [])]);
     }
   } catch (err) {
-    postMessage({ type: 'error', id: msg.id, message: err?.message ?? String(err) });
+    postMessage({
+      type: 'error', id: msg.id, message: err?.message ?? String(err), unavailable: err instanceof ModelUnavailableError,
+    });
   }
 };

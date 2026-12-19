@@ -22,6 +22,7 @@
     "test:tracker": "node eval/tracker-e2e.mjs",
     "test:smoke": "node eval/browser-smoke.mjs",
     "test:offline": "node eval/offline-test.mjs",
+    "test:offline-failures": "node eval/offline-failures.mjs",
     "eval": "node eval/run-eval.mjs",
     "eval:fetch": "node eval/fetch-dataset.mjs",
     "eval:report": "node eval/make-report.mjs",

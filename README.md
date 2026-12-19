@@ -262,6 +262,7 @@ and reassembled client-side. Deploy updates with:
 ```bash
 npm run build && node tools/split-models.mjs
 npx wrangler pages deploy app/dist --project-name nutrilens
+node eval/offline-test.mjs https://nutrilens-e4o.pages.dev   # does it still open offline?
 ```
 
 ## Quick start
@@ -348,7 +349,10 @@ npm run test:tracker       # every tracker flow end to end: goals, serving-size
                            #   logging, editing, quick add, custom foods, recipes,
                            #   barcode, exercise, habits, copy-day, dashboard
 npm run test:smoke         # end-to-end PWA test in headless Chrome
-npm run test:offline       # photo analysis and barcode lookup with the network disabled
+npm run test:offline       # install, cut the network, then use every screen, a photo
+                           #   and a barcode; takes a URL to check the live site
+npm run test:offline-failures  # lost downloads, a failed update, a full disk: does it
+                           #   still open, and say something true?
 npm run eval:fetch         # Food-101 val subsample (25/class) + Indian food set
 npm run eval               # run both heads over every image (Node, same code as browser)
 npm run eval:report        # ACCURACY_REPORT.md + PERFORMANCE_REPORT.md + fusion sweep

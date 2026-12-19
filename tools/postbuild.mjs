@@ -1,16 +1,21 @@
 /**
  * Post-build: remove bundler-emitted ORT wasm duplicates, stamp deterministic
- * service-worker cache names, and verify every required precache asset exists.
+ * service-worker cache names, and refuse a build that would not work offline:
+ *  - every file in it is precached, or known not to be needed offline;
+ *  - the ONNX Runtime files the bundle names are the ones precached;
+ *  - models that changed have a new cache name, or devices keep the old ones.
  */
 import {
   readdirSync, rmSync, existsSync, readFileSync, writeFileSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { join, dirname } from 'node:path';
+import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MODEL_CACHE, MODELS } from '../app/src/model-cache.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'app/dist');
+const problems = [];
 
 for (const f of readdirSync(join(dist, 'assets'))) {
   if (f.endsWith('.wasm')) {
@@ -19,37 +24,80 @@ for (const f of readdirSync(join(dist, 'assets'))) {
   }
 }
 
+// --- the precache list ------------------------------------------------------
 const swPath = join(dist, 'sw.js');
 let sw = readFileSync(swPath, 'utf8');
-const assets = [...sw.matchAll(/'(\/[^']+)'/g)].map((m) => m[1])
-  .filter((p) => p !== '/' && !p.startsWith('/models/'));
-let missing = 0;
-for (const asset of assets) {
-  if (!existsSync(join(dist, asset))) {
-    console.error('SW precache asset missing from dist:', asset);
-    missing++;
+const list = sw.match(/const SHELL_ASSETS = \[([\s\S]*?)\n\];/)?.[1];
+if (!list) throw new Error('Could not read SHELL_ASSETS from sw.js');
+const assets = [...list.replace(/^\s*\/\/.*$/gm, '').matchAll(/'([^']+)'/g)].map((m) => m[1]);
+const fileOf = (url) => join(dist, url === '/' ? 'index.html' : url);
+for (const url of assets) {
+  if (!existsSync(fileOf(url))) problems.push(`${url} is in SHELL_ASSETS but not in the build`);
+}
+
+/** Files nobody misses offline. Anything else in the build has to be precached. */
+const NOT_PRECACHED = [
+  /^\/(sw\.js|_headers|404\.html)$/, // the worker itself, and files for the host
+  /^\/(models\/|data\/barcodes-)/, // the app saves these into the model cache
+  /^\/ort\/(?!.*asyncify)/, // ONNX Runtime variants this app does not load (checked below)
+];
+for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile()) continue;
+  const path = `/${relative(dist, join(entry.parentPath, entry.name)).replaceAll('\\', '/')}`;
+  const url = path === '/index.html' ? '/' : path;
+  if (!assets.includes(url) && !NOT_PRECACHED.some((re) => re.test(url))) {
+    problems.push(`${url} would be missing offline: add it to SHELL_ASSETS in app/public/sw.js`);
   }
 }
-if (missing) process.exit(1);
 
-const hash = createHash('sha256');
-for (const asset of [...new Set(assets)].sort()) {
-  hash.update(asset);
-  hash.update(readFileSync(join(dist, asset)));
+const bundle = readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.js'))
+  .map((f) => readFileSync(join(dist, 'assets', f), 'utf8')).join('\n');
+const runtime = new Set(bundle.match(/ort-wasm[\w.-]*\.(?:wasm|mjs)/g)?.filter((f) => existsSync(join(dist, 'ort', f))));
+if (!runtime.size) problems.push('the bundle names no file in /ort: check how ONNX Runtime finds its wasm now');
+for (const f of runtime) {
+  if (!assets.includes(`/ort/${f}`)) problems.push(`the app loads /ort/${f}: add it to SHELL_ASSETS in app/public/sw.js`);
+}
+
+// --- models against the name they are saved under ---------------------------
+const recordPath = join(root, 'tools/model-fingerprints.json');
+const record = existsSync(recordPath) ? JSON.parse(readFileSync(recordPath, 'utf8')) : {};
+const files = {};
+for (const url of Object.values(MODELS)) {
+  if (existsSync(fileOf(url))) files[url] = createHash('sha256').update(readFileSync(fileOf(url))).digest('hex');
+  else console.warn(`${url} is not in the build (npm run fetch-assets): photo analysis will not work`);
+}
+if (record.cache === MODEL_CACHE) {
+  for (const [url, sha] of Object.entries(files)) {
+    if (record.files[url] !== sha) {
+      problems.push(`${url} changed, but devices that saved it under "${MODEL_CACHE}" would keep the old one: rename MODEL_CACHE in app/src/model-cache.js`);
+    }
+  }
+} else if (Object.keys(files).length === Object.keys(MODELS).length) {
+  writeFileSync(recordPath, `${JSON.stringify({ cache: MODEL_CACHE, files }, null, 2)}\n`);
+  console.log(`recorded the models saved as ${MODEL_CACHE}; commit tools/model-fingerprints.json`);
+}
+
+if (problems.length) {
+  for (const p of problems) console.error(`postbuild: ${p}`);
+  process.exit(1);
+}
+
+// --- cache names ------------------------------------------------------------
+// The worker's own source counts too, so two versions of it never share a cache.
+const hash = createHash('sha256').update(sw);
+for (const url of [...assets].sort()) {
+  hash.update(url);
+  hash.update(readFileSync(fileOf(url)));
 }
 const shellVersion = hash.digest('hex').slice(0, 16);
-
-const modelSource = readFileSync(join(root, 'app/src/model-cache.js'), 'utf8');
-const modelMatch = modelSource.match(/export const MODEL_CACHE = '([^']+)'/);
-if (!modelMatch) throw new Error('Could not read MODEL_CACHE from app/src/model-cache.js');
 
 const shellPlaceholder = '__NUTRILENS_SHELL_VERSION__';
 const modelPlaceholder = '__NUTRILENS_MODEL_CACHE__';
 if (!sw.includes(shellPlaceholder) || !sw.includes(modelPlaceholder)) {
   throw new Error('Service-worker cache placeholders are missing');
 }
-sw = sw.replace(shellPlaceholder, shellVersion).replace(modelPlaceholder, modelMatch[1]);
+sw = sw.replace(shellPlaceholder, shellVersion).replace(modelPlaceholder, MODEL_CACHE);
 writeFileSync(swPath, sw);
 
 if (sw.includes('__NUTRILENS_')) throw new Error('Service-worker placeholders were not fully stamped');
-console.log(`postbuild OK — ${assets.length} precache assets verified; shell ${shellVersion}; models ${modelMatch[1]}`);
+console.log(`postbuild OK — ${assets.length} precache assets verified; shell ${shellVersion}; models ${MODEL_CACHE}`);

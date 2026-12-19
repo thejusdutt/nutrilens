@@ -10,8 +10,9 @@
  *                       model_int8.onnx.p00, .p01, ...
  *
  * The one >25 MiB file we cannot split is /ort/ort-wasm-simd-threaded.jsep.wasm
- * (ONNX Runtime loads it directly by URL). It only powers the opt-in ?webgpu=1
- * mode, so it is dropped from the deploy with a notice.
+ * (ONNX Runtime loads its files directly by URL). The app uses another variant,
+ * so it is dropped from the deploy with a notice. A file the service worker
+ * precaches is never dropped: without it no device could install the app.
  *
  * Usage: node tools/split-models.mjs   (after `npm run build`)
  */
@@ -32,6 +33,7 @@ function* walk(dir) {
   }
 }
 
+const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
 let split = 0, dropped = 0;
 for (const file of [...walk(dist)]) {
   const size = statSync(file).size;
@@ -48,9 +50,12 @@ for (const file of [...walk(dist)]) {
     rmSync(file);
     console.log(`split   ${rel} (${(size / 1e6).toFixed(1)} MB → ${parts} parts)`);
     split++;
+  } else if (sw.includes(`'/${rel}'`)) {
+    console.error(`${rel} is ${(size / 1e6).toFixed(1)} MB, over the Pages limit, and the app needs it offline. Do not deploy this build.`);
+    process.exit(1);
   } else {
     rmSync(file);
-    console.log(`dropped ${rel} (${(size / 1e6).toFixed(1)} MB, exceeds Pages limit; only used by opt-in webgpu mode)`);
+    console.log(`dropped ${rel} (${(size / 1e6).toFixed(1)} MB, exceeds Pages limit; the app does not load it)`);
     dropped++;
   }
 }

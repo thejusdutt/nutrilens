@@ -173,7 +173,8 @@ give the same calories twice.
 - **COOP/COEP headers** documented + set in dev/preview so wasm gets threads;
   graceful single-thread fallback otherwise.
 - **Lazy loading**: classifier models load on first analysis (with byte
-  progress); SlimSAM loads only when portion estimation is first needed;
+  progress); SlimSAM is saved in the background after that, and loaded when a
+  tap or a plate split first needs it;
   nutrition JSONs are eager (<1 MB).
 - **Caching**: hand-written service worker precaches the app shell (stable,
   hash-free asset names + `SHELL_VERSION` busting). The ~100 MB model binaries
@@ -183,8 +184,19 @@ give the same calories twice.
   and the Settings prefetch write model bytes into Cache Storage directly
   (`cache: 'no-store'` fetches to bypass the HTTP cache), cache-first on read —
   both through the one shared loader in `app/src/model-cache.js`.
-  The model cache carries its own `MODEL_VERSION`, so shipping a shell update
-  never evicts ~180 MB of already-downloaded models.
+  The model cache carries its own name, `MODEL_CACHE`, so shipping a shell update
+  never evicts ~180 MB of already-downloaded models. The build fails if a model
+  changes and that name does not, because devices would keep the old file.
+- **Updates**: a new version is saved in full or not used at all. If one file
+  fails to download, the install fails, the running version and its files stay,
+  and the next visit fetches only what is missing. The barcode table is saved
+  outside the shell, so until a new one has arrived the previous one answers.
+- **The page is saved as `/`, never `/index.html`**, which Cloudflare Pages answers
+  with a redirect; a browser refuses to open a page from a saved redirect. Every
+  version up to December 2026 did save it, so phones that have one open the app
+  once and then show an error. A new version mends that saved page before it
+  downloads anything: the phone gets back in on its next visit instead of having
+  to show the error until the whole update has arrived.
 
 ## App structure
 

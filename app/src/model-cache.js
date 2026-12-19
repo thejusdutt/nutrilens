@@ -13,11 +13,33 @@
  * service workers mid-transfer on ~100 MB bodies).
  */
 
-/** Cache Storage name for model bytes. Stamped into the built service worker. */
+/**
+ * Cache Storage name for model bytes. Stamped into the built service worker.
+ * Saved files are never checked against the server again, so a changed model
+ * needs a new name here; tools/postbuild.mjs fails the build if it is forgotten.
+ */
 export const MODEL_CACHE = 'nutrilens-models-v1';
 
+/** Every model file the app loads. Photo analysis works offline when all are saved. */
+export const MODELS = {
+  classifier: '/models/swin-food101/onnx/model_int8.onnx',
+  classifierConfig: '/models/swin-food101/config.json',
+  openVocabulary: '/models/mobileclip-s2/onnx/vision_model_fp16.onnx',
+  segmentEncoder: '/models/slimsam/onnx/vision_encoder_quantized.onnx',
+  segmentDecoder: '/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx',
+};
+
+/** The file is not saved and there is no connection to get it: the one failure the user can fix. */
+export class ModelUnavailableError extends Error {
+  constructor(url, cause) {
+    super(`${url.split('/').pop()} is not on this device and could not be downloaded`, { cause });
+    this.name = 'ModelUnavailableError';
+  }
+}
+
 /**
- * Fetch a model asset as bytes, cache-first.
+ * A model file as bytes, cache-first. Saves what it downloads, but a file that
+ * cannot be saved (full disk) can still be used now.
  *
  * @param {string} url
  * @param {(loaded:number, total:number)=>void} [onProgress] Bytes so far / expected
@@ -28,18 +50,42 @@ export async function loadModelBytes(url, onProgress) {
   const cache = await caches.open(MODEL_CACHE).catch(() => null);
   const hit = cache && await cache.match(url);
   if (hit) return new Uint8Array(await hit.arrayBuffer());
-
-  const manifest = await readManifest(url);
-  const bytes = manifest
-    ? await fetchParts(url, manifest, onProgress)
-    : await fetchWhole(url, onProgress);
-
-  if (cache) {
-    await cache.put(url, new Response(bytes, {
-      headers: { 'Content-Type': 'application/octet-stream' },
-    })).catch(() => {});
-  }
+  const bytes = await download(url, onProgress);
+  if (cache) await store(cache, url, bytes).catch(() => {});
   return bytes;
+}
+
+/**
+ * Make sure a model file is on this device, for later. Unlike loadModelBytes it
+ * does not read a saved file back, and it fails when the file cannot be saved.
+ */
+export async function saveModel(url, onProgress) {
+  const cache = await caches.open(MODEL_CACHE);
+  if (!await cache.match(url)) await store(cache, url, await download(url, onProgress));
+}
+
+/** Are all of these files on this device? */
+export async function modelsSaved(urls) {
+  const cache = await caches.open(MODEL_CACHE);
+  return (await Promise.all(urls.map((url) => cache.match(url)))).every(Boolean);
+}
+
+/** @private */
+const store = (cache, url, bytes) => cache.put(url, new Response(bytes, {
+  headers: { 'Content-Type': 'application/octet-stream' },
+}));
+
+/** @private */
+async function download(url, onProgress) {
+  try {
+    const manifest = await readManifest(url);
+    return manifest
+      ? await fetchParts(url, manifest, onProgress)
+      : await fetchWhole(url, onProgress);
+  } catch (err) {
+    // fetch reports every kind of lost connection as a bare TypeError.
+    throw err instanceof TypeError ? new ModelUnavailableError(url, err) : err;
+  }
 }
 
 /**
@@ -51,12 +97,10 @@ export async function loadModelBytes(url, onProgress) {
  * @private
  */
 async function readManifest(url) {
-  try {
-    const res = await fetch(`${url}.manifest.json`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const m = await res.json();
-    return Number.isInteger(m.parts) && Number.isInteger(m.size) ? m : null;
-  } catch { return null; } // whole-file host
+  const res = await fetch(`${url}.manifest.json`, { cache: 'no-store' });
+  if (!res.ok) return null; // whole-file host
+  const m = await res.json().catch(() => null);
+  return Number.isInteger(m?.parts) && Number.isInteger(m?.size) ? m : null;
 }
 
 /** @private Reassemble `<url>.pNN` parts into the original bytes. */
@@ -87,6 +131,9 @@ async function fetchParts(url, manifest, onProgress) {
 async function fetchWhole(url, onProgress) {
   const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+  // SPA hosts answer a missing file with index.html and HTTP 200. Saved under
+  // the file's name, that page would be trusted as its contents from then on.
+  if (res.headers.get('Content-Type')?.startsWith('text/html')) throw new Error(`${url} is missing on the server`);
   const total = Number(res.headers.get('Content-Length')) || 0;
   if (!res.body) return new Uint8Array(await res.arrayBuffer());
 

@@ -10,9 +10,10 @@
  * Opened once per session: a gunzip and a few typed-array views, no parsing.
  */
 import { BarcodeIndex } from '@nutrilens/off-food';
-import { loadModelBytes, MODEL_CACHE } from './model-cache.js';
+import { loadModelBytes, saveModel, MODEL_CACHE } from './model-cache.js';
 
 let opening = null;
+let warming = null;
 
 /** GTIN-13 key: UPC-A and EAN-8 left-padded with zeros, as GS1 normalizes them. */
 export const gtin13 = (code) => code.padStart(13, '0');
@@ -25,29 +26,56 @@ async function gunzip(bytes) {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** Drop tables from earlier builds so they do not sit in storage forever. */
-async function pruneOld(current) {
-  try {
-    const cache = await caches.open(MODEL_CACHE);
-    for (const req of await cache.keys()) {
-      const path = new URL(req.url).pathname;
-      if (path.startsWith('/data/barcodes-') && path !== current) await cache.delete(req);
-    }
-  } catch { /* storage cleanup is best effort */ }
+const openTable = async (bytes) => new BarcodeIndex(await gunzip(bytes));
+
+/** Path of the table that belongs to this build, or null when it ships none. */
+async function currentTable() {
+  const meta = await fetch('/data/barcodes.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  return meta?.file ? `/data/${meta.file}` : null;
+}
+
+/** Paths of the tables saved on this device, whichever build they came from. */
+async function savedTables(cache) {
+  const paths = (await cache.keys()).map((req) => new URL(req.url).pathname);
+  return paths.filter((path) => path.startsWith('/data/barcodes-'));
 }
 
 /**
  * Put the table bytes in the cache without opening it, so startup costs no
- * memory or CPU. Safe to call repeatedly: a cache hit returns straight away.
+ * memory or CPU. Safe to call repeatedly: a saved table is left alone. Tables
+ * from earlier builds go once this one is saved, and not before.
  */
-export async function warmBarcodeDb() {
-  const meta = await fetch('/data/barcodes.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  if (!meta?.file) return;
-  const url = `/data/${meta.file}`;
+export function warmBarcodeDb() {
+  warming ??= (async () => {
+    const current = await currentTable();
+    if (!current) return;
+    await saveModel(current);
+    const cache = await caches.open(MODEL_CACHE);
+    for (const path of await savedTables(cache)) if (path !== current) await cache.delete(path);
+  })().finally(() => { warming = null; });
+  return warming;
+}
+
+/**
+ * The first saved table that opens, this build's before any other. After an
+ * update the app may be opened before its new table has been downloaded; the
+ * previous one answers at once, where waiting for a download would fail offline.
+ */
+async function openSaved(current) {
   const cache = await caches.open(MODEL_CACHE).catch(() => null);
-  // A hit is the common case on every launch: check it without reading 4 MB.
-  if (!(cache && await cache.match(url))) await loadModelBytes(url);
-  pruneOld(url);
+  if (!cache) return null;
+  const paths = await savedTables(cache);
+  for (const path of [current, ...paths.filter((p) => p !== current)]) {
+    const hit = await cache.match(path);
+    if (!hit) continue;
+    try {
+      return await openTable(new Uint8Array(await hit.arrayBuffer()));
+    } catch {
+      // Unreadable, and trusted forever if left here: let it download again.
+      if (path === current) await cache.delete(path);
+    }
+  }
+  return null;
 }
 
 /**
@@ -56,20 +84,9 @@ export async function warmBarcodeDb() {
  */
 export function openBarcodeDb(onProgress) {
   opening ??= (async () => {
-    const meta = await fetch('/data/barcodes.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    if (!meta?.file) return null;
-    const url = `/data/${meta.file}`;
-    let index;
-    try {
-      index = new BarcodeIndex(await gunzip(await loadModelBytes(url, onProgress)));
-    } catch (err) {
-      // SPA hosts answer a missing file with index.html and HTTP 200, which
-      // would otherwise sit in the cache and fail every open until a release.
-      await caches.open(MODEL_CACHE).then((c) => c.delete(url)).catch(() => {});
-      throw err;
-    }
-    pruneOld(url);
-    return index;
+    const current = await currentTable();
+    if (!current) return null;
+    return await openSaved(current) ?? openTable(await loadModelBytes(current, onProgress));
   })().catch((err) => { opening = null; throw err; });
   return opening;
 }

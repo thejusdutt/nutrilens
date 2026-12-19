@@ -1,126 +1,118 @@
 /**
  * Offline verification: proves the PWA works with zero network after first use.
  *
- * 1. Online visit → service worker installs → Settings → "Download all models"
- *    (warms the model cache through the SW).
- * 2. Force the browser fully offline (CDP network emulation).
- * 3. Reload → app shell must come from cache; upload a photo → recognition,
- *    portion and nutrition must all complete offline.
- * 4. Type a barcode → the product must resolve from the bundled table.
+ * 1. Online: the app installs, opens a second time, and Settings → "Download
+ *    all models" finishes.
+ * 2. Chrome is closed and opened again with no network at all.
+ * 3. Every screen draws, a photo is analysed and its plate split, and a barcode
+ *    resolves from the bundled table.
  *
- * Usage: node eval/offline-test.mjs   (requires `npm run build`; starts vite preview)
+ * Usage: node eval/offline-test.mjs [url] [--headed]
+ *   Without a URL it serves app/dist the way Cloudflare Pages does (needs
+ *   `npm run build`). After a deploy, give it the live address: the app once
+ *   stopped opening because of how the host answers one path, and no local
+ *   server did the same.
  */
-import puppeteer from 'puppeteer-core';
-import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { existsSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { createDistServer } from '../tools/serve-dist.mjs';
+import {
+  openBrowser, assertNoNetwork, workerSettled, lookUpBarcode, analysePhoto, splitPlate,
+} from './lib/browser.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe',
-  '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
+const live = process.argv.slice(2).find((a) => /^https?:/.test(a));
+const server = live ? null : createDistServer(join(root, 'app/dist'));
+if (server) await new Promise((r) => server.listen(0, r));
+const base = live?.replace(/\/$/, '') ?? `http://localhost:${server.address().port}`;
 
-let server = null;
-if (!(await fetch('http://localhost:5199/').then((r) => r.ok).catch(() => false))) {
-  server = spawn('npx', ['vite', 'preview', '--port', '5199'], { cwd: join(root, 'app'), shell: true, stdio: 'ignore' });
-  for (let i = 0; i < 40 && !(await fetch('http://localhost:5199/').then((r) => r.ok).catch(() => false)); i++) {
-    await new Promise((r) => setTimeout(r, 500));
-  }
+const profile = mkdtempSync(join(tmpdir(), 'nutrilens-offline-'));
+const trouble = [];
+let browser = null;
+
+async function open({ offline = false } = {}) {
+  await browser?.close();
+  browser = await openBrowser(profile, { offline });
+  const page = await browser.newPage();
+  await page.setViewport({ width: 520, height: 900 });
+  page.on('pageerror', (e) => trouble.push(`script error: ${e.message.slice(0, 200)}`));
+  page.on('requestfailed', (r) => { if (offline) trouble.push(`wanted the network: ${r.url()}`); });
+  await page.goto(`${base}/`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+    .catch((e) => { throw new Error(`the app did not open: ${e.message.split('\n')[0]}`); });
+  // Drawn by the app's own script, so it on screen means the app is running.
+  await page.waitForSelector('#today-root .cal-card', { timeout: 30000 });
+  return page;
 }
 
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, protocolTimeout: 600000 });
-try {
-  const page = await browser.newPage();
-  page.on('pageerror', (e) => console.log('[pageerror]', e.message.slice(0, 200)));
+const t0 = Date.now();
+const step = (text) => console.log(`${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s  ${text}`);
 
-  // --- Phase 1: online, install SW, prefetch everything ---
-  await page.goto('http://localhost:5199/', { waitUntil: 'networkidle2' });
-  await page.waitForFunction(() => navigator.serviceWorker?.ready.then(() => true), { timeout: 20000 });
-  await page.click('#btn-settings');
-  // The models section is a collapsed <details>: open it, then click through the
-  // DOM so the test does not depend on the button being in the viewport.
+try {
+  console.log(`testing ${base}`);
+  let page = await open();
+  if (!await workerSettled(page)) throw new Error('the service worker did not install');
+  step('first visit: opens and saves itself ✓');
+
+  page = await open();
+  step('second visit: opens ✓');
   await page.evaluate(() => {
-    document.getElementById('btn-prefetch').closest('details')?.setAttribute('open', '');
+    document.getElementById('btn-settings').click();
     document.getElementById('btn-prefetch').click();
   });
-  // Wait for either terminal state, not just success: watching only for the
-  // happy label means a failed download burns the full timeout and then reports
-  // "waiting failed", which says nothing about what actually went wrong.
-  await page.waitForFunction(
-    () => /Available offline|Failed/.test(document.getElementById('btn-prefetch').textContent),
-    { timeout: 300000, polling: 1000 },
-  );
-  const prefetch = await page.$eval('#btn-prefetch', (n) => n.textContent);
-  if (!prefetch.includes('Available offline')) throw new Error(`prefetch did not finish: ${prefetch}`);
+  // Either end state, not just the happy one: a failed download should be
+  // reported as what it is, not as a timeout.
+  const label = await page.waitForFunction(
+    () => /^(Available offline|Failed.*)/.exec(document.getElementById('btn-prefetch').textContent.trim())?.[0],
+    { timeout: 600000, polling: 500 },
+  ).then((handle) => handle.jsonValue());
+  if (label !== 'Available offline') throw new Error(`"Download all models": ${label}`);
   // The barcode table is fetched in the background, not by the button.
-  await page.waitForFunction(async () => {
-    const cache = await caches.open('nutrilens-models-v1');
-    return (await cache.keys()).some((r) => new URL(r.url).pathname.startsWith('/data/barcodes-'));
-  }, { timeout: 120000, polling: 1000 });
-  console.log('phase 1: models prefetched, barcode table cached, SW active ✓');
+  await page.waitForFunction(() => fetch('/data/barcodes.json').then((r) => r.json())
+    .then((meta) => caches.match(`/data/${meta.file}`)).then(Boolean), { timeout: 120000, polling: 500 });
+  step('models and barcode table saved ✓');
 
-  // --- Phase 2: go fully offline, reload ---
-  await page.emulateNetworkConditions({ offline: true, download: 0, upload: 0, latency: 0 });
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  const title = await page.title();
-  if (!title.includes('NutriLens')) throw new Error(`offline shell failed: title="${title}"`);
-  console.log('phase 2: app shell loads offline ✓');
+  page = await open({ offline: true });
+  await assertNoNetwork(page);
+  trouble.length = 0; // that check is the one request allowed to fail
+  const fonts = await page.evaluate(() => document.fonts.ready.then((set) => [...set].map((f) => `${f.family}: ${f.status}`)));
+  if (!fonts.some((f) => f.endsWith('loaded')) || fonts.some((f) => f.endsWith('error'))) throw new Error(`fonts: ${fonts.join(', ')}`);
+  if (!await page.evaluate(() => crossOriginIsolated)) throw new Error('not cross-origin isolated: photo analysis would run on one thread');
+  step('no network: the app opens, with its fonts and threads ✓');
 
-  // --- Phase 3: full analysis offline ---
-  const input = await page.$('#file-input');
-  await input.uploadFile(join(root, 'eval/data/smoke_0_beignets.jpg'));
-  const t0 = Date.now();
-  for (;;) {
-    await new Promise((r) => setTimeout(r, 2000));
-    const done = await page.evaluate(() => !document.getElementById('nutrition-card').hidden).catch(() => false);
-    if (done) break;
-    if (Date.now() - t0 > 240000) throw new Error('offline analysis timed out');
+  for (const view of ['nutrition', 'progress', 'more', 'diary']) {
+    await page.evaluate((v) => document.querySelector(`.tab-btn[data-view="${v}"]`).click(), view);
+    await page.waitForFunction((v) => document.getElementById(`view-${v}`).innerText.trim().length > 60, { timeout: 10000 }, view);
   }
-  // Read whichever card is on screen. The plate card's elements exist even
-  // while it is hidden, so `??` cannot be used to choose between them — it
-  // reported "0 kcal" here, and the test passed anyway because it only checked
-  // that a dish had been named.
-  const res = await page.evaluate(() => {
-    const plate = document.getElementById('meal-card');
-    const split = plate && !plate.hidden;
-    return {
-      top: split
-        ? document.querySelector('.dish .dish-name span')?.textContent
-        : document.querySelector('.candidate.selected b')?.textContent
-          ?? document.querySelector('.candidate b')?.textContent,
-      kcal: split
-        ? document.getElementById('plate-kcal').textContent
-        : document.getElementById('kcal-value').textContent,
-    };
-  });
-  if (!res.top) throw new Error('offline analysis produced no named dish');
-  // An offline run that reports no energy has not proven anything.
-  if (!(Number(String(res.kcal).replace(/[^0-9.]/g, '')) > 0)) {
-    throw new Error(`offline analysis reported ${res.kcal} kcal`);
+  for (const [button, view] of [['more-myfoods', 'myfoods'], ['more-settings', 'settings']]) {
+    await page.evaluate((id) => document.getElementById(id).click(), button);
+    await page.waitForFunction((v) => document.getElementById(`view-${v}`).innerText.trim().length > 20, { timeout: 10000 }, view);
   }
-  console.log(`phase 3: offline analysis ✓ → ${res.top}, ${res.kcal} kcal`);
+  await page.waitForFunction(() => /packaged products stored/.test(document.getElementById('barcode-db-status').textContent), { timeout: 15000 });
+  step('no network: every screen draws ✓');
 
-  // --- Phase 4: barcode offline, from the bundled table ---
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('#more-barcode', { timeout: 30000 });
-  await page.evaluate(() => document.querySelector('.tab-btn[data-view="more"]').click());
-  await page.evaluate(() => document.getElementById('more-barcode').click());
-  await page.waitForSelector('#manual-barcode', { timeout: 15000 });
-  await page.evaluate(() => {
-    const input = document.getElementById('manual-barcode');
-    input.value = '5449000000996';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    [...document.querySelectorAll('.sheet button')].find((b) => b.textContent.includes('Look it up')).click();
-  });
-  await page.waitForSelector('.sheet .detail-summary', { timeout: 30000 });
-  const sheet = await page.$eval('.sheet', (n) => n.textContent);
-  if (!sheet.includes('offline database')) throw new Error(`barcode did not resolve offline: ${sheet.slice(0, 200)}`);
-  console.log(`phase 4: barcode offline ✓ → ${sheet.match(/^\s*(.*?)\d{13}/)?.[1]?.slice(0, 60) ?? 'found'}`);
+  const sheet = await lookUpBarcode(page, '5449000000996');
+  if (!sheet.includes('offline database')) throw new Error(`barcode did not resolve: ${sheet.slice(0, 200)}`);
+  step('no network: a barcode resolves ✓');
+
+  page = await open({ offline: true });
+  const photo = await analysePhoto(page, join(root, 'eval/data/smoke_0_beignets.jpg'));
+  // Naming a dish is not enough: a run that reports no energy proves nothing.
+  if (!photo.dishes[0] || !(photo.kcal > 0)) throw new Error(`photo analysis: ${JSON.stringify(photo)}`);
+  step(`no network: a photo is analysed ✓ → ${photo.dishes[0]}, ${photo.kcal} kcal`);
+  const split = await splitPlate(page);
+  if (!split.split || !(split.kcal > 0)) throw new Error(`splitting the plate: ${JSON.stringify(split)}`);
+  step(`no network: the plate is split ✓ → ${split.dishes.join(' + ')}, ${split.kcal} kcal`);
+
+  if (trouble.length) throw new Error(trouble.join('\n  '));
   console.log('OFFLINE TEST PASS');
 } catch (err) {
   console.error('OFFLINE TEST FAIL:', err.message);
   process.exitCode = 1;
 } finally {
-  await browser.close();
-  server?.kill();
+  await browser?.close();
+  server?.close();
+  server?.closeAllConnections();
+  rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 }
