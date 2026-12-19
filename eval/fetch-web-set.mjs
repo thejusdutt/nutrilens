@@ -43,6 +43,55 @@ export const QUERIES = {
   'ramen': ['ramen bowl', /ramen/i],
   'pancakes': ['pancakes plate syrup', /pancake/i],
   'greek-salad': ['greek salad', /greek salad|horiatiki/i],
+  // Cuisines added 2026-09-26, one slug per dish (prefix = cuisine).
+  'jp-sushi': ['sushi platter plate', /sushi|nigiri|maki/i],
+  'jp-ramen': ['tonkotsu ramen bowl', /ramen/i],
+  'jp-tempura': ['tempura plate', /tempura/i],
+  'jp-tonkatsu': ['tonkatsu plate', /tonkatsu|katsu/i],
+  'jp-gyoza': ['gyoza plate', /gyoza/i],
+  'kr-bibimbap': ['bibimbap bowl', /bibimbap/i],
+  'kr-bulgogi': ['bulgogi plate', /bulgogi/i],
+  'kr-tteokbokki': ['tteokbokki', /tteok|topokki|ddeok/i],
+  'kr-kimbap': ['kimbap', /kimbap|gimbap/i],
+  'kr-japchae': ['japchae', /japchae|chapchae/i],
+  'th-pad-thai': ['pad thai plate', /pad.?thai/i],
+  'th-green-curry': ['thai green curry', /green curry|kaeng khiao/i],
+  'th-tom-yum': ['tom yum soup', /tom.?yum/i],
+  'th-som-tam': ['som tam papaya salad', /som.?tam|papaya salad/i],
+  'th-mango-sticky-rice': ['mango sticky rice', /mango sticky|khao niao mamuang/i],
+  'vn-pho': ['pho bo bowl', /ph[oở]/i],
+  'vn-banh-mi': ['banh mi sandwich', /b[aá]nh m[iì]/i],
+  'vn-bun-cha': ['bun cha', /b[uú]n ch[aả]/i],
+  'vn-spring-rolls': ['goi cuon fresh spring rolls', /g[oỏ]i cu[oố]n|spring roll/i],
+  'me-hummus': ['hummus plate', /hummus|houmous/i],
+  'me-falafel': ['falafel plate', /falafel/i],
+  'me-shawarma': ['shawarma plate', /shawarma/i],
+  'me-shakshuka': ['shakshuka pan', /shak?shou?ka/i],
+  'me-tabbouleh': ['tabbouleh salad', /tabbou?leh|tabouli/i],
+  'mx-tacos': ['tacos plate', /taco/i],
+  'mx-burrito': ['burrito plate', /burrito/i],
+  'mx-quesadilla': ['quesadilla plate', /quesadilla/i],
+  'mx-enchiladas': ['enchiladas plate', /enchilada/i],
+  'mx-guacamole': ['guacamole chips', /guacamole/i],
+  'it-lasagna': ['lasagna plate', /lasagn/i],
+  'it-risotto': ['risotto plate', /risotto/i],
+  'it-carbonara': ['spaghetti carbonara', /carbonara/i],
+  'it-margherita': ['pizza margherita', /margherita/i],
+  'it-gnocchi': ['gnocchi plate', /gnocchi/i],
+  'cn-dumplings': ['chinese dumplings plate', /dumpling|jiaozi/i],
+  'cn-mapo-tofu': ['mapo tofu', /mapo/i],
+  'cn-fried-rice': ['chinese fried rice plate', /fried rice/i],
+  'cn-chow-mein': ['chow mein plate', /chow mein/i],
+  'cn-sweet-sour': ['sweet and sour pork', /sweet and sour/i],
+  'et-injera': ['injera wat platter', /injera|ethiopian/i],
+  'et-doro-wat': ['doro wat', /doro/i],
+  'et-shiro': ['shiro wat', /shiro/i],
+  'af-jollof': ['jollof rice plate', /jollof/i],
+  'la-arepa': ['arepa plate', /arepa/i],
+  'la-feijoada': ['feijoada plate', /feijoada/i],
+  'eu-moussaka': ['moussaka plate', /moussaka/i],
+  'eu-goulash': ['goulash plate', /goulash|gulyás/i],
+  'eu-pierogi': ['pierogi plate', /pierog/i],
 };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -81,7 +130,12 @@ if (!args.includes('--search')) {
 // entries for photos you keep into eval/web-sources.json.
 const CANDIDATES = join(OUT, 'CANDIDATES.json');
 const sources = existsSync(CANDIDATES) ? JSON.parse(readFileSync(CANDIDATES, 'utf8')) : {};
+// --only <regex>: search just these slugs, so a new search never overwrites
+// the photos an older one fetched (and the benchmark uses).
+const onlyAt = args.indexOf('--only');
+const onlyRe = onlyAt >= 0 ? new RegExp(args[onlyAt + 1]) : null;
 for (const [slug, [q, re]] of Object.entries(QUERIES)) {
+  if (onlyRe && !onlyRe.test(slug)) continue;
   const found = await api({
     action: 'query', generator: 'search', gsrsearch: `${q} filetype:bitmap`, gsrnamespace: '6', gsrlimit: '30',
     prop: 'imageinfo', iiprop: 'url|extmetadata|size', iiurlwidth: '1280',

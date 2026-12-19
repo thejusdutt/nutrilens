@@ -24,43 +24,43 @@
     "singleDishProb": 0.45
   },
   "summary": {
-    "images": 39,
-    "dishRecall": 80.55555555555556,
-    "spurious": 6,
-    "spuriousImages": 6,
-    "medianMs": 13064,
+    "images": 85,
+    "dishRecall": 82.25490196078432,
+    "spurious": 13,
+    "spuriousImages": 13,
+    "medianMs": 2474,
     "fields": {
       "kcal": {
-        "meanAbs": 9.13774339419061,
-        "inBand": 32,
-        "within25": 33
+        "meanAbs": 6.495466349390962,
+        "inBand": 67,
+        "within25": 77
       },
       "carbs": {
-        "meanAbs": 10.953034039856277,
-        "inBand": 31,
-        "within25": 32
+        "meanAbs": 9.922798337797758,
+        "inBand": 65,
+        "within25": 71
       },
       "protein": {
-        "meanAbs": 12.062520812520813,
-        "inBand": 30,
-        "within25": 32
+        "meanAbs": 8.215393266863856,
+        "inBand": 66,
+        "within25": 75
       },
       "fat": {
-        "meanAbs": 9.690891859248858,
-        "inBand": 30,
-        "within25": 33
+        "meanAbs": 9.099719256645637,
+        "inBand": 66,
+        "within25": 74
       },
       "grams": {
-        "meanAbs": 9.833357119071405,
-        "inBand": 31,
-        "within25": 33
+        "meanAbs": 7.035776672751464,
+        "inBand": 64,
+        "within25": 77
       }
     }
   },
   "rows": [
     {
       "key": "dosa-thali",
-      "ms": 35457,
+      "ms": 9700,
       "found": 2,
       "wanted": 3,
       "dishRecall": 0.6666666666666666,
@@ -156,7 +156,7 @@
             "id": "coconut-chutney",
             "name": "Coconut chutney",
             "grams": 40,
-            "prob": 0.464,
+            "prob": 0.463,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": false,
@@ -180,7 +180,7 @@
     },
     {
       "key": "masala-dosa",
-      "ms": 38920,
+      "ms": 9588,
       "found": 3,
       "wanted": 3,
       "dishRecall": 1,
@@ -242,7 +242,7 @@
             "id": "masala-dosa",
             "name": "Masala dosa",
             "grams": 180,
-            "prob": 0.792,
+            "prob": 0.791,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -272,7 +272,7 @@
             "id": "sambar",
             "name": "Sambar",
             "grams": 150,
-            "prob": 0.364,
+            "prob": 0.363,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": false,
@@ -296,7 +296,7 @@
     },
     {
       "key": "masala-dosa-cropped-bowls",
-      "ms": 37340,
+      "ms": 8448,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -359,7 +359,7 @@
             "id": "masala-dosa",
             "name": "Masala dosa",
             "grams": 180,
-            "prob": 0.628,
+            "prob": 0.627,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -398,7 +398,7 @@
     },
     {
       "key": "idli-vada-thali",
-      "ms": 36756,
+      "ms": 9277,
       "found": 4,
       "wanted": 4,
       "dishRecall": 1,
@@ -533,7 +533,7 @@
     },
     {
       "key": "sliders-watermelon",
-      "ms": 1646,
+      "ms": 864,
       "found": 0,
       "wanted": 1,
       "dishRecall": 0,
@@ -587,7 +587,7 @@
       },
       "got": {
         "whole": [
-          "crab-cakes 74%",
+          "crab-cakes 73%",
           "falafel 15%",
           "hamburger 6%"
         ],
@@ -596,7 +596,7 @@
             "id": "crab-cakes",
             "name": "Crab cakes",
             "grams": 120,
-            "prob": 0.735,
+            "prob": 0.734,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -620,7 +620,7 @@
     },
     {
       "key": "fried-rice-bowl",
-      "ms": 566,
+      "ms": 655,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -698,7 +698,7 @@
     },
     {
       "key": "dal-bowl",
-      "ms": 10048,
+      "ms": 10142,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -776,7 +776,7 @@
     },
     {
       "key": "north-indian-thali",
-      "ms": 710,
+      "ms": 641,
       "found": 0,
       "wanted": 2,
       "dishRecall": 0,
@@ -879,7 +879,7 @@
     },
     {
       "key": "pizza-detroit",
-      "ms": 737,
+      "ms": 770,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -958,7 +958,7 @@
     },
     {
       "key": "paratha-pan",
-      "ms": 755,
+      "ms": 835,
       "found": 0,
       "wanted": 1,
       "dishRecall": 0,
@@ -1040,7 +1040,7 @@
     },
     {
       "key": "samosa-chutney",
-      "ms": 4364,
+      "ms": 4063,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -1132,7 +1132,7 @@
             "id": "green-chutney",
             "name": "Green chutney",
             "grams": 30,
-            "prob": 0.715,
+            "prob": 0.714,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": false,
@@ -1156,7 +1156,7 @@
     },
     {
       "key": "biryani-pan",
-      "ms": 30204,
+      "ms": 10009,
       "found": 0,
       "wanted": 1,
       "dishRecall": 0,
@@ -1239,7 +1239,7 @@
     },
     {
       "key": "collage-pizza-salad-fries",
-      "ms": 2363,
+      "ms": 902,
       "found": 1,
       "wanted": 3,
       "dishRecall": 0.3333333333333333,
@@ -1295,8 +1295,8 @@
       },
       "got": {
         "whole": [
-          "caesar-salad 27%",
-          "pizza 18%",
+          "caesar-salad 26%",
+          "pizza 17%",
           "beef-carpaccio 14%"
         ],
         "items": [
@@ -1304,7 +1304,7 @@
             "id": "caesar-salad",
             "name": "Caesar salad",
             "grams": 180,
-            "prob": 0.271,
+            "prob": 0.263,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -1328,7 +1328,7 @@
     },
     {
       "key": "caesar-plate",
-      "ms": 2632,
+      "ms": 990,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -1406,7 +1406,7 @@
     },
     {
       "key": "pancakes-berries",
-      "ms": 13064,
+      "ms": 3652,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -1504,7 +1504,7 @@
     },
     {
       "key": "enchiladas-queso",
-      "ms": 2662,
+      "ms": 933,
       "found": 0,
       "wanted": 1,
       "dishRecall": 0,
@@ -1562,7 +1562,7 @@
             "id": "chilaquiles",
             "name": "Chilaquiles",
             "grams": 220,
-            "prob": 0.674,
+            "prob": 0.673,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -1586,7 +1586,7 @@
     },
     {
       "key": "naan-closeup",
-      "ms": 2705,
+      "ms": 798,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -1664,7 +1664,7 @@
     },
     {
       "key": "momos-chutney",
-      "ms": 34468,
+      "ms": 10881,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -1716,14 +1716,14 @@
         "whole": [
           "dumplings 95%",
           "gyoza 4%",
-          "ravioli 1%"
+          "pierogi 1%"
         ],
         "items": [
           {
             "id": "dumplings",
             "name": "Dumplings",
             "grams": 180,
-            "prob": 0.953,
+            "prob": 0.947,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -1747,7 +1747,7 @@
     },
     {
       "key": "tortilla-espanola",
-      "ms": 2499,
+      "ms": 1115,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -1825,7 +1825,7 @@
     },
     {
       "key": "kungpao-rice",
-      "ms": 34010,
+      "ms": 25106,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -1922,7 +1922,7 @@
     },
     {
       "key": "user-masala-dosa-two-chutneys",
-      "ms": 36064,
+      "ms": 34253,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -1984,7 +1984,7 @@
             "id": "masala-dosa",
             "name": "Masala dosa",
             "grams": 180,
-            "prob": 0.571,
+            "prob": 0.57,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -2023,7 +2023,7 @@
     },
     {
       "key": "web-aloo-paratha-butter",
-      "ms": 33676,
+      "ms": 32443,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -2101,7 +2101,7 @@
     },
     {
       "key": "web-parathas-curd",
-      "ms": 26374,
+      "ms": 32572,
       "found": 1,
       "wanted": 2,
       "dishRecall": 0.5,
@@ -2161,7 +2161,7 @@
             "id": "paratha",
             "name": "Paratha",
             "grams": 80,
-            "prob": 0.629,
+            "prob": 0.628,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -2185,7 +2185,7 @@
     },
     {
       "key": "web-biryani-tray",
-      "ms": 996,
+      "ms": 2474,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -2239,7 +2239,7 @@
             "id": "biryani",
             "name": "Biryani",
             "grams": 300,
-            "prob": 0.376,
+            "prob": 0.375,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -2263,7 +2263,7 @@
     },
     {
       "key": "web-biryani-egg-curry",
-      "ms": 1055,
+      "ms": 2455,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -2308,16 +2308,16 @@
       },
       "got": {
         "whole": [
-          "biryani 67%",
-          "pulao 20%",
-          "chicken-curry 8%"
+          "biryani 57%",
+          "pulao 16%",
+          "doro-wat 14%"
         ],
         "items": [
           {
             "id": "biryani",
             "name": "Biryani",
             "grams": 300,
-            "prob": 0.673,
+            "prob": 0.568,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -2341,7 +2341,7 @@
     },
     {
       "key": "web-burger-fries-slate",
-      "ms": 10360,
+      "ms": 32683,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -2438,7 +2438,7 @@
     },
     {
       "key": "web-burger-fries-big",
-      "ms": 10469,
+      "ms": 32370,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -2535,7 +2535,7 @@
     },
     {
       "key": "web-greek-salad",
-      "ms": 764,
+      "ms": 2465,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -2613,7 +2613,7 @@
     },
     {
       "key": "web-idli-sambar",
-      "ms": 29774,
+      "ms": 32416,
       "found": 1,
       "wanted": 2,
       "dishRecall": 0.5,
@@ -2697,7 +2697,7 @@
     },
     {
       "key": "web-dosa-thali-vada",
-      "ms": 35063,
+      "ms": 21848,
       "found": 3,
       "wanted": 4,
       "dishRecall": 0.75,
@@ -2761,8 +2761,8 @@
       },
       "got": {
         "whole": [
-          "masala-dosa 51%",
-          "dosa 13%",
+          "masala-dosa 50%",
+          "dosa 12%",
           "idli 8%"
         ],
         "items": [
@@ -2770,7 +2770,7 @@
             "id": "masala-dosa",
             "name": "Masala dosa",
             "grams": 180,
-            "prob": 0.513,
+            "prob": 0.503,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -2824,7 +2824,7 @@
     },
     {
       "key": "web-paper-dosa",
-      "ms": 33506,
+      "ms": 10002,
       "found": 2,
       "wanted": 3,
       "dishRecall": 0.6666666666666666,
@@ -2888,7 +2888,7 @@
             "id": "dosa",
             "name": "Dosa (plain)",
             "grams": 110,
-            "prob": 0.622,
+            "prob": 0.621,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -2927,7 +2927,7 @@
     },
     {
       "key": "web-omelette-salad",
-      "ms": 33404,
+      "ms": 10659,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -3005,7 +3005,7 @@
     },
     {
       "key": "web-omelette-fries",
-      "ms": 14251,
+      "ms": 10472,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -3122,7 +3122,7 @@
     },
     {
       "key": "web-pancakes-syrup",
-      "ms": 22729,
+      "ms": 9509,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -3200,7 +3200,7 @@
     },
     {
       "key": "web-poha-jalebi",
-      "ms": 12920,
+      "ms": 3974,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -3258,7 +3258,7 @@
             "id": "poha",
             "name": "Poha",
             "grams": 180,
-            "prob": 0.599,
+            "prob": 0.595,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -3297,7 +3297,7 @@
     },
     {
       "key": "web-rajma-chawal",
-      "ms": 32407,
+      "ms": 10453,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -3394,7 +3394,7 @@
     },
     {
       "key": "web-spaghetti-bolognese",
-      "ms": 2616,
+      "ms": 736,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -3472,7 +3472,7 @@
     },
     {
       "key": "web-upma-peas",
-      "ms": 34337,
+      "ms": 10204,
       "found": 1,
       "wanted": 1,
       "dishRecall": 1,
@@ -3526,7 +3526,7 @@
             "id": "upma",
             "name": "Upma",
             "grams": 200,
-            "prob": 0.645,
+            "prob": 0.639,
             "method": "serving-prior",
             "sizeFactor": 1,
             "single": true,
@@ -3550,7 +3550,7 @@
     },
     {
       "key": "user-masala-dosa-original",
-      "ms": 33354,
+      "ms": 10225,
       "found": 2,
       "wanted": 2,
       "dishRecall": 1,
@@ -3661,6 +3661,3862 @@
           "protein": 12,
           "fat": 27,
           "fiber": 7
+        }
+      }
+    },
+    {
+      "key": "web-jp-maki-tray",
+      "ms": 9550,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/jp-sushi/2.jpg",
+        "cuisine": "japanese",
+        "note": "A tray of maki rolls (cucumber, salmon) with soy sauce.",
+        "dishes": [
+          {
+            "id": "sushi",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          197,
+          367
+        ],
+        "carbs": [
+          39,
+          72
+        ],
+        "protein": [
+          6,
+          11
+        ],
+        "fat": [
+          1,
+          3
+        ]
+      },
+      "err": {
+        "kcal": -0.04568527918781726,
+        "carbs": -0.05128205128205128,
+        "protein": 0,
+        "fat": 0,
+        "grams": -0.047619047619047616
+      },
+      "got": {
+        "whole": [
+          "sushi 52%",
+          "kimbap 48%",
+          "sashimi 0%"
+        ],
+        "items": [
+          {
+            "id": "sushi",
+            "name": "Sushi",
+            "grams": 200,
+            "prob": 0.518,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 188,
+            "carbs": 36.78,
+            "protein": 5.84,
+            "fat": 1.34,
+            "fiber": 2
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 188,
+          "carbs": 37,
+          "protein": 6,
+          "fat": 1,
+          "fiber": 2
+        }
+      }
+    },
+    {
+      "key": "web-jp-ramen-chashu",
+      "ms": 9751,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/jp-ramen/1.jpg",
+        "cuisine": "japanese",
+        "note": "Tonkotsu ramen with chashu, half eggs and spring onion in a patterned bowl.",
+        "dishes": [
+          {
+            "id": "ramen",
+            "grams": 600
+          }
+        ],
+        "grams": [
+          420,
+          780
+        ],
+        "kcal": [
+          533,
+          991
+        ],
+        "carbs": [
+          59,
+          109
+        ],
+        "protein": [
+          30,
+          56
+        ],
+        "fat": [
+          19,
+          36
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "ramen 99%",
+          "soba 0%",
+          "udon 0%"
+        ],
+        "items": [
+          {
+            "id": "ramen",
+            "name": "Ramen",
+            "grams": 500,
+            "prob": 0.991,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 635,
+            "carbs": 69.75,
+            "protein": 35.65,
+            "fat": 22.85,
+            "fiber": 4.5
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 635,
+          "carbs": 70,
+          "protein": 36,
+          "fat": 23,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-jp-ramen-white",
+      "ms": 10434,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/jp-ramen/2.jpg",
+        "cuisine": "japanese",
+        "note": "Creamy ramen with pork, soft egg and wood-ear mushroom.",
+        "dishes": [
+          {
+            "id": "ramen",
+            "grams": 600
+          }
+        ],
+        "grams": [
+          420,
+          780
+        ],
+        "kcal": [
+          533,
+          991
+        ],
+        "carbs": [
+          59,
+          109
+        ],
+        "protein": [
+          30,
+          56
+        ],
+        "fat": [
+          19,
+          36
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "ramen 89%",
+          "udon 9%",
+          "congee 2%"
+        ],
+        "items": [
+          {
+            "id": "ramen",
+            "name": "Ramen",
+            "grams": 500,
+            "prob": 0.89,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 635,
+            "carbs": 69.75,
+            "protein": 35.65,
+            "fat": 22.85,
+            "fiber": 4.5
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 635,
+          "carbs": 70,
+          "protein": 36,
+          "fat": 23,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-jp-gyoza",
+      "ms": 975,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/jp-gyoza/2.jpg",
+        "cuisine": "japanese",
+        "note": "About seven pan-fried gyoza on a square plate.",
+        "dishes": [
+          {
+            "id": "gyoza",
+            "grams": 150
+          }
+        ],
+        "grams": [
+          105,
+          195
+        ],
+        "kcal": [
+          202,
+          374
+        ],
+        "carbs": [
+          15,
+          27
+        ],
+        "protein": [
+          9,
+          17
+        ],
+        "fat": [
+          12,
+          22
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "gyoza 77%",
+          "tempura 11%",
+          "dumplings 8%"
+        ],
+        "items": [
+          {
+            "id": "gyoza",
+            "name": "Gyoza",
+            "grams": 140,
+            "prob": 0.77,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 269,
+            "carbs": 19.669999999999998,
+            "protein": 12.264,
+            "fat": 15.582,
+            "fiber": 2.0999999999999996
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 269,
+          "carbs": 20,
+          "protein": 12,
+          "fat": 16,
+          "fiber": 2
+        }
+      }
+    },
+    {
+      "key": "web-jp-tempura",
+      "ms": 851,
+      "found": 0,
+      "wanted": 1,
+      "dishRecall": 0,
+      "missed": [
+        "tempura"
+      ],
+      "spurious": [
+        "pakora"
+      ],
+      "want": {
+        "file": "eval/data/web/jp-tempura/1.jpg",
+        "cuisine": "japanese",
+        "note": "Vegetable tempura with a dish of salt.",
+        "dishes": [
+          {
+            "id": "tempura",
+            "grams": 150
+          }
+        ],
+        "grams": [
+          105,
+          195
+        ],
+        "kcal": [
+          251,
+          466
+        ],
+        "carbs": [
+          21,
+          40
+        ],
+        "protein": [
+          4,
+          7
+        ],
+        "fat": [
+          17,
+          31
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0.14285714285714285,
+        "fat": -0.11764705882352941,
+        "grams": -0.047619047619047616
+      },
+      "got": {
+        "whole": [
+          "pakora 42%",
+          "fried-calamari 29%",
+          "tempura 14%"
+        ],
+        "items": [
+          {
+            "id": "pakora",
+            "name": "Pakora",
+            "grams": 100,
+            "prob": 0.425,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 267,
+            "carbs": 25.79,
+            "protein": 7.69,
+            "fat": 14.74,
+            "fiber": 4.73
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 267,
+          "carbs": 26,
+          "protein": 8,
+          "fat": 15,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-jp-tonkatsu-set",
+      "ms": 9857,
+      "found": 3,
+      "wanted": 3,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/jp-tonkatsu/2.jpg",
+        "cuisine": "japanese",
+        "note": "Tonkatsu set: sliced cutlet with shredded cabbage and lemon, bowl of rice, miso soup.",
+        "dishes": [
+          {
+            "id": "katsu",
+            "grams": 150
+          },
+          {
+            "id": "plain-rice",
+            "grams": 180
+          },
+          {
+            "id": "miso-soup",
+            "grams": 200
+          },
+          {
+            "id": "green-salad",
+            "grams": 60,
+            "optional": true
+          }
+        ],
+        "grams": [
+          371,
+          689
+        ],
+        "kcal": [
+          497,
+          924
+        ],
+        "carbs": [
+          52,
+          97
+        ],
+        "protein": [
+          22,
+          41
+        ],
+        "fat": [
+          22,
+          41
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "katsu 88%",
+          "grilled-salmon 11%",
+          "chicken-curry 0%"
+        ],
+        "items": [
+          {
+            "id": "katsu",
+            "name": "Katsu",
+            "grams": 180,
+            "prob": 0.877,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 517,
+            "carbs": 23.112000000000002,
+            "protein": 26.73,
+            "fat": 35.244,
+            "fiber": 0.54
+          },
+          {
+            "id": "miso-soup",
+            "name": "Miso soup",
+            "grams": 300,
+            "prob": 0.648,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": false,
+            "areaFrac": null,
+            "kcal": 72,
+            "carbs": 6.8999999999999995,
+            "protein": 6.63,
+            "fat": 2.55,
+            "fiber": 1.7999999999999998
+          },
+          {
+            "id": "plain-rice",
+            "name": "Steamed rice",
+            "grams": 200,
+            "prob": 0.764,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": false,
+            "areaFrac": null,
+            "kcal": 258,
+            "carbs": 55.98,
+            "protein": 5.34,
+            "fat": 0.56,
+            "fiber": 0.8
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 847,
+          "carbs": 86,
+          "protein": 39,
+          "fat": 38,
+          "fiber": 3
+        }
+      }
+    },
+    {
+      "key": "web-kr-bibimbap",
+      "ms": 9598,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/kr-bibimbap/1.jpg",
+        "cuisine": "korean",
+        "note": "Bibimbap bowl topped with a fried egg and vegetables.",
+        "dishes": [
+          {
+            "id": "bibimbap",
+            "grams": 450
+          }
+        ],
+        "grams": [
+          315,
+          585
+        ],
+        "kcal": [
+          387,
+          718
+        ],
+        "carbs": [
+          46,
+          86
+        ],
+        "protein": [
+          18,
+          34
+        ],
+        "fat": [
+          14,
+          26
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "bibimbap 99%",
+          "croque-madame 0%",
+          "huevos-rancheros 0%"
+        ],
+        "items": [
+          {
+            "id": "bibimbap",
+            "name": "Bibimbap",
+            "grams": 400,
+            "prob": 0.993,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 491,
+            "carbs": 58.88,
+            "protein": 23.28,
+            "fat": 17.52,
+            "fiber": 5.32
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 491,
+          "carbs": 59,
+          "protein": 23,
+          "fat": 18,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-kr-bulgogi-tray",
+      "ms": 10320,
+      "found": 1,
+      "wanted": 2,
+      "dishRecall": 0.5,
+      "missed": [
+        "bulgogi"
+      ],
+      "spurious": [
+        "chicken-curry"
+      ],
+      "want": {
+        "file": "eval/data/web/kr-bulgogi/1.jpg",
+        "cuisine": "korean",
+        "note": "Steel tray: bulgogi with onions, a large portion of rice, small side dishes (sprouts, radish).",
+        "dishes": [
+          {
+            "id": "bulgogi",
+            "grams": 200
+          },
+          {
+            "id": "plain-rice",
+            "grams": 250
+          },
+          {
+            "id": "kimchi",
+            "grams": 40,
+            "optional": true
+          }
+        ],
+        "grams": [
+          315,
+          585
+        ],
+        "kcal": [
+          506,
+          939
+        ],
+        "carbs": [
+          62,
+          114
+        ],
+        "protein": [
+          30,
+          55
+        ],
+        "fat": [
+          14,
+          27
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": -0.26666666666666666,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "chicken-curry 45%",
+          "bibimbap 25%",
+          "bulgogi 10%"
+        ],
+        "items": [
+          {
+            "id": "chicken-curry",
+            "name": "Chicken curry",
+            "grams": 250,
+            "prob": 0.448,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 268,
+            "carbs": 16.35,
+            "protein": 16.200000000000003,
+            "fat": 16.200000000000003,
+            "fiber": 3.5
+          },
+          {
+            "id": "plain-rice",
+            "name": "Steamed rice",
+            "grams": 200,
+            "prob": 0.867,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": false,
+            "areaFrac": null,
+            "kcal": 258,
+            "carbs": 55.98,
+            "protein": 5.34,
+            "fat": 0.56,
+            "fiber": 0.8
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 526,
+          "carbs": 72,
+          "protein": 22,
+          "fat": 17,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-kr-japchae",
+      "ms": 700,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/kr-japchae/1.jpg",
+        "cuisine": "korean",
+        "note": "A bowl of japchae glass noodles with vegetables.",
+        "dishes": [
+          {
+            "id": "japchae",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          315,
+          585
+        ],
+        "carbs": [
+          46,
+          86
+        ],
+        "protein": [
+          7,
+          14
+        ],
+        "fat": [
+          11,
+          20
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "japchae 88%",
+          "seaweed-salad 9%",
+          "pho 2%"
+        ],
+        "items": [
+          {
+            "id": "japchae",
+            "name": "Japchae",
+            "grams": 250,
+            "prob": 0.879,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 375,
+            "carbs": 55,
+            "protein": 8.75,
+            "fat": 12.5,
+            "fiber": 3.75
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 375,
+          "carbs": 55,
+          "protein": 9,
+          "fat": 13,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-kr-kimbap",
+      "ms": 968,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/kr-kimbap/1.jpg",
+        "cuisine": "korean",
+        "note": "One sliced kimbap roll on a long plate, a cup of soup behind.",
+        "dishes": [
+          {
+            "id": "kimbap",
+            "grams": 250
+          },
+          {
+            "id": "miso-soup",
+            "grams": 150,
+            "optional": true
+          }
+        ],
+        "grams": [
+          175,
+          325
+        ],
+        "kcal": [
+          315,
+          585
+        ],
+        "carbs": [
+          49,
+          91
+        ],
+        "protein": [
+          9,
+          16
+        ],
+        "fat": [
+          9,
+          16
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "kimbap 56%",
+          "sushi 44%",
+          "spring-rolls 0%"
+        ],
+        "items": [
+          {
+            "id": "kimbap",
+            "name": "Kimbap",
+            "grams": 250,
+            "prob": 0.559,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 450,
+            "carbs": 70,
+            "protein": 12.5,
+            "fat": 12.5,
+            "fiber": 3.75
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 450,
+          "carbs": 70,
+          "protein": 13,
+          "fat": 13,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-kr-tteokbokki",
+      "ms": 555,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/kr-tteokbokki/1.jpg",
+        "cuisine": "korean",
+        "note": "Tteokbokki rice cakes and fish cake in red sauce with sesame.",
+        "dishes": [
+          {
+            "id": "tteokbokki",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          275,
+          511
+        ],
+        "carbs": [
+          41,
+          76
+        ],
+        "protein": [
+          9,
+          16
+        ],
+        "fat": [
+          9,
+          16
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "tteokbokki 94%",
+          "chicken-curry 2%",
+          "gnocchi 2%"
+        ],
+        "items": [
+          {
+            "id": "tteokbokki",
+            "name": "Tteokbokki",
+            "grams": 300,
+            "prob": 0.941,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 393,
+            "carbs": 58.83,
+            "protein": 12.330000000000002,
+            "fat": 12.149999999999999,
+            "fiber": 2.4000000000000004
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 393,
+          "carbs": 59,
+          "protein": 12,
+          "fat": 12,
+          "fiber": 2
+        }
+      }
+    },
+    {
+      "key": "web-th-pad-thai-shrimp",
+      "ms": 867,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/th-pad-thai/1.jpg",
+        "cuisine": "thai",
+        "note": "Pad thai with shrimp, bean sprouts, lime and onion.",
+        "dishes": [
+          {
+            "id": "pad-thai",
+            "grams": 350
+          }
+        ],
+        "grams": [
+          245,
+          455
+        ],
+        "kcal": [
+          377,
+          701
+        ],
+        "carbs": [
+          35,
+          65
+        ],
+        "protein": [
+          20,
+          37
+        ],
+        "fat": [
+          18,
+          34
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "pad-thai 99%",
+          "som-tam 0%",
+          "fried-rice 0%"
+        ],
+        "items": [
+          {
+            "id": "pad-thai",
+            "name": "Pad thai",
+            "grams": 320,
+            "prob": 0.99,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 493,
+            "carbs": 45.952,
+            "protein": 26.016000000000005,
+            "fat": 24,
+            "fiber": 3.84
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 493,
+          "carbs": 46,
+          "protein": 26,
+          "fat": 24,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-th-pad-thai-peanut",
+      "ms": 619,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/th-pad-thai/2.jpg",
+        "cuisine": "thai",
+        "note": "Pad thai with crushed peanuts and chives on a blue plate.",
+        "dishes": [
+          {
+            "id": "pad-thai",
+            "grams": 350
+          }
+        ],
+        "grams": [
+          245,
+          455
+        ],
+        "kcal": [
+          377,
+          701
+        ],
+        "carbs": [
+          35,
+          65
+        ],
+        "protein": [
+          20,
+          37
+        ],
+        "fat": [
+          18,
+          34
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "pad-thai 93%",
+          "soba 2%",
+          "japchae 1%"
+        ],
+        "items": [
+          {
+            "id": "pad-thai",
+            "name": "Pad thai",
+            "grams": 320,
+            "prob": 0.933,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 493,
+            "carbs": 45.952,
+            "protein": 26.016000000000005,
+            "fat": 24,
+            "fiber": 3.84
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 493,
+          "carbs": 46,
+          "protein": 26,
+          "fat": 24,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-th-mango-sticky-rice",
+      "ms": 652,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/th-mango-sticky-rice/1.jpg",
+        "cuisine": "thai",
+        "note": "Sliced mango beside sticky rice with coconut cream.",
+        "dishes": [
+          {
+            "id": "mango-sticky-rice",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          399,
+          741
+        ],
+        "carbs": [
+          69,
+          129
+        ],
+        "protein": [
+          6,
+          12
+        ],
+        "fat": [
+          11,
+          20
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "mango-sticky-rice 87%",
+          "sashimi 11%",
+          "mango 0%"
+        ],
+        "items": [
+          {
+            "id": "mango-sticky-rice",
+            "name": "Mango sticky rice",
+            "grams": 250,
+            "prob": 0.873,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 475,
+            "carbs": 82.5,
+            "protein": 7.5,
+            "fat": 12.5,
+            "fiber": 3.75
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 475,
+          "carbs": 83,
+          "protein": 8,
+          "fat": 13,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-th-som-tam",
+      "ms": 689,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/th-som-tam/1.jpg",
+        "cuisine": "thai",
+        "note": "Green papaya salad with tomato and long beans.",
+        "dishes": [
+          {
+            "id": "som-tam",
+            "grams": 200
+          }
+        ],
+        "grams": [
+          140,
+          260
+        ],
+        "kcal": [
+          84,
+          156
+        ],
+        "carbs": [
+          15,
+          29
+        ],
+        "protein": [
+          3,
+          5
+        ],
+        "fat": [
+          2,
+          3
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "som-tam 39%",
+          "seaweed-salad 39%",
+          "japchae 19%"
+        ],
+        "items": [
+          {
+            "id": "som-tam",
+            "name": "Som tam",
+            "grams": 200,
+            "prob": 0.391,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 120,
+            "carbs": 22,
+            "protein": 4,
+            "fat": 2.4,
+            "fiber": 4
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 120,
+          "carbs": 22,
+          "protein": 4,
+          "fat": 2,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-th-tom-yum",
+      "ms": 686,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/th-tom-yum/1.jpg",
+        "cuisine": "thai",
+        "note": "Tom yum soup with shrimp, mushrooms and herbs.",
+        "dishes": [
+          {
+            "id": "tom-yum",
+            "grams": 400
+          }
+        ],
+        "grams": [
+          280,
+          520
+        ],
+        "kcal": [
+          112,
+          208
+        ],
+        "carbs": [
+          11,
+          21
+        ],
+        "protein": [
+          8,
+          16
+        ],
+        "fat": [
+          4,
+          8
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "tom-yum 49%",
+          "pho 49%",
+          "hot-and-sour-soup 2%"
+        ],
+        "items": [
+          {
+            "id": "tom-yum",
+            "name": "Tom yum soup",
+            "grams": 400,
+            "prob": 0.491,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 160,
+            "carbs": 16,
+            "protein": 12,
+            "fat": 6,
+            "fiber": 2
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 160,
+          "carbs": 16,
+          "protein": 12,
+          "fat": 6,
+          "fiber": 2
+        }
+      }
+    },
+    {
+      "key": "web-vn-pho",
+      "ms": 749,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/vn-pho/1.jpg",
+        "cuisine": "vietnamese",
+        "note": "Beef pho with rice noodles, a second small bowl behind.",
+        "dishes": [
+          {
+            "id": "pho",
+            "grams": 600
+          }
+        ],
+        "grams": [
+          420,
+          780
+        ],
+        "kcal": [
+          235,
+          436
+        ],
+        "carbs": [
+          29,
+          53
+        ],
+        "protein": [
+          17,
+          32
+        ],
+        "fat": [
+          5,
+          10
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "pho 99%",
+          "ramen 1%",
+          "hot-and-sour-soup 0%"
+        ],
+        "items": [
+          {
+            "id": "pho",
+            "name": "Pho",
+            "grams": 500,
+            "prob": 0.99,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 280,
+            "carbs": 34.25,
+            "protein": 20.75,
+            "fat": 6.1,
+            "fiber": 1.85
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 280,
+          "carbs": 34,
+          "protein": 21,
+          "fat": 6,
+          "fiber": 2
+        }
+      }
+    },
+    {
+      "key": "web-vn-summer-rolls",
+      "ms": 848,
+      "found": 0,
+      "wanted": 1,
+      "dishRecall": 0,
+      "missed": [
+        "spring-roll-fresh"
+      ],
+      "spurious": [
+        "spring-rolls"
+      ],
+      "want": {
+        "file": "eval/data/web/vn-spring-rolls/1.jpg",
+        "cuisine": "vietnamese",
+        "note": "Two fresh rice-paper rolls with shrimp, peanut dipping sauce.",
+        "dishes": [
+          {
+            "id": "spring-roll-fresh",
+            "grams": 200
+          }
+        ],
+        "grams": [
+          140,
+          260
+        ],
+        "kcal": [
+          157,
+          291
+        ],
+        "carbs": [
+          24,
+          45
+        ],
+        "protein": [
+          8,
+          15
+        ],
+        "fat": [
+          4,
+          7
+        ]
+      },
+      "err": {
+        "kcal": 0.1134020618556701,
+        "carbs": 0,
+        "protein": -0.125,
+        "fat": 1.4285714285714286,
+        "grams": -0.14285714285714285
+      },
+      "got": {
+        "whole": [
+          "spring-rolls 56%",
+          "spring-roll-fresh 44%",
+          "sushi 0%"
+        ],
+        "items": [
+          {
+            "id": "spring-rolls",
+            "name": "Spring rolls",
+            "grams": 120,
+            "prob": 0.556,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 324,
+            "carbs": 36.024,
+            "protein": 6.744,
+            "fat": 16.968,
+            "fiber": 2.76
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 324,
+          "carbs": 36,
+          "protein": 7,
+          "fat": 17,
+          "fiber": 3
+        }
+      }
+    },
+    {
+      "key": "web-vn-banh-mi",
+      "ms": 814,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/vn-banh-mi/2.jpg",
+        "cuisine": "vietnamese",
+        "note": "A banh mi baguette with lettuce and filling.",
+        "dishes": [
+          {
+            "id": "banh-mi",
+            "grams": 250
+          }
+        ],
+        "grams": [
+          175,
+          325
+        ],
+        "kcal": [
+          438,
+          813
+        ],
+        "carbs": [
+          53,
+          98
+        ],
+        "protein": [
+          18,
+          33
+        ],
+        "fat": [
+          18,
+          33
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "banh-mi 83%",
+          "hot-dog 7%",
+          "hamburger 4%"
+        ],
+        "items": [
+          {
+            "id": "banh-mi",
+            "name": "Banh mi",
+            "grams": 250,
+            "prob": 0.827,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 625,
+            "carbs": 75,
+            "protein": 25,
+            "fat": 25,
+            "fiber": 5
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 625,
+          "carbs": 75,
+          "protein": 25,
+          "fat": 25,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-me-falafel-plate",
+      "ms": 9541,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/me-falafel/1.jpg",
+        "cuisine": "middle-eastern",
+        "note": "About fourteen falafel on a blue plate.",
+        "dishes": [
+          {
+            "id": "falafel",
+            "grams": 250
+          }
+        ],
+        "grams": [
+          175,
+          325
+        ],
+        "kcal": [
+          582,
+          1082
+        ],
+        "carbs": [
+          51,
+          95
+        ],
+        "protein": [
+          18,
+          33
+        ],
+        "fat": [
+          36,
+          66
+        ]
+      },
+      "err": {
+        "kcal": -0.31443298969072164,
+        "carbs": -0.3137254901960784,
+        "protein": -0.3333333333333333,
+        "fat": -0.3333333333333333,
+        "grams": -0.3142857142857143
+      },
+      "got": {
+        "whole": [
+          "falafel 48%",
+          "meatballs 34%",
+          "takoyaki 8%"
+        ],
+        "items": [
+          {
+            "id": "falafel",
+            "name": "Falafel",
+            "grams": 120,
+            "prob": 0.484,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 399,
+            "carbs": 34.931999999999995,
+            "protein": 12.024,
+            "fat": 24.384,
+            "fiber": 7.3919999999999995
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 399,
+          "carbs": 35,
+          "protein": 12,
+          "fat": 24,
+          "fiber": 7
+        }
+      }
+    },
+    {
+      "key": "web-me-mezze-platter",
+      "ms": 10244,
+      "found": 2,
+      "wanted": 2,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/me-falafel/2.jpg",
+        "cuisine": "middle-eastern",
+        "note": "Platter: hummus with chickpeas, falafel, pickled cabbage, tomato, cucumber, pickles.",
+        "dishes": [
+          {
+            "id": "hummus",
+            "grams": 200
+          },
+          {
+            "id": "falafel",
+            "grams": 100
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          573,
+          1064
+        ],
+        "carbs": [
+          41,
+          77
+        ],
+        "protein": [
+          17,
+          32
+        ],
+        "fat": [
+          38,
+          71
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "falafel 92%",
+          "hummus 1%",
+          "crab-cakes 1%"
+        ],
+        "items": [
+          {
+            "id": "falafel",
+            "name": "Falafel",
+            "grams": 120,
+            "prob": 0.921,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 399,
+            "carbs": 34.931999999999995,
+            "protein": 12.024,
+            "fat": 24.384,
+            "fiber": 7.3919999999999995
+          },
+          {
+            "id": "hummus",
+            "name": "Hummus",
+            "grams": 90,
+            "prob": 0.757,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": false,
+            "areaFrac": null,
+            "kcal": 219,
+            "carbs": 13.41,
+            "protein": 6.615,
+            "fat": 15.390000000000002,
+            "fiber": 4.86
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 618,
+          "carbs": 48,
+          "protein": 19,
+          "fat": 40,
+          "fiber": 12
+        }
+      }
+    },
+    {
+      "key": "web-me-hummus",
+      "ms": 9482,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/me-hummus/1.jpg",
+        "cuisine": "middle-eastern",
+        "note": "Hummus topped with whole chickpeas, cauliflower and parsley.",
+        "dishes": [
+          {
+            "id": "hummus",
+            "grams": 250
+          }
+        ],
+        "grams": [
+          175,
+          325
+        ],
+        "kcal": [
+          425,
+          790
+        ],
+        "carbs": [
+          26,
+          48
+        ],
+        "protein": [
+          13,
+          24
+        ],
+        "fat": [
+          30,
+          56
+        ]
+      },
+      "err": {
+        "kcal": -0.48470588235294115,
+        "carbs": -0.5,
+        "protein": -0.46153846153846156,
+        "fat": -0.5,
+        "grams": -0.4857142857142857
+      },
+      "got": {
+        "whole": [
+          "hummus 95%",
+          "chana-masala 4%",
+          "pita 0%"
+        ],
+        "items": [
+          {
+            "id": "hummus",
+            "name": "Hummus",
+            "grams": 90,
+            "prob": 0.953,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 219,
+            "carbs": 13.41,
+            "protein": 6.615,
+            "fat": 15.390000000000002,
+            "fiber": 4.86
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 219,
+          "carbs": 13,
+          "protein": 7,
+          "fat": 15,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-me-shawarma-fries",
+      "ms": 10081,
+      "found": 2,
+      "wanted": 2,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/me-shawarma/1.jpg",
+        "cuisine": "middle-eastern",
+        "note": "A shawarma wrap on a slate with fries and sauces.",
+        "dishes": [
+          {
+            "id": "shawarma",
+            "grams": 300
+          },
+          {
+            "id": "french-fries",
+            "grams": 100
+          }
+        ],
+        "grams": [
+          280,
+          520
+        ],
+        "kcal": [
+          544,
+          1010
+        ],
+        "carbs": [
+          56,
+          103
+        ],
+        "protein": [
+          25,
+          47
+        ],
+        "fat": [
+          24,
+          45
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "shawarma 93%",
+          "pad-thai 2%",
+          "dosa 1%"
+        ],
+        "items": [
+          {
+            "id": "shawarma",
+            "name": "Shawarma",
+            "grams": 280,
+            "prob": 0.927,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 515,
+            "carbs": 52.584,
+            "protein": 31.471999999999998,
+            "fat": 18.927999999999997,
+            "fiber": 2.8
+          },
+          {
+            "id": "french-fries",
+            "name": "French fries",
+            "grams": 130,
+            "prob": 0.283,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": false,
+            "areaFrac": null,
+            "kcal": 293,
+            "carbs": 30.199,
+            "protein": 3.25,
+            "fat": 18.291,
+            "fiber": 2.3400000000000003
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 808,
+          "carbs": 83,
+          "protein": 35,
+          "fat": 37,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-me-tabbouleh",
+      "ms": 497,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/me-tabbouleh/1.jpg",
+        "cuisine": "middle-eastern",
+        "note": "A plate of tabbouleh.",
+        "dishes": [
+          {
+            "id": "tabbouleh",
+            "grams": 250
+          }
+        ],
+        "grams": [
+          175,
+          325
+        ],
+        "kcal": [
+          222,
+          413
+        ],
+        "carbs": [
+          17,
+          31
+        ],
+        "protein": [
+          3,
+          5
+        ],
+        "fat": [
+          17,
+          31
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "tabbouleh 96%",
+          "risotto 3%",
+          "fried-rice 0%"
+        ],
+        "items": [
+          {
+            "id": "tabbouleh",
+            "name": "Tabbouleh",
+            "grams": 200,
+            "prob": 0.964,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 254,
+            "carbs": 19.3,
+            "protein": 3.28,
+            "fat": 19.32,
+            "fiber": 3.6
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 254,
+          "carbs": 19,
+          "protein": 3,
+          "fat": 19,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-mx-tacos",
+      "ms": 10169,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/mx-tacos/1.jpg",
+        "cuisine": "mexican",
+        "note": "Three meat tacos with onion and coriander.",
+        "dishes": [
+          {
+            "id": "tacos",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          517,
+          959
+        ],
+        "carbs": [
+          33,
+          61
+        ],
+        "protein": [
+          32,
+          60
+        ],
+        "fat": [
+          28,
+          53
+        ]
+      },
+      "err": {
+        "kcal": -0.19148936170212766,
+        "carbs": -0.18181818181818182,
+        "protein": -0.1875,
+        "fat": -0.17857142857142858,
+        "grams": -0.19047619047619047
+      },
+      "got": {
+        "whole": [
+          "tacos 100%",
+          "taquitos 0%",
+          "falafel 0%"
+        ],
+        "items": [
+          {
+            "id": "tacos",
+            "name": "Tacos",
+            "grams": 170,
+            "prob": 1,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 418,
+            "carbs": 26.554,
+            "protein": 26.027,
+            "fat": 23.052,
+            "fiber": 3.74
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 418,
+          "carbs": 27,
+          "protein": 26,
+          "fat": 23,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-mx-burrito",
+      "ms": 929,
+      "found": 0,
+      "wanted": 1,
+      "dishRecall": 0,
+      "missed": [
+        "burrito"
+      ],
+      "spurious": [
+        "huevos-rancheros"
+      ],
+      "want": {
+        "file": "eval/data/web/mx-burrito/1.jpg",
+        "cuisine": "mexican",
+        "note": "A wet burrito with cheese, lettuce and tomato.",
+        "dishes": [
+          {
+            "id": "burrito",
+            "grams": 350
+          }
+        ],
+        "grams": [
+          245,
+          455
+        ],
+        "kcal": [
+          537,
+          996
+        ],
+        "carbs": [
+          58,
+          109
+        ],
+        "protein": [
+          27,
+          51
+        ],
+        "fat": [
+          21,
+          39
+        ]
+      },
+      "err": {
+        "kcal": -0.186219739292365,
+        "carbs": -0.4482758620689655,
+        "protein": -0.2222222222222222,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "huevos-rancheros 55%",
+          "enchiladas 10%",
+          "breakfast-burrito 8%"
+        ],
+        "items": [
+          {
+            "id": "huevos-rancheros",
+            "name": "Huevos rancheros",
+            "grams": 280,
+            "prob": 0.546,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 437,
+            "carbs": 32.48,
+            "protein": 21.028,
+            "fat": 25.424,
+            "fiber": 5.012
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 437,
+          "carbs": 32,
+          "protein": 21,
+          "fat": 25,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-mx-enchiladas-mole",
+      "ms": 754,
+      "found": 0,
+      "wanted": 1,
+      "dishRecall": 0,
+      "missed": [
+        "enchiladas"
+      ],
+      "spurious": [
+        "chilaquiles"
+      ],
+      "want": {
+        "file": "eval/data/web/mx-enchiladas/1.jpg",
+        "cuisine": "mexican",
+        "note": "Enchiladas in mole sauce with onion rings and cheese.",
+        "dishes": [
+          {
+            "id": "enchiladas",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          374,
+          694
+        ],
+        "carbs": [
+          31,
+          57
+        ],
+        "protein": [
+          21,
+          39
+        ],
+        "fat": [
+          19,
+          35
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "chilaquiles 80%",
+          "enchiladas 13%",
+          "huevos-rancheros 4%"
+        ],
+        "items": [
+          {
+            "id": "chilaquiles",
+            "name": "Chilaquiles",
+            "grams": 220,
+            "prob": 0.797,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 429,
+            "carbs": 32.78,
+            "protein": 23.386000000000003,
+            "fat": 23.474,
+            "fiber": 4.620000000000001
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 429,
+          "carbs": 33,
+          "protein": 23,
+          "fat": 23,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-mx-quesadilla",
+      "ms": 778,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/mx-quesadilla/2.jpg",
+        "cuisine": "mexican",
+        "note": "A large quesadilla with beef strips, cut in wedges.",
+        "dishes": [
+          {
+            "id": "chicken-quesadilla",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          603,
+          1119
+        ],
+        "carbs": [
+          57,
+          107
+        ],
+        "protein": [
+          30,
+          56
+        ],
+        "fat": [
+          27,
+          51
+        ]
+      },
+      "err": {
+        "kcal": -0.14262023217247097,
+        "carbs": -0.14035087719298245,
+        "protein": -0.13333333333333333,
+        "fat": -0.14814814814814814,
+        "grams": -0.14285714285714285
+      },
+      "got": {
+        "whole": [
+          "chicken-quesadilla 99%",
+          "dosa 0%",
+          "falafel 0%"
+        ],
+        "items": [
+          {
+            "id": "chicken-quesadilla",
+            "name": "Quesadilla",
+            "grams": 180,
+            "prob": 0.991,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 517,
+            "carbs": 49.176,
+            "protein": 26.009999999999998,
+            "fat": 23.382,
+            "fiber": 3.42
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 517,
+          "carbs": 49,
+          "protein": 26,
+          "fat": 23,
+          "fiber": 3
+        }
+      }
+    },
+    {
+      "key": "web-mx-guacamole-chips",
+      "ms": 3555,
+      "found": 2,
+      "wanted": 2,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/mx-guacamole/1.jpg",
+        "cuisine": "mexican",
+        "note": "Bowl of guacamole with a pile of plain tortilla chips.",
+        "dishes": [
+          {
+            "id": "guacamole",
+            "grams": 200
+          },
+          {
+            "id": "tortilla-chips",
+            "grams": 60
+          }
+        ],
+        "grams": [
+          182,
+          338
+        ],
+        "kcal": [
+          415,
+          771
+        ],
+        "carbs": [
+          40,
+          75
+        ],
+        "protein": [
+          6,
+          11
+        ],
+        "fat": [
+          29,
+          53
+        ]
+      },
+      "err": {
+        "kcal": -0.05783132530120482,
+        "carbs": 0,
+        "protein": 0,
+        "fat": -0.13793103448275862,
+        "grams": -0.17582417582417584
+      },
+      "got": {
+        "whole": [
+          "guacamole 99%",
+          "green-chutney 1%",
+          "tortilla-chips 0%"
+        ],
+        "items": [
+          {
+            "id": "guacamole",
+            "name": "Guacamole",
+            "grams": 100,
+            "prob": 0.989,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 155,
+            "carbs": 8.45,
+            "protein": 1.95,
+            "fat": 14.18,
+            "fiber": 6.5
+          },
+          {
+            "id": "tortilla-chips",
+            "name": "Tortilla chips",
+            "grams": 50,
+            "prob": 0.324,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": false,
+            "areaFrac": null,
+            "kcal": 236,
+            "carbs": 33.89,
+            "protein": 3.55,
+            "fat": 10.34,
+            "fiber": 2.7
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 391,
+          "carbs": 42,
+          "protein": 6,
+          "fat": 25,
+          "fiber": 9
+        }
+      }
+    },
+    {
+      "key": "web-it-carbonara",
+      "ms": 766,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/it-carbonara/1.jpg",
+        "cuisine": "italian",
+        "note": "Spaghetti carbonara with guanciale on a black plate.",
+        "dishes": [
+          {
+            "id": "spaghetti-carbonara",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          428,
+          796
+        ],
+        "carbs": [
+          33,
+          61
+        ],
+        "protein": [
+          8,
+          15
+        ],
+        "fat": [
+          29,
+          54
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "spaghetti-carbonara 100%",
+          "spaghetti-bolognese 0%",
+          "macaroni-and-cheese 0%"
+        ],
+        "items": [
+          {
+            "id": "spaghetti-carbonara",
+            "name": "Spaghetti carbonara",
+            "grams": 300,
+            "prob": 1,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 612,
+            "carbs": 46.68,
+            "protein": 11.16,
+            "fat": 41.849999999999994,
+            "fiber": 2.7
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 612,
+          "carbs": 47,
+          "protein": 11,
+          "fat": 42,
+          "fiber": 3
+        }
+      }
+    },
+    {
+      "key": "web-it-lasagna",
+      "ms": 773,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/it-lasagna/1.jpg",
+        "cuisine": "italian",
+        "note": "A portion of lasagna with parsley.",
+        "dishes": [
+          {
+            "id": "lasagna",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          292,
+          542
+        ],
+        "carbs": [
+          34,
+          63
+        ],
+        "protein": [
+          16,
+          29
+        ],
+        "fat": [
+          10,
+          19
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "lasagna 98%",
+          "moussaka 2%",
+          "ravioli 0%"
+        ],
+        "items": [
+          {
+            "id": "lasagna",
+            "name": "Lasagna",
+            "grams": 250,
+            "prob": 0.977,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 348,
+            "carbs": 40.425000000000004,
+            "protein": 18.625,
+            "fat": 12.424999999999999,
+            "fiber": 4
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 348,
+          "carbs": 40,
+          "protein": 19,
+          "fat": 12,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-it-margherita",
+      "ms": 822,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/it-margherita/1.jpg",
+        "cuisine": "italian",
+        "note": "A whole pizza margherita with basil.",
+        "dishes": [
+          {
+            "id": "pizza",
+            "grams": 400
+          }
+        ],
+        "grams": [
+          280,
+          520
+        ],
+        "kcal": [
+          745,
+          1383
+        ],
+        "carbs": [
+          93,
+          173
+        ],
+        "protein": [
+          32,
+          59
+        ],
+        "fat": [
+          27,
+          50
+        ]
+      },
+      "err": {
+        "kcal": -0.1436241610738255,
+        "carbs": -0.13978494623655913,
+        "protein": -0.15625,
+        "fat": -0.14814814814814814,
+        "grams": -0.14285714285714285
+      },
+      "got": {
+        "whole": [
+          "pizza 91%",
+          "shakshuka 8%",
+          "meatballs 0%"
+        ],
+        "items": [
+          {
+            "id": "pizza",
+            "name": "Pizza",
+            "grams": 240,
+            "prob": 0.909,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 638,
+            "carbs": 79.99199999999999,
+            "protein": 27.336000000000002,
+            "fat": 23.255999999999997,
+            "fiber": 5.52
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 638,
+          "carbs": 80,
+          "protein": 27,
+          "fat": 23,
+          "fiber": 6
+        }
+      }
+    },
+    {
+      "key": "web-it-risotto",
+      "ms": 683,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/it-risotto/1.jpg",
+        "cuisine": "italian",
+        "note": "A plate of risotto with ham.",
+        "dishes": [
+          {
+            "id": "risotto",
+            "grams": 350
+          }
+        ],
+        "grams": [
+          245,
+          455
+        ],
+        "kcal": [
+          385,
+          715
+        ],
+        "carbs": [
+          52,
+          96
+        ],
+        "protein": [
+          9,
+          16
+        ],
+        "fat": [
+          14,
+          26
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "risotto 100%",
+          "pulao 0%",
+          "poha 0%"
+        ],
+        "items": [
+          {
+            "id": "risotto",
+            "name": "Risotto",
+            "grams": 280,
+            "prob": 0.999,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 440,
+            "carbs": 59.332,
+            "protein": 9.995999999999999,
+            "fat": 16.128,
+            "fiber": 1.54
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 440,
+          "carbs": 59,
+          "protein": 10,
+          "fat": 16,
+          "fiber": 2
+        }
+      }
+    },
+    {
+      "key": "web-it-gnocchi",
+      "ms": 632,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/it-gnocchi/1.jpg",
+        "cuisine": "italian",
+        "note": "Gnocchi in cream sauce with walnuts.",
+        "dishes": [
+          {
+            "id": "gnocchi",
+            "grams": 300
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          374,
+          694
+        ],
+        "carbs": [
+          20,
+          37
+        ],
+        "protein": [
+          18,
+          33
+        ],
+        "fat": [
+          25,
+          47
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "gnocchi 86%",
+          "macaroni-and-cheese 14%",
+          "fried-calamari 0%"
+        ],
+        "items": [
+          {
+            "id": "gnocchi",
+            "name": "Gnocchi",
+            "grams": 250,
+            "prob": 0.857,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 445,
+            "carbs": 23.450000000000003,
+            "protein": 21.275,
+            "fat": 29.900000000000002,
+            "fiber": 0.5
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 445,
+          "carbs": 23,
+          "protein": 21,
+          "fat": 30,
+          "fiber": 1
+        }
+      }
+    },
+    {
+      "key": "web-cn-potstickers",
+      "ms": 717,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/cn-dumplings/1.jpg",
+        "cuisine": "chinese",
+        "note": "About ten pan-fried potstickers with sauce.",
+        "dishes": [
+          {
+            "id": "dumplings",
+            "grams": 250
+          }
+        ],
+        "grams": [
+          175,
+          325
+        ],
+        "kcal": [
+          347,
+          645
+        ],
+        "carbs": [
+          34,
+          63
+        ],
+        "protein": [
+          16,
+          29
+        ],
+        "fat": [
+          16,
+          29
+        ]
+      },
+      "err": {
+        "kcal": -0.22478386167146974,
+        "carbs": -0.4117647058823529,
+        "protein": -0.25,
+        "fat": 0,
+        "grams": -0.2
+      },
+      "got": {
+        "whole": [
+          "gyoza 90%",
+          "dumplings 8%",
+          "pierogi 1%"
+        ],
+        "items": [
+          {
+            "id": "gyoza",
+            "name": "Gyoza",
+            "grams": 140,
+            "prob": 0.905,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 269,
+            "carbs": 19.669999999999998,
+            "protein": 12.264,
+            "fat": 15.582,
+            "fiber": 2.0999999999999996
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 269,
+          "carbs": 20,
+          "protein": 12,
+          "fat": 16,
+          "fiber": 2
+        }
+      }
+    },
+    {
+      "key": "web-cn-fried-rice",
+      "ms": 710,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/cn-fried-rice/1.jpg",
+        "cuisine": "chinese",
+        "note": "A plate of fried rice with peas and carrot.",
+        "dishes": [
+          {
+            "id": "fried-rice",
+            "grams": 350
+          }
+        ],
+        "grams": [
+          245,
+          455
+        ],
+        "kcal": [
+          426,
+          792
+        ],
+        "carbs": [
+          80,
+          148
+        ],
+        "protein": [
+          9,
+          17
+        ],
+        "fat": [
+          8,
+          15
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "fried-rice 98%",
+          "nasi-goreng 1%",
+          "pulao 0%"
+        ],
+        "items": [
+          {
+            "id": "fried-rice",
+            "name": "Fried rice",
+            "grams": 300,
+            "prob": 0.982,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 522,
+            "carbs": 97.5,
+            "protein": 11.52,
+            "fat": 9.57,
+            "fiber": 3.3000000000000003
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 522,
+          "carbs": 98,
+          "protein": 12,
+          "fat": 10,
+          "fiber": 3
+        }
+      }
+    },
+    {
+      "key": "web-cn-mapo-tofu",
+      "ms": 9227,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/cn-mapo-tofu/1.jpg",
+        "cuisine": "chinese",
+        "note": "Mapo tofu in red chili oil.",
+        "dishes": [
+          {
+            "id": "mapo-tofu",
+            "grams": 350
+          }
+        ],
+        "grams": [
+          245,
+          455
+        ],
+        "kcal": [
+          329,
+          612
+        ],
+        "carbs": [
+          10,
+          18
+        ],
+        "protein": [
+          20,
+          38
+        ],
+        "fat": [
+          24,
+          44
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "mapo-tofu 67%",
+          "paneer-tikka 17%",
+          "gnocchi 15%"
+        ],
+        "items": [
+          {
+            "id": "mapo-tofu",
+            "name": "Mapo tofu",
+            "grams": 250,
+            "prob": 0.667,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 336,
+            "carbs": 10,
+            "protein": 20.625,
+            "fat": 24,
+            "fiber": 1.7000000000000002
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 336,
+          "carbs": 10,
+          "protein": 21,
+          "fat": 24,
+          "fiber": 2
+        }
+      }
+    },
+    {
+      "key": "web-cn-sweet-sour-rice",
+      "ms": 11035,
+      "found": 2,
+      "wanted": 2,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/cn-sweet-sour/1.jpg",
+        "cuisine": "chinese",
+        "note": "Sweet and sour pork balls with a mound of fried rice.",
+        "dishes": [
+          {
+            "id": "sweet-and-sour-pork",
+            "grams": 200
+          },
+          {
+            "id": "fried-rice",
+            "grams": 200
+          }
+        ],
+        "grams": [
+          280,
+          520
+        ],
+        "kcal": [
+          608,
+          1128
+        ],
+        "carbs": [
+          81,
+          151
+        ],
+        "protein": [
+          18,
+          33
+        ],
+        "fat": [
+          24,
+          44
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "sweet-and-sour-pork 40%",
+          "general-tso-chicken 30%",
+          "chicken-curry 24%"
+        ],
+        "items": [
+          {
+            "id": "sweet-and-sour-pork",
+            "name": "Sweet and sour pork",
+            "grams": 250,
+            "prob": 0.398,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 650,
+            "carbs": 63.75,
+            "protein": 22.200000000000003,
+            "fat": 34,
+            "fiber": 2.5
+          },
+          {
+            "id": "fried-rice",
+            "name": "Fried rice",
+            "grams": 200,
+            "prob": 0.719,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": false,
+            "areaFrac": null,
+            "kcal": 348,
+            "carbs": 65,
+            "protein": 7.68,
+            "fat": 6.38,
+            "fiber": 2.2
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 998,
+          "carbs": 129,
+          "protein": 30,
+          "fat": 40,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-cn-chow-mein",
+      "ms": 831,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/cn-chow-mein/1.jpg",
+        "cuisine": "chinese",
+        "note": "Chow mein noodles topped with crispy glazed chicken and broccoli.",
+        "dishes": [
+          {
+            "id": "chow-mein",
+            "grams": 350
+          }
+        ],
+        "grams": [
+          245,
+          455
+        ],
+        "kcal": [
+          321,
+          596
+        ],
+        "carbs": [
+          27,
+          51
+        ],
+        "protein": [
+          24,
+          45
+        ],
+        "fat": [
+          13,
+          25
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "chow-mein 67%",
+          "general-tso-chicken 11%",
+          "fried-calamari 9%"
+        ],
+        "items": [
+          {
+            "id": "chow-mein",
+            "name": "Chow mein",
+            "grams": 300,
+            "prob": 0.665,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 393,
+            "carbs": 33.45,
+            "protein": 29.73,
+            "fat": 16.29,
+            "fiber": 4.5
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 393,
+          "carbs": 33,
+          "protein": 30,
+          "fat": 16,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-et-doro-wat",
+      "ms": 10382,
+      "found": 1,
+      "wanted": 2,
+      "dishRecall": 0.5,
+      "missed": [
+        "injera"
+      ],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/et-doro-wat/1.jpg",
+        "cuisine": "ethiopian",
+        "note": "Doro wat chicken leg with a boiled egg on injera.",
+        "dishes": [
+          {
+            "id": "doro-wat",
+            "grams": 250
+          },
+          {
+            "id": "injera",
+            "grams": 150
+          }
+        ],
+        "grams": [
+          280,
+          520
+        ],
+        "kcal": [
+          413,
+          766
+        ],
+        "carbs": [
+          31,
+          57
+        ],
+        "protein": [
+          29,
+          54
+        ],
+        "fat": [
+          20,
+          37
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": -0.5161290322580645,
+        "protein": 0,
+        "fat": 0,
+        "grams": -0.10714285714285714
+      },
+      "got": {
+        "whole": [
+          "doro-wat 68%",
+          "fried-chicken 15%",
+          "chicken-wings 3%"
+        ],
+        "items": [
+          {
+            "id": "doro-wat",
+            "name": "Doro wat",
+            "grams": 250,
+            "prob": 0.681,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 450,
+            "carbs": 15,
+            "protein": 37.5,
+            "fat": 27.5,
+            "fiber": 3.75
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 450,
+          "carbs": 15,
+          "protein": 38,
+          "fat": 28,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-af-jollof",
+      "ms": 814,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/af-jollof/1.jpg",
+        "cuisine": "west-african",
+        "note": "Jollof rice with a piece of chicken and fried plantain.",
+        "dishes": [
+          {
+            "id": "jollof-rice",
+            "grams": 300
+          },
+          {
+            "id": "roast-chicken",
+            "grams": 100,
+            "optional": true
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          378,
+          702
+        ],
+        "carbs": [
+          59,
+          109
+        ],
+        "protein": [
+          7,
+          14
+        ],
+        "fat": [
+          13,
+          23
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "jollof-rice 94%",
+          "mexican-rice 3%",
+          "fried-rice 1%"
+        ],
+        "items": [
+          {
+            "id": "jollof-rice",
+            "name": "Jollof rice",
+            "grams": 300,
+            "prob": 0.942,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 540,
+            "carbs": 84,
+            "protein": 10.5,
+            "fat": 18,
+            "fiber": 3.5999999999999996
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 540,
+          "carbs": 84,
+          "protein": 11,
+          "fat": 18,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-la-arepa-fish",
+      "ms": 812,
+      "found": 0,
+      "wanted": 2,
+      "dishRecall": 0,
+      "missed": [
+        "arepa",
+        "fish-grilled"
+      ],
+      "spurious": [
+        "grilled-salmon"
+      ],
+      "want": {
+        "file": "eval/data/web/la-arepa/1.jpg",
+        "cuisine": "latin-american",
+        "note": "A grilled arepa with fried fish, tomato and cucumber slices.",
+        "dishes": [
+          {
+            "id": "arepa",
+            "grams": 120
+          },
+          {
+            "id": "fish-grilled",
+            "grams": 150
+          }
+        ],
+        "grams": [
+          189,
+          351
+        ],
+        "kcal": [
+          340,
+          631
+        ],
+        "carbs": [
+          34,
+          63
+        ],
+        "protein": [
+          29,
+          54
+        ],
+        "fat": [
+          10,
+          18
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": -1,
+        "protein": 0,
+        "fat": 0.5555555555555556,
+        "grams": -0.10052910052910052
+      },
+      "got": {
+        "whole": [
+          "grilled-salmon 31%",
+          "fish-grilled 27%",
+          "doro-wat 20%"
+        ],
+        "items": [
+          {
+            "id": "grilled-salmon",
+            "name": "Grilled salmon",
+            "grams": 170,
+            "prob": 0.31,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 440,
+            "carbs": 0,
+            "protein": 44.064,
+            "fat": 28.016,
+            "fiber": 0
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 440,
+          "carbs": 0,
+          "protein": 44,
+          "fat": 28,
+          "fiber": 0
+        }
+      }
+    },
+    {
+      "key": "web-la-feijoada",
+      "ms": 11026,
+      "found": 1,
+      "wanted": 2,
+      "dishRecall": 0.5,
+      "missed": [
+        "plain-rice"
+      ],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/la-feijoada/1.jpg",
+        "cuisine": "latin-american",
+        "note": "Feijoada with black beans and pork, rice, farofa and greens.",
+        "dishes": [
+          {
+            "id": "feijoada",
+            "grams": 300
+          },
+          {
+            "id": "plain-rice",
+            "grams": 150
+          }
+        ],
+        "grams": [
+          315,
+          585
+        ],
+        "kcal": [
+          513,
+          954
+        ],
+        "carbs": [
+          59,
+          109
+        ],
+        "protein": [
+          26,
+          48
+        ],
+        "fat": [
+          19,
+          36
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": -0.288135593220339,
+        "protein": 0,
+        "fat": 0,
+        "grams": -0.047619047619047616
+      },
+      "got": {
+        "whole": [
+          "feijoada 85%",
+          "steak 11%",
+          "filet-mignon 2%"
+        ],
+        "items": [
+          {
+            "id": "feijoada",
+            "name": "Feijoada",
+            "grams": 300,
+            "prob": 0.852,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 540,
+            "carbs": 42,
+            "protein": 33,
+            "fat": 27,
+            "fiber": 15
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 540,
+          "carbs": 42,
+          "protein": 33,
+          "fat": 27,
+          "fiber": 15
+        }
+      }
+    },
+    {
+      "key": "web-eu-moussaka",
+      "ms": 750,
+      "found": 0,
+      "wanted": 1,
+      "dishRecall": 0,
+      "missed": [
+        "moussaka"
+      ],
+      "spurious": [
+        "french-onion-soup"
+      ],
+      "want": {
+        "file": "eval/data/web/eu-moussaka/1.jpg",
+        "cuisine": "european",
+        "note": "Moussaka in a clay dish with a side salad.",
+        "dishes": [
+          {
+            "id": "moussaka",
+            "grams": 300
+          },
+          {
+            "id": "green-salad",
+            "grams": 80,
+            "optional": true
+          }
+        ],
+        "grams": [
+          210,
+          390
+        ],
+        "kcal": [
+          399,
+          741
+        ],
+        "carbs": [
+          19,
+          35
+        ],
+        "protein": [
+          19,
+          35
+        ],
+        "fat": [
+          27,
+          51
+        ]
+      },
+      "err": {
+        "kcal": -0.05263157894736842,
+        "carbs": 0.17142857142857143,
+        "protein": 0,
+        "fat": -0.4074074074074074,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "french-onion-soup 36%",
+          "lasagna 16%",
+          "moussaka 13%"
+        ],
+        "items": [
+          {
+            "id": "french-onion-soup",
+            "name": "French onion soup",
+            "grams": 350,
+            "prob": 0.361,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 378,
+            "carbs": 41.44,
+            "protein": 19.075,
+            "fat": 15.645,
+            "fiber": 3.8500000000000005
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 378,
+          "carbs": 41,
+          "protein": 19,
+          "fat": 16,
+          "fiber": 4
+        }
+      }
+    },
+    {
+      "key": "web-eu-goulash-rice",
+      "ms": 4352,
+      "found": 2,
+      "wanted": 2,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/eu-goulash/1.jpg",
+        "cuisine": "european",
+        "note": "Goulash with mushrooms and a mound of rice.",
+        "dishes": [
+          {
+            "id": "goulash",
+            "grams": 250
+          },
+          {
+            "id": "plain-rice",
+            "grams": 180
+          }
+        ],
+        "grams": [
+          301,
+          559
+        ],
+        "kcal": [
+          364,
+          676
+        ],
+        "carbs": [
+          51,
+          95
+        ],
+        "protein": [
+          17,
+          32
+        ],
+        "fat": [
+          9,
+          17
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "goulash 47%",
+          "chicken-curry 44%",
+          "curry-rice-jp 9%"
+        ],
+        "items": [
+          {
+            "id": "goulash",
+            "name": "Goulash",
+            "grams": 300,
+            "prob": 0.47,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 345,
+            "carbs": 27,
+            "protein": 24,
+            "fat": 15,
+            "fiber": 4.5
+          },
+          {
+            "id": "plain-rice",
+            "name": "Steamed rice",
+            "grams": 200,
+            "prob": 0.476,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": false,
+            "areaFrac": null,
+            "kcal": 258,
+            "carbs": 55.98,
+            "protein": 5.34,
+            "fat": 0.56,
+            "fiber": 0.8
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 603,
+          "carbs": 83,
+          "protein": 29,
+          "fat": 16,
+          "fiber": 5
+        }
+      }
+    },
+    {
+      "key": "web-eu-pierogi",
+      "ms": 830,
+      "found": 1,
+      "wanted": 1,
+      "dishRecall": 1,
+      "missed": [],
+      "spurious": [],
+      "want": {
+        "file": "eval/data/web/eu-pierogi/1.jpg",
+        "cuisine": "european",
+        "note": "Six pierogi with fried onion and bacon.",
+        "dishes": [
+          {
+            "id": "pierogi",
+            "grams": 250
+          }
+        ],
+        "grams": [
+          175,
+          325
+        ],
+        "kcal": [
+          341,
+          634
+        ],
+        "carbs": [
+          52,
+          96
+        ],
+        "protein": [
+          9,
+          17
+        ],
+        "fat": [
+          11,
+          20
+        ]
+      },
+      "err": {
+        "kcal": 0,
+        "carbs": 0,
+        "protein": 0,
+        "fat": 0,
+        "grams": 0
+      },
+      "got": {
+        "whole": [
+          "pierogi 66%",
+          "ravioli 32%",
+          "dumplings 2%"
+        ],
+        "items": [
+          {
+            "id": "pierogi",
+            "name": "Pierogi",
+            "grams": 250,
+            "prob": 0.66,
+            "method": "serving-prior",
+            "sizeFactor": 1,
+            "single": true,
+            "areaFrac": null,
+            "kcal": 488,
+            "carbs": 74.1,
+            "protein": 13.149999999999999,
+            "fat": 15.35,
+            "fiber": 2.25
+          }
+        ],
+        "plate": null,
+        "totals": {
+          "kcal": 488,
+          "carbs": 74,
+          "protein": 13,
+          "fat": 15,
+          "fiber": 2
         }
       }
     }

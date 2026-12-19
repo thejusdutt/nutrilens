@@ -13,7 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NutritionEngine } from '../src/index.js';
+import { NutritionEngine, visibleLibrary } from '../src/index.js';
 
 const dataDir = join(dirname(fileURLToPath(import.meta.url)), '../../../app/public/data');
 const libPath = join(dataDir, 'nutrition-library.json');
@@ -92,12 +92,21 @@ d('shipped dish library', () => {
     }
   });
 
-  it('does not shadow a measured USDA food by name', () => {
+  it('the app never shows a database food twice', () => {
     // USDA rows carry 31 measured nutrients; a library row carries 8 estimates.
-    // If both claim the same name the user could be shown the weaker record.
-    const usda = new Set(engine.foodIds.map((id) => engine.food(id).name.toLowerCase()));
-    const clash = entries.filter(([, f]) => usda.has(f.name.toLowerCase())).map(([id]) => id);
-    expect(clash, `library duplicates USDA foods: ${clash.slice(0, 8).join(', ')}`).toEqual([]);
+    // If both claim the same name the user could be shown the weaker record,
+    // and a camera dish promoted from the library must not appear again as its
+    // library row. visibleLibrary is the filter the app uses.
+    const names = new Set(engine.foodIds.map((id) => engine.food(id).name.toLowerCase()));
+    const promoted = new Set(engine.foodIds.map((id) => engine.food(id).libraryId).filter(Boolean));
+    const shown = visibleLibrary(engine, lib.foods);
+    const clash = shown.filter(([slug, f]) => names.has(f.name.toLowerCase()) || promoted.has(slug)).map(([slug]) => slug);
+    expect(clash, `library rows shown next to database foods: ${clash.slice(0, 8).join(', ')}`).toEqual([]);
+    // And it hides only those: every other row stays searchable.
+    const hidden = entries.length - shown.length;
+    const expectedHidden = entries.filter(([slug, f]) => names.has(f.name.toLowerCase()) || promoted.has(slug)).length;
+    expect(hidden).toBe(expectedHidden);
+    expect(hidden).toBeLessThan(40);
   });
 
   it('ids are unique, url-safe slugs', () => {

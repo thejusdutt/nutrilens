@@ -12,6 +12,8 @@
  *   h      typical pile height on a plate, cm (overrides category default)
  *   rho    bulk density g/cm³ (overrides category default)
  *   serve  typical serving mass g (overrides FNDDS portion median)
+ *   side   serving mass g when it comes as a side dish, if smaller than `serve`
+ *          (fried rice beside sweet and sour pork is not a plate of fried rice)
  *
  * Sources for priors: FNDDS portion weights, FAO/INFOODS density tables,
  * common-sense food geometry. They feed portion estimation only — nutrition
@@ -92,7 +94,7 @@ export const VOCABULARY = [
   { id: 'french-onion-soup', name: 'French onion soup', cat: 'soup', f101: 'french_onion_soup', fndds: ['Onion soup, French'], serve: 350 },
   { id: 'french-toast', name: 'French toast', cat: 'flat', f101: 'french_toast', fndds: ['French toast, NFS', 'French toast'], h: 2.5, serve: 130 },
   { id: 'fried-calamari', name: 'Fried calamari', cat: 'seafood', f101: 'fried_calamari', syn: ['calamari rings'], fndds: ['Calamari, fried'], serve: 150 },
-  { id: 'fried-rice', name: 'Fried rice', cat: 'pile', f101: 'fried_rice', syn: ['chinese fried rice'], fndds: ['Fried rice, NFS', 'Fried rice'], serve: 300 },
+  { id: 'fried-rice', name: 'Fried rice', cat: 'pile', f101: 'fried_rice', syn: ['chinese fried rice'], fndds: ['Fried rice, NFS', 'Fried rice'], serve: 300, side: 200 },
   { id: 'frozen-yogurt', name: 'Frozen yogurt', cat: 'dessert', f101: 'frozen_yogurt', syn: ['froyo swirl'], fndds: ['Frozen yogurt, NFS', 'Frozen yogurt'], serve: 120 },
   { id: 'garlic-bread', name: 'Garlic bread', cat: 'flat', f101: 'garlic_bread', fndds: ['Garlic bread'], h: 3, rho: 0.4, serve: 60 },
   { id: 'gnocchi', name: 'Gnocchi', cat: 'pile', f101: 'gnocchi', syn: ['potato gnocchi'], fndds: ['Gnocchi'], rho: 0.95, serve: 250 },
@@ -343,6 +345,37 @@ export const VOCABULARY = [
   { id: 'general-tso-chicken', name: 'General Tso chicken', cat: 'pile', syn: ['orange chicken', 'sesame chicken', 'crispy chinese fried chicken glazed in sweet sauce'], fndds: ['General Tso chicken'], rho: 0.9, serve: 220 },
   { id: 'baozi', name: 'Baozi', cat: 'snack', syn: ['large white fluffy chinese steamed bao buns', 'steamed pork bun in bamboo steamer'], fndds: ['Bao bun'], rho: 0.7, serve: 120 },
 
+  // ============================= World cuisines (2026-09-26) =============================
+  // Added after a 47-photo benchmark across 12 cuisines showed the camera could
+  // not name them at all. Main dishes and the sides that come with them only —
+  // no drinks or garnishes: every label is available to every object in a frame,
+  // which is why adding all 1,744 library dishes was measured and rejected
+  // (branch vocab-expansion-1744). `lib` takes the nutrition from the shipped
+  // dish library (build-time estimates, validated); `fndds` is used where USDA
+  // measures the dish.
+  { id: 'bulgogi', name: 'Bulgogi', cat: 'meat', syn: ['korean marinated grilled beef bulgogi', 'thin sliced korean bbq beef with onions'], lib: 'bulgogi', serve: 200 },
+  { id: 'japchae', name: 'Japchae', cat: 'pile', syn: ['korean glass noodles stir fried with vegetables', 'sweet potato starch noodles japchae'], lib: 'japchae', serve: 250 },
+  { id: 'kimbap', name: 'Kimbap', cat: 'snack', syn: ['korean seaweed rice rolls cut into slices', 'gimbap rolls'], lib: 'kimbap', h: 4, rho: 0.8, serve: 250 },
+  { id: 'tteokbokki', name: 'Tteokbokki', cat: 'pile', syn: ['korean spicy rice cakes in red gochujang sauce', 'tteokbokki rice cake sticks'], fndds: ['Dukboki or Tteokbokki, Korean'], serve: 300 },
+  { id: 'kimchi', name: 'Kimchi', cat: 'vegetable', syn: ['korean fermented napa cabbage kimchi', 'small dish of red kimchi'], fndds: ['Kimchi'], serve: 60 },
+  { id: 'som-tam', name: 'Som tam', cat: 'salad', syn: ['thai green papaya salad', 'shredded papaya salad with tomatoes and chili'], lib: 'papaya-salad', serve: 200 },
+  { id: 'mango-sticky-rice', name: 'Mango sticky rice', cat: 'dessert', syn: ['thai mango with sticky rice and coconut milk', 'sliced ripe mango beside glutinous rice'], lib: 'mango-sticky-rice', serve: 250 },
+  { id: 'tom-yum', name: 'Tom yum soup', cat: 'soup', syn: ['thai hot and sour soup with shrimp and lemongrass', 'tom yum goong'], lib: 'tom-yum-soup', serve: 400 },
+  { id: 'green-curry', name: 'Thai green curry', cat: 'soup', syn: ['thai green curry with chicken and coconut milk', 'bowl of green curry'], lib: 'green-curry-chicken', serve: 350 },
+  { id: 'banh-mi', name: 'Banh mi', cat: 'sandwich', syn: ['vietnamese baguette sandwich with pickled vegetables', 'banh mi roll'], lib: 'banh-mi', serve: 250 },
+  { id: 'tabbouleh', name: 'Tabbouleh', cat: 'salad', syn: ['lebanese parsley and bulgur salad with tomato', 'tabbouleh salad'], fndds: ['Tabbouleh'], serve: 200 },
+  { id: 'shakshuka', name: 'Shakshuka', cat: 'egg', syn: ['eggs poached in spiced tomato sauce in a pan', 'shakshuka skillet'], lib: 'shakshuka', serve: 300 },
+  { id: 'pita', name: 'Pita bread', cat: 'flat', syn: ['pita flatbread', 'pita pocket bread'], fndds: ['Bread, pita'], h: 1, serve: 60 },
+  { id: 'jollof-rice', name: 'Jollof rice', cat: 'pile', syn: ['west african jollof rice', 'red tomato rice jollof'], lib: 'jollof-rice', serve: 300 },
+  { id: 'doro-wat', name: 'Doro wat', cat: 'meat', syn: ['ethiopian doro wat spicy chicken stew with boiled egg', 'chicken stew on injera'], lib: 'doro-wat', serve: 250 },
+  { id: 'injera', name: 'Injera', cat: 'flat', syn: ['ethiopian injera spongy teff flatbread', 'injera platter'], fndds: ['Injera, Ethiopian bread'], h: 0.6, serve: 150 },
+  { id: 'moussaka', name: 'Moussaka', cat: 'cake', syn: ['greek moussaka eggplant and mince bake with bechamel', 'moussaka slice'], lib: 'moussaka', serve: 300 },
+  { id: 'goulash', name: 'Goulash', cat: 'pile', syn: ['hungarian beef goulash stew with paprika', 'goulash with rice'], lib: 'goulash', serve: 300 },
+  { id: 'feijoada', name: 'Feijoada', cat: 'pile', syn: ['brazilian feijoada black bean and pork stew', 'feijoada with rice and farofa'], lib: 'feijoada', serve: 300 },
+  { id: 'pierogi', name: 'Pierogi', cat: 'pile', syn: ['polish pierogi dumplings', 'boiled pierogi with fried onions'], fndds: ['Pierogi'], serve: 250 },
+  { id: 'tortilla-chips', name: 'Tortilla chips', cat: 'snack', syn: ['corn tortilla chips', 'totopos in a basket'], fndds: ['Tortilla chips, plain'], h: 4, rho: 0.25, serve: 50 },
+  { id: 'arepa', name: 'Arepa', cat: 'flat', syn: ['venezuelan corn arepa', 'grilled round corn cake arepa'], lib: 'arepa-plain', h: 2, serve: 120 },
+
   // ============================= Non-food probes (rejection) =============================
   { id: 'nf-person', name: 'a person', nonFood: true, prompts: ['a photo of a person', 'a portrait of a person', 'a selfie'] },
   { id: 'nf-pet', name: 'an animal', nonFood: true, prompts: ['a photo of a dog', 'a photo of a cat', 'a photo of an animal'] },
@@ -370,6 +403,7 @@ export function priorsFor(entry) {
     heightCm: entry.h ?? h,
     densityGml: entry.rho ?? rho,
     servingG: entry.serve ?? serve,
+    ...(entry.side ? { sideG: entry.side } : {}),
   };
 }
 

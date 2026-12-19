@@ -8,19 +8,19 @@ what a careful human reader says is on each plate (eval/vision-truth.json).
 
 Bands, not point values: portion estimation from one uncalibrated photo is
 genuinely uncertain, and a benchmark demanding an exact number would reward
-overfitting to these 39 photos.
+overfitting to these 85 photos.
 
 | metric | value |
 |---|---|
-| images | 39 |
-| dish recall | 80.6% |
-| spurious dishes | 6 (6 images affected) |
-| kcal mean abs error | 9.1% (in band 32/39, within 25% 33/39) |
-| carbs mean abs error | 11.0% (in band 31/39, within 25% 32/39) |
-| protein mean abs error | 12.1% (in band 30/39, within 25% 32/39) |
-| fat mean abs error | 9.7% (in band 30/39, within 25% 33/39) |
-| grams mean abs error | 9.8% (in band 31/39, within 25% 33/39) |
-| median time per photo | 13.1 s |
+| images | 85 |
+| dish recall | 82.3% |
+| spurious dishes | 13 (13 images affected) |
+| kcal mean abs error | 6.5% (in band 67/85, within 25% 77/85) |
+| carbs mean abs error | 9.9% (in band 65/85, within 25% 71/85) |
+| protein mean abs error | 8.2% (in band 66/85, within 25% 75/85) |
+| fat mean abs error | 9.1% (in band 66/85, within 25% 74/85) |
+| grams mean abs error | 7.0% (in band 64/85, within 25% 77/85) |
+| median time per photo | 2.5 s |
 
 Every row but the last is deterministic — the same photo gives the same
 dishes, the same grams and the same calories on every run. The time is only
@@ -70,6 +70,52 @@ laptop the median ranged from 11 s to 32 s a photo.
 | web-spaghetti-bolognese | 489 kcal | 321–596 | 1/1 | Spaghetti bolognese 320 g |
 | web-upma-peas | 293 kcal | 205–381 | 1/1 | Upma 200 g |
 | user-masala-dosa-original | 503 kcal | 325–604 | 2/2 | Masala dosa 180 g + Peanut chutney 35 g + Coconut chutney 40 g |
+| web-jp-maki-tray | 188 kcal | 197–367 | 1/1 | Sushi 200 g |
+| web-jp-ramen-chashu | 635 kcal | 533–991 | 1/1 | Ramen 500 g |
+| web-jp-ramen-white | 635 kcal | 533–991 | 1/1 | Ramen 500 g |
+| web-jp-gyoza | 269 kcal | 202–374 | 1/1 | Gyoza 140 g |
+| web-jp-tempura | 267 kcal | 251–466 | 0/1 | Pakora 100 g |
+| web-jp-tonkatsu-set | 847 kcal | 497–924 | 3/3 | Katsu 180 g + Miso soup 300 g + Steamed rice 200 g |
+| web-kr-bibimbap | 491 kcal | 387–718 | 1/1 | Bibimbap 400 g |
+| web-kr-bulgogi-tray | 526 kcal | 506–939 | 1/2 | Chicken curry 250 g + Steamed rice 200 g |
+| web-kr-japchae | 375 kcal | 315–585 | 1/1 | Japchae 250 g |
+| web-kr-kimbap | 450 kcal | 315–585 | 1/1 | Kimbap 250 g |
+| web-kr-tteokbokki | 393 kcal | 275–511 | 1/1 | Tteokbokki 300 g |
+| web-th-pad-thai-shrimp | 493 kcal | 377–701 | 1/1 | Pad thai 320 g |
+| web-th-pad-thai-peanut | 493 kcal | 377–701 | 1/1 | Pad thai 320 g |
+| web-th-mango-sticky-rice | 475 kcal | 399–741 | 1/1 | Mango sticky rice 250 g |
+| web-th-som-tam | 120 kcal | 84–156 | 1/1 | Som tam 200 g |
+| web-th-tom-yum | 160 kcal | 112–208 | 1/1 | Tom yum soup 400 g |
+| web-vn-pho | 280 kcal | 235–436 | 1/1 | Pho 500 g |
+| web-vn-summer-rolls | 324 kcal | 157–291 | 0/1 | Spring rolls 120 g |
+| web-vn-banh-mi | 625 kcal | 438–813 | 1/1 | Banh mi 250 g |
+| web-me-falafel-plate | 399 kcal | 582–1082 | 1/1 | Falafel 120 g |
+| web-me-mezze-platter | 618 kcal | 573–1064 | 2/2 | Falafel 120 g + Hummus 90 g |
+| web-me-hummus | 219 kcal | 425–790 | 1/1 | Hummus 90 g |
+| web-me-shawarma-fries | 808 kcal | 544–1010 | 2/2 | Shawarma 280 g + French fries 130 g |
+| web-me-tabbouleh | 254 kcal | 222–413 | 1/1 | Tabbouleh 200 g |
+| web-mx-tacos | 418 kcal | 517–959 | 1/1 | Tacos 170 g |
+| web-mx-burrito | 437 kcal | 537–996 | 0/1 | Huevos rancheros 280 g |
+| web-mx-enchiladas-mole | 429 kcal | 374–694 | 0/1 | Chilaquiles 220 g |
+| web-mx-quesadilla | 517 kcal | 603–1119 | 1/1 | Quesadilla 180 g |
+| web-mx-guacamole-chips | 391 kcal | 415–771 | 2/2 | Guacamole 100 g + Tortilla chips 50 g |
+| web-it-carbonara | 612 kcal | 428–796 | 1/1 | Spaghetti carbonara 300 g |
+| web-it-lasagna | 348 kcal | 292–542 | 1/1 | Lasagna 250 g |
+| web-it-margherita | 638 kcal | 745–1383 | 1/1 | Pizza 240 g |
+| web-it-risotto | 440 kcal | 385–715 | 1/1 | Risotto 280 g |
+| web-it-gnocchi | 445 kcal | 374–694 | 1/1 | Gnocchi 250 g |
+| web-cn-potstickers | 269 kcal | 347–645 | 1/1 | Gyoza 140 g |
+| web-cn-fried-rice | 522 kcal | 426–792 | 1/1 | Fried rice 300 g |
+| web-cn-mapo-tofu | 336 kcal | 329–612 | 1/1 | Mapo tofu 250 g |
+| web-cn-sweet-sour-rice | 998 kcal | 608–1128 | 2/2 | Sweet and sour pork 250 g + Fried rice 200 g |
+| web-cn-chow-mein | 393 kcal | 321–596 | 1/1 | Chow mein 300 g |
+| web-et-doro-wat | 450 kcal | 413–766 | 1/2 | Doro wat 250 g |
+| web-af-jollof | 540 kcal | 378–702 | 1/1 | Jollof rice 300 g |
+| web-la-arepa-fish | 440 kcal | 340–631 | 0/2 | Grilled salmon 170 g |
+| web-la-feijoada | 540 kcal | 513–954 | 1/2 | Feijoada 300 g |
+| web-eu-moussaka | 378 kcal | 399–741 | 0/1 | French onion soup 350 g |
+| web-eu-goulash-rice | 603 kcal | 364–676 | 2/2 | Goulash 300 g + Steamed rice 200 g |
+| web-eu-pierogi | 488 kcal | 341–634 | 1/1 | Pierogi 250 g |
 
 <!-- /generated: everything below is written by hand -->
 

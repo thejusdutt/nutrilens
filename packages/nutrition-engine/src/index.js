@@ -33,6 +33,7 @@ export class NutritionEngine {
       nameWords: words(f.name),
       aliasWords: words((f.aliases ?? []).join(' ')),
       descWords: words(f.fdcDesc),
+      estimate: f.estimate === true,
     }));
   }
 
@@ -178,10 +179,35 @@ export class NutritionEngine {
       if (!allMatched) continue;
       if (e.nameLower === q) score += 30;
       else if (e.nameLower.startsWith(q)) score += 12;
+      // An estimated dish yields to a measured food that matches as well:
+      // "rice" means steamed rice before jollof rice.
+      if (e.estimate) score -= 1;
       scored.push({ id: e.id, name: e.name, score });
     }
     return scored
       .sort((a, b) => b.score - a.score || a.name.length - b.name.length || a.name.localeCompare(b.name))
       .slice(0, limit);
   }
+}
+
+/**
+ * The library dishes the app should offer alongside the nutrition database:
+ * every library row except one the database already has — by name (a measured
+ * USDA food wins a clash), or because the database dish was itself taken from
+ * that library row (a camera dish promoted from the library under its own
+ * name, like "Som tam" from "Papaya Salad"). Either way the user would see the
+ * same food twice.
+ * @param {{foodIds:string[], food:(id:string)=>object}} engine
+ * @param {Record<string, object>} libraryFoods  slug → library row
+ * @returns {[string, object][]} visible [slug, row] pairs
+ */
+export function visibleLibrary(engine, libraryFoods) {
+  const names = new Set();
+  const promoted = new Set();
+  for (const id of engine.foodIds) {
+    const f = engine.food(id);
+    names.add(f.name.toLowerCase());
+    if (f.libraryId) promoted.add(f.libraryId);
+  }
+  return Object.entries(libraryFoods).filter(([slug, f]) => !promoted.has(slug) && !names.has(f.name.toLowerCase()));
 }

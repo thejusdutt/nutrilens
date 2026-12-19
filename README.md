@@ -23,12 +23,13 @@ row, is [docs/MFP_PARITY.md](docs/MFP_PARITY.md).
 ## Does the number match what a person sees?
 
 That is the only question a food tracker is judged on, so it has its own
-benchmark: `npm run test:vision` runs the shipped pipeline end to end over 39
+benchmark: `npm run test:vision` runs the shipped pipeline end to end over 85
 photographed plates and scores the dish names and the calories against what a
 careful human reader says is on them (`eval/vision-truth.json`). 20 are the
-original set; 19 were added in September 2026 (17 Wikimedia Commons photos,
-listed with their licences in `eval/web-sources.json` and re-fetched by
-`node eval/fetch-web-set.mjs`, plus two copies of one user photo). A full run
+original set; 65 were added in September 2026 — 63 Wikimedia Commons photos
+across 13 cuisines, listed with their licences in `eval/web-sources.json` and
+re-fetched by `node eval/fetch-web-set.mjs`, plus two copies of one user
+photo. A full run
 rewrites [eval/results/VISION_BENCH.md](eval/results/VISION_BENCH.md), so the
 published numbers are always the ones the current code produces.
 
@@ -43,13 +44,48 @@ bowl read two ways logs one. The main dish is on screen in about a second;
 sides join it when found. Splitting the whole plate into separate items is
 still a button, not the default.
 
-| 39 photos | main dish + sides (default) | main dish only |
+| 39 photos (before the world-cuisine set) | main dish + sides (default) | main dish only |
 |---|---|---|
 | Calories inside the accepted band | **32 / 39** | 20 / 39 |
 | Mean calorie error | **9.1%** | 16.1% |
 | Dishes named correctly | **80.6%**¹ | 60.3% |
 | **Dishes invented that were not there** | **6** | 6 |
-| **Same answer when the file is re-saved** | **34 / 39** | |
+
+**By cuisine, all 85 photos** (the shipped default; totals: kcal in band
+67/85, mean calorie error 6.5%, dishes named 82.3%, 13 invented):
+
+| cuisine | photos | kcal in band | main dish right | invented |
+|---|---|---|---|---|
+| original set (Indian, American, mixed) | 39 | 32 | 34 | 6 |
+| Japanese | 6 | 5 | 5 | 1 |
+| Korean | 5 | 5 | 5 | 1 |
+| Thai | 5 | 5 | 5 | 0 |
+| Vietnamese | 3 | 2 | 2 | 1 |
+| Middle Eastern | 5 | 3 | 5 | 0 |
+| Mexican | 5 | 1 | 3 | 2 |
+| Italian | 5 | 4 | 5 | 0 |
+| Chinese | 5 | 4 | 5 | 0 |
+| Ethiopian, West African, Latin American, European | 7 | 6 | 5 | 2 |
+
+Twenty-two dishes were added to the camera for this set (bulgogi, japchae,
+kimbap, tteokbokki, kimchi, som tam, mango sticky rice, tom yum, green curry,
+banh mi, tabbouleh, shakshuka, pita, jollof rice, doro wat, injera, moussaka,
+goulash, feijoada, pierogi, arepa, tortilla chips) — main dishes and their usual
+sides only, because adding all 1,744 library dishes was measured and rejected
+(branch `vocab-expansion-1744`: every label is available to every object in a
+frame). The original 39 photos give the same result before and after.
+
+What still goes wrong on these cuisines, measured:
+
+- **The main dish is misnamed as a Food-101 look-alike** (bulgogi → chicken
+  curry, moussaka → French onion soup, burrito → huevos rancheros, arepa →
+  grilled salmon, tempura → pakora, fresh summer rolls → fried spring rolls).
+  The fusion weights the Food-101 classifier at 0.72, and a dish it was never
+  trained on cannot outvote a lookalike it was. Fixing that needs retraining,
+  not prompts. One tap on the dish name corrects it.
+- **Counts are not portions.** A photo of three tacos, fourteen falafel or a
+  whole pizza is weighed at one typical serving, so Mexican and Middle Eastern
+  plates read low. The portion stepper corrects it.
 
 The side-dish passes invent nothing: all 6 invented dishes are the main dish
 itself being misnamed, and they are the same 6 with the passes on or off. They

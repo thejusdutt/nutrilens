@@ -142,10 +142,12 @@ d('shipped nutrition database', () => {
     const okSrc = new Set([
       'usda-verified', 'claude-corrected', 'two-model-consensus', 'two-model-outlier',
       'manual-review', 'usda-kept-on-review',
+      'library', // a dish USDA does not measure, taken from the dish library
     ]);
     for (const [id, f] of foods) {
       if (!f.src) continue;
       expect(okSrc.has(f.src), `${id} has unknown src "${f.src}"`).toBe(true);
+      if (f.src === 'library') { expect(f.estimate, `${id} from the library but not marked an estimate`).toBe(true); continue; }
       expect(f.verified, `${id} tagged ${f.src} but not verified`).toBe(true);
       // A corrected food must carry a complete, self-consistent macro set.
       if (f.src !== 'usda-verified') {

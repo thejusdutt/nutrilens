@@ -1373,6 +1373,1501 @@
         16,
         30
       ]
+    },
+    "web-jp-maki-tray": {
+      "file": "eval/data/web/jp-sushi/2.jpg",
+      "cuisine": "japanese",
+      "note": "A tray of maki rolls (cucumber, salmon) with soy sauce.",
+      "dishes": [
+        {
+          "id": "sushi",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        197,
+        367
+      ],
+      "carbs": [
+        39,
+        72
+      ],
+      "protein": [
+        6,
+        11
+      ],
+      "fat": [
+        1,
+        3
+      ]
+    },
+    "web-jp-ramen-chashu": {
+      "file": "eval/data/web/jp-ramen/1.jpg",
+      "cuisine": "japanese",
+      "note": "Tonkotsu ramen with chashu, half eggs and spring onion in a patterned bowl.",
+      "dishes": [
+        {
+          "id": "ramen",
+          "grams": 600
+        }
+      ],
+      "grams": [
+        420,
+        780
+      ],
+      "kcal": [
+        533,
+        991
+      ],
+      "carbs": [
+        59,
+        109
+      ],
+      "protein": [
+        30,
+        56
+      ],
+      "fat": [
+        19,
+        36
+      ]
+    },
+    "web-jp-ramen-white": {
+      "file": "eval/data/web/jp-ramen/2.jpg",
+      "cuisine": "japanese",
+      "note": "Creamy ramen with pork, soft egg and wood-ear mushroom.",
+      "dishes": [
+        {
+          "id": "ramen",
+          "grams": 600
+        }
+      ],
+      "grams": [
+        420,
+        780
+      ],
+      "kcal": [
+        533,
+        991
+      ],
+      "carbs": [
+        59,
+        109
+      ],
+      "protein": [
+        30,
+        56
+      ],
+      "fat": [
+        19,
+        36
+      ]
+    },
+    "web-jp-gyoza": {
+      "file": "eval/data/web/jp-gyoza/2.jpg",
+      "cuisine": "japanese",
+      "note": "About seven pan-fried gyoza on a square plate.",
+      "dishes": [
+        {
+          "id": "gyoza",
+          "grams": 150
+        }
+      ],
+      "grams": [
+        105,
+        195
+      ],
+      "kcal": [
+        202,
+        374
+      ],
+      "carbs": [
+        15,
+        27
+      ],
+      "protein": [
+        9,
+        17
+      ],
+      "fat": [
+        12,
+        22
+      ]
+    },
+    "web-jp-tempura": {
+      "file": "eval/data/web/jp-tempura/1.jpg",
+      "cuisine": "japanese",
+      "note": "Vegetable tempura with a dish of salt.",
+      "dishes": [
+        {
+          "id": "tempura",
+          "grams": 150
+        }
+      ],
+      "grams": [
+        105,
+        195
+      ],
+      "kcal": [
+        251,
+        466
+      ],
+      "carbs": [
+        21,
+        40
+      ],
+      "protein": [
+        4,
+        7
+      ],
+      "fat": [
+        17,
+        31
+      ]
+    },
+    "web-jp-tonkatsu-set": {
+      "file": "eval/data/web/jp-tonkatsu/2.jpg",
+      "cuisine": "japanese",
+      "note": "Tonkatsu set: sliced cutlet with shredded cabbage and lemon, bowl of rice, miso soup.",
+      "dishes": [
+        {
+          "id": "katsu",
+          "grams": 150
+        },
+        {
+          "id": "plain-rice",
+          "grams": 180
+        },
+        {
+          "id": "miso-soup",
+          "grams": 200
+        },
+        {
+          "id": "green-salad",
+          "grams": 60,
+          "optional": true
+        }
+      ],
+      "grams": [
+        371,
+        689
+      ],
+      "kcal": [
+        497,
+        924
+      ],
+      "carbs": [
+        52,
+        97
+      ],
+      "protein": [
+        22,
+        41
+      ],
+      "fat": [
+        22,
+        41
+      ]
+    },
+    "web-kr-bibimbap": {
+      "file": "eval/data/web/kr-bibimbap/1.jpg",
+      "cuisine": "korean",
+      "note": "Bibimbap bowl topped with a fried egg and vegetables.",
+      "dishes": [
+        {
+          "id": "bibimbap",
+          "grams": 450
+        }
+      ],
+      "grams": [
+        315,
+        585
+      ],
+      "kcal": [
+        387,
+        718
+      ],
+      "carbs": [
+        46,
+        86
+      ],
+      "protein": [
+        18,
+        34
+      ],
+      "fat": [
+        14,
+        26
+      ]
+    },
+    "web-kr-bulgogi-tray": {
+      "file": "eval/data/web/kr-bulgogi/1.jpg",
+      "cuisine": "korean",
+      "note": "Steel tray: bulgogi with onions, a large portion of rice, small side dishes (sprouts, radish).",
+      "dishes": [
+        {
+          "id": "bulgogi",
+          "grams": 200
+        },
+        {
+          "id": "plain-rice",
+          "grams": 250
+        },
+        {
+          "id": "kimchi",
+          "grams": 40,
+          "optional": true
+        }
+      ],
+      "grams": [
+        315,
+        585
+      ],
+      "kcal": [
+        506,
+        939
+      ],
+      "carbs": [
+        62,
+        114
+      ],
+      "protein": [
+        30,
+        55
+      ],
+      "fat": [
+        14,
+        27
+      ]
+    },
+    "web-kr-japchae": {
+      "file": "eval/data/web/kr-japchae/1.jpg",
+      "cuisine": "korean",
+      "note": "A bowl of japchae glass noodles with vegetables.",
+      "dishes": [
+        {
+          "id": "japchae",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        315,
+        585
+      ],
+      "carbs": [
+        46,
+        86
+      ],
+      "protein": [
+        7,
+        14
+      ],
+      "fat": [
+        11,
+        20
+      ]
+    },
+    "web-kr-kimbap": {
+      "file": "eval/data/web/kr-kimbap/1.jpg",
+      "cuisine": "korean",
+      "note": "One sliced kimbap roll on a long plate, a cup of soup behind.",
+      "dishes": [
+        {
+          "id": "kimbap",
+          "grams": 250
+        },
+        {
+          "id": "miso-soup",
+          "grams": 150,
+          "optional": true
+        }
+      ],
+      "grams": [
+        175,
+        325
+      ],
+      "kcal": [
+        315,
+        585
+      ],
+      "carbs": [
+        49,
+        91
+      ],
+      "protein": [
+        9,
+        16
+      ],
+      "fat": [
+        9,
+        16
+      ]
+    },
+    "web-kr-tteokbokki": {
+      "file": "eval/data/web/kr-tteokbokki/1.jpg",
+      "cuisine": "korean",
+      "note": "Tteokbokki rice cakes and fish cake in red sauce with sesame.",
+      "dishes": [
+        {
+          "id": "tteokbokki",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        275,
+        511
+      ],
+      "carbs": [
+        41,
+        76
+      ],
+      "protein": [
+        9,
+        16
+      ],
+      "fat": [
+        9,
+        16
+      ]
+    },
+    "web-th-pad-thai-shrimp": {
+      "file": "eval/data/web/th-pad-thai/1.jpg",
+      "cuisine": "thai",
+      "note": "Pad thai with shrimp, bean sprouts, lime and onion.",
+      "dishes": [
+        {
+          "id": "pad-thai",
+          "grams": 350
+        }
+      ],
+      "grams": [
+        245,
+        455
+      ],
+      "kcal": [
+        377,
+        701
+      ],
+      "carbs": [
+        35,
+        65
+      ],
+      "protein": [
+        20,
+        37
+      ],
+      "fat": [
+        18,
+        34
+      ]
+    },
+    "web-th-pad-thai-peanut": {
+      "file": "eval/data/web/th-pad-thai/2.jpg",
+      "cuisine": "thai",
+      "note": "Pad thai with crushed peanuts and chives on a blue plate.",
+      "dishes": [
+        {
+          "id": "pad-thai",
+          "grams": 350
+        }
+      ],
+      "grams": [
+        245,
+        455
+      ],
+      "kcal": [
+        377,
+        701
+      ],
+      "carbs": [
+        35,
+        65
+      ],
+      "protein": [
+        20,
+        37
+      ],
+      "fat": [
+        18,
+        34
+      ]
+    },
+    "web-th-mango-sticky-rice": {
+      "file": "eval/data/web/th-mango-sticky-rice/1.jpg",
+      "cuisine": "thai",
+      "note": "Sliced mango beside sticky rice with coconut cream.",
+      "dishes": [
+        {
+          "id": "mango-sticky-rice",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        399,
+        741
+      ],
+      "carbs": [
+        69,
+        129
+      ],
+      "protein": [
+        6,
+        12
+      ],
+      "fat": [
+        11,
+        20
+      ]
+    },
+    "web-th-som-tam": {
+      "file": "eval/data/web/th-som-tam/1.jpg",
+      "cuisine": "thai",
+      "note": "Green papaya salad with tomato and long beans.",
+      "dishes": [
+        {
+          "id": "som-tam",
+          "grams": 200
+        }
+      ],
+      "grams": [
+        140,
+        260
+      ],
+      "kcal": [
+        84,
+        156
+      ],
+      "carbs": [
+        15,
+        29
+      ],
+      "protein": [
+        3,
+        5
+      ],
+      "fat": [
+        2,
+        3
+      ]
+    },
+    "web-th-tom-yum": {
+      "file": "eval/data/web/th-tom-yum/1.jpg",
+      "cuisine": "thai",
+      "note": "Tom yum soup with shrimp, mushrooms and herbs.",
+      "dishes": [
+        {
+          "id": "tom-yum",
+          "grams": 400
+        }
+      ],
+      "grams": [
+        280,
+        520
+      ],
+      "kcal": [
+        112,
+        208
+      ],
+      "carbs": [
+        11,
+        21
+      ],
+      "protein": [
+        8,
+        16
+      ],
+      "fat": [
+        4,
+        8
+      ]
+    },
+    "web-vn-pho": {
+      "file": "eval/data/web/vn-pho/1.jpg",
+      "cuisine": "vietnamese",
+      "note": "Beef pho with rice noodles, a second small bowl behind.",
+      "dishes": [
+        {
+          "id": "pho",
+          "grams": 600
+        }
+      ],
+      "grams": [
+        420,
+        780
+      ],
+      "kcal": [
+        235,
+        436
+      ],
+      "carbs": [
+        29,
+        53
+      ],
+      "protein": [
+        17,
+        32
+      ],
+      "fat": [
+        5,
+        10
+      ]
+    },
+    "web-vn-summer-rolls": {
+      "file": "eval/data/web/vn-spring-rolls/1.jpg",
+      "cuisine": "vietnamese",
+      "note": "Two fresh rice-paper rolls with shrimp, peanut dipping sauce.",
+      "dishes": [
+        {
+          "id": "spring-roll-fresh",
+          "grams": 200
+        }
+      ],
+      "grams": [
+        140,
+        260
+      ],
+      "kcal": [
+        157,
+        291
+      ],
+      "carbs": [
+        24,
+        45
+      ],
+      "protein": [
+        8,
+        15
+      ],
+      "fat": [
+        4,
+        7
+      ]
+    },
+    "web-vn-banh-mi": {
+      "file": "eval/data/web/vn-banh-mi/2.jpg",
+      "cuisine": "vietnamese",
+      "note": "A banh mi baguette with lettuce and filling.",
+      "dishes": [
+        {
+          "id": "banh-mi",
+          "grams": 250
+        }
+      ],
+      "grams": [
+        175,
+        325
+      ],
+      "kcal": [
+        438,
+        813
+      ],
+      "carbs": [
+        53,
+        98
+      ],
+      "protein": [
+        18,
+        33
+      ],
+      "fat": [
+        18,
+        33
+      ]
+    },
+    "web-me-falafel-plate": {
+      "file": "eval/data/web/me-falafel/1.jpg",
+      "cuisine": "middle-eastern",
+      "note": "About fourteen falafel on a blue plate.",
+      "dishes": [
+        {
+          "id": "falafel",
+          "grams": 250
+        }
+      ],
+      "grams": [
+        175,
+        325
+      ],
+      "kcal": [
+        582,
+        1082
+      ],
+      "carbs": [
+        51,
+        95
+      ],
+      "protein": [
+        18,
+        33
+      ],
+      "fat": [
+        36,
+        66
+      ]
+    },
+    "web-me-mezze-platter": {
+      "file": "eval/data/web/me-falafel/2.jpg",
+      "cuisine": "middle-eastern",
+      "note": "Platter: hummus with chickpeas, falafel, pickled cabbage, tomato, cucumber, pickles.",
+      "dishes": [
+        {
+          "id": "hummus",
+          "grams": 200
+        },
+        {
+          "id": "falafel",
+          "grams": 100
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        573,
+        1064
+      ],
+      "carbs": [
+        41,
+        77
+      ],
+      "protein": [
+        17,
+        32
+      ],
+      "fat": [
+        38,
+        71
+      ]
+    },
+    "web-me-hummus": {
+      "file": "eval/data/web/me-hummus/1.jpg",
+      "cuisine": "middle-eastern",
+      "note": "Hummus topped with whole chickpeas, cauliflower and parsley.",
+      "dishes": [
+        {
+          "id": "hummus",
+          "grams": 250
+        }
+      ],
+      "grams": [
+        175,
+        325
+      ],
+      "kcal": [
+        425,
+        790
+      ],
+      "carbs": [
+        26,
+        48
+      ],
+      "protein": [
+        13,
+        24
+      ],
+      "fat": [
+        30,
+        56
+      ]
+    },
+    "web-me-shawarma-fries": {
+      "file": "eval/data/web/me-shawarma/1.jpg",
+      "cuisine": "middle-eastern",
+      "note": "A shawarma wrap on a slate with fries and sauces.",
+      "dishes": [
+        {
+          "id": "shawarma",
+          "grams": 300
+        },
+        {
+          "id": "french-fries",
+          "grams": 100
+        }
+      ],
+      "grams": [
+        280,
+        520
+      ],
+      "kcal": [
+        544,
+        1010
+      ],
+      "carbs": [
+        56,
+        103
+      ],
+      "protein": [
+        25,
+        47
+      ],
+      "fat": [
+        24,
+        45
+      ]
+    },
+    "web-me-tabbouleh": {
+      "file": "eval/data/web/me-tabbouleh/1.jpg",
+      "cuisine": "middle-eastern",
+      "note": "A plate of tabbouleh.",
+      "dishes": [
+        {
+          "id": "tabbouleh",
+          "grams": 250
+        }
+      ],
+      "grams": [
+        175,
+        325
+      ],
+      "kcal": [
+        222,
+        413
+      ],
+      "carbs": [
+        17,
+        31
+      ],
+      "protein": [
+        3,
+        5
+      ],
+      "fat": [
+        17,
+        31
+      ]
+    },
+    "web-mx-tacos": {
+      "file": "eval/data/web/mx-tacos/1.jpg",
+      "cuisine": "mexican",
+      "note": "Three meat tacos with onion and coriander.",
+      "dishes": [
+        {
+          "id": "tacos",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        517,
+        959
+      ],
+      "carbs": [
+        33,
+        61
+      ],
+      "protein": [
+        32,
+        60
+      ],
+      "fat": [
+        28,
+        53
+      ]
+    },
+    "web-mx-burrito": {
+      "file": "eval/data/web/mx-burrito/1.jpg",
+      "cuisine": "mexican",
+      "note": "A wet burrito with cheese, lettuce and tomato.",
+      "dishes": [
+        {
+          "id": "burrito",
+          "grams": 350
+        }
+      ],
+      "grams": [
+        245,
+        455
+      ],
+      "kcal": [
+        537,
+        996
+      ],
+      "carbs": [
+        58,
+        109
+      ],
+      "protein": [
+        27,
+        51
+      ],
+      "fat": [
+        21,
+        39
+      ]
+    },
+    "web-mx-enchiladas-mole": {
+      "file": "eval/data/web/mx-enchiladas/1.jpg",
+      "cuisine": "mexican",
+      "note": "Enchiladas in mole sauce with onion rings and cheese.",
+      "dishes": [
+        {
+          "id": "enchiladas",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        374,
+        694
+      ],
+      "carbs": [
+        31,
+        57
+      ],
+      "protein": [
+        21,
+        39
+      ],
+      "fat": [
+        19,
+        35
+      ]
+    },
+    "web-mx-quesadilla": {
+      "file": "eval/data/web/mx-quesadilla/2.jpg",
+      "cuisine": "mexican",
+      "note": "A large quesadilla with beef strips, cut in wedges.",
+      "dishes": [
+        {
+          "id": "chicken-quesadilla",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        603,
+        1119
+      ],
+      "carbs": [
+        57,
+        107
+      ],
+      "protein": [
+        30,
+        56
+      ],
+      "fat": [
+        27,
+        51
+      ]
+    },
+    "web-mx-guacamole-chips": {
+      "file": "eval/data/web/mx-guacamole/1.jpg",
+      "cuisine": "mexican",
+      "note": "Bowl of guacamole with a pile of plain tortilla chips.",
+      "dishes": [
+        {
+          "id": "guacamole",
+          "grams": 200
+        },
+        {
+          "id": "tortilla-chips",
+          "grams": 60
+        }
+      ],
+      "grams": [
+        182,
+        338
+      ],
+      "kcal": [
+        415,
+        771
+      ],
+      "carbs": [
+        40,
+        75
+      ],
+      "protein": [
+        6,
+        11
+      ],
+      "fat": [
+        29,
+        53
+      ]
+    },
+    "web-it-carbonara": {
+      "file": "eval/data/web/it-carbonara/1.jpg",
+      "cuisine": "italian",
+      "note": "Spaghetti carbonara with guanciale on a black plate.",
+      "dishes": [
+        {
+          "id": "spaghetti-carbonara",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        428,
+        796
+      ],
+      "carbs": [
+        33,
+        61
+      ],
+      "protein": [
+        8,
+        15
+      ],
+      "fat": [
+        29,
+        54
+      ]
+    },
+    "web-it-lasagna": {
+      "file": "eval/data/web/it-lasagna/1.jpg",
+      "cuisine": "italian",
+      "note": "A portion of lasagna with parsley.",
+      "dishes": [
+        {
+          "id": "lasagna",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        292,
+        542
+      ],
+      "carbs": [
+        34,
+        63
+      ],
+      "protein": [
+        16,
+        29
+      ],
+      "fat": [
+        10,
+        19
+      ]
+    },
+    "web-it-margherita": {
+      "file": "eval/data/web/it-margherita/1.jpg",
+      "cuisine": "italian",
+      "note": "A whole pizza margherita with basil.",
+      "dishes": [
+        {
+          "id": "pizza",
+          "grams": 400
+        }
+      ],
+      "grams": [
+        280,
+        520
+      ],
+      "kcal": [
+        745,
+        1383
+      ],
+      "carbs": [
+        93,
+        173
+      ],
+      "protein": [
+        32,
+        59
+      ],
+      "fat": [
+        27,
+        50
+      ]
+    },
+    "web-it-risotto": {
+      "file": "eval/data/web/it-risotto/1.jpg",
+      "cuisine": "italian",
+      "note": "A plate of risotto with ham.",
+      "dishes": [
+        {
+          "id": "risotto",
+          "grams": 350
+        }
+      ],
+      "grams": [
+        245,
+        455
+      ],
+      "kcal": [
+        385,
+        715
+      ],
+      "carbs": [
+        52,
+        96
+      ],
+      "protein": [
+        9,
+        16
+      ],
+      "fat": [
+        14,
+        26
+      ]
+    },
+    "web-it-gnocchi": {
+      "file": "eval/data/web/it-gnocchi/1.jpg",
+      "cuisine": "italian",
+      "note": "Gnocchi in cream sauce with walnuts.",
+      "dishes": [
+        {
+          "id": "gnocchi",
+          "grams": 300
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        374,
+        694
+      ],
+      "carbs": [
+        20,
+        37
+      ],
+      "protein": [
+        18,
+        33
+      ],
+      "fat": [
+        25,
+        47
+      ]
+    },
+    "web-cn-potstickers": {
+      "file": "eval/data/web/cn-dumplings/1.jpg",
+      "cuisine": "chinese",
+      "note": "About ten pan-fried potstickers with sauce.",
+      "dishes": [
+        {
+          "id": "dumplings",
+          "grams": 250
+        }
+      ],
+      "grams": [
+        175,
+        325
+      ],
+      "kcal": [
+        347,
+        645
+      ],
+      "carbs": [
+        34,
+        63
+      ],
+      "protein": [
+        16,
+        29
+      ],
+      "fat": [
+        16,
+        29
+      ]
+    },
+    "web-cn-fried-rice": {
+      "file": "eval/data/web/cn-fried-rice/1.jpg",
+      "cuisine": "chinese",
+      "note": "A plate of fried rice with peas and carrot.",
+      "dishes": [
+        {
+          "id": "fried-rice",
+          "grams": 350
+        }
+      ],
+      "grams": [
+        245,
+        455
+      ],
+      "kcal": [
+        426,
+        792
+      ],
+      "carbs": [
+        80,
+        148
+      ],
+      "protein": [
+        9,
+        17
+      ],
+      "fat": [
+        8,
+        15
+      ]
+    },
+    "web-cn-mapo-tofu": {
+      "file": "eval/data/web/cn-mapo-tofu/1.jpg",
+      "cuisine": "chinese",
+      "note": "Mapo tofu in red chili oil.",
+      "dishes": [
+        {
+          "id": "mapo-tofu",
+          "grams": 350
+        }
+      ],
+      "grams": [
+        245,
+        455
+      ],
+      "kcal": [
+        329,
+        612
+      ],
+      "carbs": [
+        10,
+        18
+      ],
+      "protein": [
+        20,
+        38
+      ],
+      "fat": [
+        24,
+        44
+      ]
+    },
+    "web-cn-sweet-sour-rice": {
+      "file": "eval/data/web/cn-sweet-sour/1.jpg",
+      "cuisine": "chinese",
+      "note": "Sweet and sour pork balls with a mound of fried rice.",
+      "dishes": [
+        {
+          "id": "sweet-and-sour-pork",
+          "grams": 200
+        },
+        {
+          "id": "fried-rice",
+          "grams": 200
+        }
+      ],
+      "grams": [
+        280,
+        520
+      ],
+      "kcal": [
+        608,
+        1128
+      ],
+      "carbs": [
+        81,
+        151
+      ],
+      "protein": [
+        18,
+        33
+      ],
+      "fat": [
+        24,
+        44
+      ]
+    },
+    "web-cn-chow-mein": {
+      "file": "eval/data/web/cn-chow-mein/1.jpg",
+      "cuisine": "chinese",
+      "note": "Chow mein noodles topped with crispy glazed chicken and broccoli.",
+      "dishes": [
+        {
+          "id": "chow-mein",
+          "grams": 350
+        }
+      ],
+      "grams": [
+        245,
+        455
+      ],
+      "kcal": [
+        321,
+        596
+      ],
+      "carbs": [
+        27,
+        51
+      ],
+      "protein": [
+        24,
+        45
+      ],
+      "fat": [
+        13,
+        25
+      ]
+    },
+    "web-et-doro-wat": {
+      "file": "eval/data/web/et-doro-wat/1.jpg",
+      "cuisine": "ethiopian",
+      "note": "Doro wat chicken leg with a boiled egg on injera.",
+      "dishes": [
+        {
+          "id": "doro-wat",
+          "grams": 250
+        },
+        {
+          "id": "injera",
+          "grams": 150
+        }
+      ],
+      "grams": [
+        280,
+        520
+      ],
+      "kcal": [
+        413,
+        766
+      ],
+      "carbs": [
+        31,
+        57
+      ],
+      "protein": [
+        29,
+        54
+      ],
+      "fat": [
+        20,
+        37
+      ]
+    },
+    "web-af-jollof": {
+      "file": "eval/data/web/af-jollof/1.jpg",
+      "cuisine": "west-african",
+      "note": "Jollof rice with a piece of chicken and fried plantain.",
+      "dishes": [
+        {
+          "id": "jollof-rice",
+          "grams": 300
+        },
+        {
+          "id": "roast-chicken",
+          "grams": 100,
+          "optional": true
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        378,
+        702
+      ],
+      "carbs": [
+        59,
+        109
+      ],
+      "protein": [
+        7,
+        14
+      ],
+      "fat": [
+        13,
+        23
+      ]
+    },
+    "web-la-arepa-fish": {
+      "file": "eval/data/web/la-arepa/1.jpg",
+      "cuisine": "latin-american",
+      "note": "A grilled arepa with fried fish, tomato and cucumber slices.",
+      "dishes": [
+        {
+          "id": "arepa",
+          "grams": 120
+        },
+        {
+          "id": "fish-grilled",
+          "grams": 150
+        }
+      ],
+      "grams": [
+        189,
+        351
+      ],
+      "kcal": [
+        340,
+        631
+      ],
+      "carbs": [
+        34,
+        63
+      ],
+      "protein": [
+        29,
+        54
+      ],
+      "fat": [
+        10,
+        18
+      ]
+    },
+    "web-la-feijoada": {
+      "file": "eval/data/web/la-feijoada/1.jpg",
+      "cuisine": "latin-american",
+      "note": "Feijoada with black beans and pork, rice, farofa and greens.",
+      "dishes": [
+        {
+          "id": "feijoada",
+          "grams": 300
+        },
+        {
+          "id": "plain-rice",
+          "grams": 150
+        }
+      ],
+      "grams": [
+        315,
+        585
+      ],
+      "kcal": [
+        513,
+        954
+      ],
+      "carbs": [
+        59,
+        109
+      ],
+      "protein": [
+        26,
+        48
+      ],
+      "fat": [
+        19,
+        36
+      ]
+    },
+    "web-eu-moussaka": {
+      "file": "eval/data/web/eu-moussaka/1.jpg",
+      "cuisine": "european",
+      "note": "Moussaka in a clay dish with a side salad.",
+      "dishes": [
+        {
+          "id": "moussaka",
+          "grams": 300
+        },
+        {
+          "id": "green-salad",
+          "grams": 80,
+          "optional": true
+        }
+      ],
+      "grams": [
+        210,
+        390
+      ],
+      "kcal": [
+        399,
+        741
+      ],
+      "carbs": [
+        19,
+        35
+      ],
+      "protein": [
+        19,
+        35
+      ],
+      "fat": [
+        27,
+        51
+      ]
+    },
+    "web-eu-goulash-rice": {
+      "file": "eval/data/web/eu-goulash/1.jpg",
+      "cuisine": "european",
+      "note": "Goulash with mushrooms and a mound of rice.",
+      "dishes": [
+        {
+          "id": "goulash",
+          "grams": 250
+        },
+        {
+          "id": "plain-rice",
+          "grams": 180
+        }
+      ],
+      "grams": [
+        301,
+        559
+      ],
+      "kcal": [
+        364,
+        676
+      ],
+      "carbs": [
+        51,
+        95
+      ],
+      "protein": [
+        17,
+        32
+      ],
+      "fat": [
+        9,
+        17
+      ]
+    },
+    "web-eu-pierogi": {
+      "file": "eval/data/web/eu-pierogi/1.jpg",
+      "cuisine": "european",
+      "note": "Six pierogi with fried onion and bacon.",
+      "dishes": [
+        {
+          "id": "pierogi",
+          "grams": 250
+        }
+      ],
+      "grams": [
+        175,
+        325
+      ],
+      "kcal": [
+        341,
+        634
+      ],
+      "carbs": [
+        52,
+        96
+      ],
+      "protein": [
+        9,
+        17
+      ],
+      "fat": [
+        11,
+        20
+      ]
     }
   }
 }

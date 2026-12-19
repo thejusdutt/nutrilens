@@ -84,8 +84,11 @@ export async function createPipeline(recognizerOpts = {}, estimatorOpts = {}) {
           const first = await findCompanions(args);
           const found = [...first, ...await findMissedCompanions({ ...args, found: first })];
           for (const c of found) {
+            // The side's own serving (c.grams: sideG when the food has one), the
+            // same number the app logs — not the food's main-dish serving.
             const portion = estimator.estimate({
-              areaPx: 0, imageWidth: image.width, imageHeight: image.height, prior: engine.food(c.id).prior,
+              areaPx: 0, imageWidth: image.width, imageHeight: image.height,
+              prior: { ...engine.food(c.id).prior, servingG: c.grams },
             });
             items.push({ ...c, grams: portion.grams, portion, companion: true, region: null });
           }

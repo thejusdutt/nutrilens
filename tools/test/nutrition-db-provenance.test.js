@@ -78,7 +78,11 @@ d('shipped database vs USDA FNDDS source', () => {
     srcPortions.get(p.fdc_id).add(`${label}@${Math.round(g)}`);
   }
 
-  const ids = Object.keys(db.foods);
+  // Dishes USDA does not measure come from the shipped dish library instead
+  // (vocabulary `lib:`); they are traced to it in their own test below and kept
+  // out of every FNDDS check.
+  const libraryIds = Object.keys(db.foods).filter((id) => db.foods[id].src === 'library');
+  const ids = Object.keys(db.foods).filter((id) => db.foods[id].src !== 'library');
 
   // Foods whose per-100 g was corrected by the Claude cross-verification overlay
   // no longer trace to a single FNDDS row — their provenance is the two-model
@@ -185,6 +189,29 @@ d('shipped database vs USDA FNDDS source', () => {
         if (shipped[key] == null) bad.push(`${id}.${key} dropped by correction`);
       }
     }
+    expect(bad, bad.slice(0, 10).join('; ')).toEqual([]);
+  });
+
+  it('library dishes trace exactly to the shipped dish library', () => {
+    const libPath = join(root, 'app/public/data/nutrition-library.json');
+    const raw = JSON.parse(readFileSync(libPath, 'utf8'));
+    const library = raw.foods ?? raw;
+    const vocabLib = new Map(VOCABULARY.filter((v) => v.lib).map((v) => [v.id, v.lib]));
+    const bad = [];
+    for (const id of libraryIds) {
+      const f = db.foods[id];
+      if (vocabLib.get(id) !== f.libraryId) bad.push(`${id}: libraryId ${f.libraryId} vs vocabulary ${vocabLib.get(id)}`);
+      const row = library[f.libraryId];
+      if (!row) { bad.push(`${id}: ${f.libraryId} not in the library`); continue; }
+      if (f.estimate !== true) bad.push(`${id}: not marked as an estimate`);
+      for (const [key, value] of Object.entries(row.per100g)) {
+        if (f.per100g[key] !== roundPer100g(value)) bad.push(`${id}.${key}: db ${f.per100g[key]} vs library ${value}`);
+      }
+      for (const key of Object.keys(f.per100g)) if (row.per100g[key] == null) bad.push(`${id}.${key}: not in the library row`);
+      if (JSON.stringify(f.portions) !== JSON.stringify(row.portions ?? [])) bad.push(`${id}: portions differ from the library`);
+    }
+    // Every vocabulary `lib:` entry made it into the database.
+    for (const id of vocabLib.keys()) if (!libraryIds.includes(id)) bad.push(`${id}: vocabulary lib entry missing from the db`);
     expect(bad, bad.slice(0, 10).join('; ')).toEqual([]);
   });
 

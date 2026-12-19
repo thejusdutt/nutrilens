@@ -70,7 +70,28 @@ export const GOES_WITH = {
   pancakes: ['blueberries'],
   'kung-pao-chicken': ['plain-rice'],
   'general-tso-chicken': ['plain-rice'],
-  'sweet-and-sour-pork': ['plain-rice'],
+  'sweet-and-sour-pork': ['plain-rice', 'fried-rice'],
+  'mapo-tofu': ['plain-rice'],
+  // World cuisines (2026-09-26): the pairings a set meal or plate comes with.
+  katsu: ['plain-rice', 'miso-soup', 'green-salad'],
+  'curry-rice-jp': ['miso-soup'],
+  ramen: ['gyoza'],
+  sushi: ['miso-soup'],
+  bulgogi: ['plain-rice', 'kimchi'],
+  bibimbap: ['kimchi'],
+  'green-curry': ['plain-rice'],
+  shawarma: ['french-fries', 'hummus'],
+  falafel: ['hummus', 'pita'],
+  hummus: ['falafel', 'pita'],
+  'doro-wat': ['injera'],
+  feijoada: ['plain-rice'],
+  goulash: ['plain-rice'],
+  tacos: ['guacamole', 'mexican-rice', 'refried-beans'],
+  burrito: ['mexican-rice', 'refried-beans'],
+  enchiladas: ['mexican-rice', 'refried-beans'],
+  // Plain chips, not "nachos" — in the database that is the loaded dish with cheese.
+  guacamole: ['tortilla-chips'],
+  nachos: ['guacamole'],
 };
 
 /** Lowest quadrant probability at which a companion is logged. See the header. */
@@ -110,7 +131,8 @@ export function edgeTiles(width, height) {
 const wantedFor = (mainId, foodById) => (GOES_WITH[mainId] ?? []).filter((id) => id !== mainId && foodById(id));
 const withGrams = (found, foodById) => found
   .sort((a, b) => b.prob - a.prob || a.id.localeCompare(b.id))
-  .map(({ id, prob }) => ({ id, prob, grams: foodById(id).prior?.servingG ?? 100 }));
+  // As a side, a food comes at its side serving when it has one.
+  .map(({ id, prob }) => ({ id, prob, grams: foodById(id).prior?.sideG ?? foodById(id).prior?.servingG ?? 100 }));
 
 /**
  * First pass: the four quadrants.

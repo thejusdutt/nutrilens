@@ -19,6 +19,7 @@
  * always win a name clash and the library never shadows a measured food.
  */
 import { perServing } from '@nutrilens/diary';
+import { visibleLibrary } from '@nutrilens/nutrition-engine';
 import {
   listCustomFoods, listProducts, listSavedMeals, saveCustomFood, deleteCustomFood,
   saveSavedMeal, deleteSavedMeal, putProduct, getProduct,
@@ -50,11 +51,10 @@ export async function initFoods(nutritionEngine, lib) {
 /** Index the shipped dish library. Names already in the USDA set are skipped. */
 function loadLibrary(lib) {
   const words = (s) => (s ?? '').toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean);
-  const usdaNames = new Set((engine?.foodIds ?? []).map((id) => engine.food(id).name.toLowerCase()));
   library.clear();
   libIndex = [];
-  for (const [slug, f] of Object.entries(lib.foods)) {
-    if (usdaNames.has(f.name.toLowerCase())) continue; // never shadow a measured food
+  // Never shadow a database food, nor list a camera dish twice (visibleLibrary).
+  for (const [slug, f] of (engine ? visibleLibrary(engine, lib.foods) : Object.entries(lib.foods))) {
     const id = libraryId(slug);
     library.set(id, { ...f, id, kind: 'library', brand: 'Estimate' });
     libIndex.push({ id, name: f.name, nameLower: f.name.toLowerCase(), nameWords: words(f.name) });

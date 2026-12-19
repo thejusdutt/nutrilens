@@ -100,5 +100,281 @@
     "page": "https://commons.wikimedia.org/wiki/File:Greek_Salad_from_Thessaloniki.jpg",
     "license": "CC BY-SA 4.0",
     "artist": "Armineaghayan"
+  },
+  "jp-sushi/2.jpg": {
+    "title": "File:Sushi platter with omelette, cooked salmon, kani and cucumber sushi.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Sushi_platter_with_omelette,_cooked_salmon,_kani_and_cucumber_sushi.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Priscila Guimarães"
+  },
+  "jp-ramen/1.jpg": {
+    "title": "File:A bowl of tonkotsu ramen at Ichiran in Tokyo in July 2026.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:A_bowl_of_tonkotsu_ramen_at_Ichiran_in_Tokyo_in_July_2026.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Gatorfan252525"
+  },
+  "jp-ramen/2.jpg": {
+    "title": "File:Umami Tonkotsu ramen bowlB.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Umami_Tonkotsu_ramen_bowlB.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": ""
+  },
+  "jp-gyoza/2.jpg": {
+    "title": "File:10pc Gyoza plate.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:10pc_Gyoza_plate.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Wesoree"
+  },
+  "jp-tempura/1.jpg": {
+    "title": "File:Naha-tempura de margose.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Naha-tempura_de_margose.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Popolon"
+  },
+  "jp-tonkatsu/2.jpg": {
+    "title": "File:Tonkatsu at Miyoshiya.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tonkatsu_at_Miyoshiya.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Fred Cherrygarden"
+  },
+  "kr-bibimbap/1.jpg": {
+    "title": "File:Bibimbap with egg.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Bibimbap_with_egg.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Cjkennedy15"
+  },
+  "kr-bulgogi/1.jpg": {
+    "title": "File:Bulgogi lunch (5091744161).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Bulgogi_lunch_(5091744161).jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "hirotomo t"
+  },
+  "kr-japchae/1.jpg": {
+    "title": "File:Homemade Japchae, Dhaka 03.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Homemade_Japchae,_Dhaka_03.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Ibrahim Husain Meraj"
+  },
+  "kr-kimbap/1.jpg": {
+    "title": "File:Gimbap (pixabay).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Gimbap_(pixabay).jpg",
+    "license": "CC0",
+    "artist": "changupn"
+  },
+  "kr-tteokbokki/1.jpg": {
+    "title": "File:Korean.snacks-Tteokbokki-08.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Korean.snacks-Tteokbokki-08.jpg",
+    "license": "CC BY 2.0",
+    "artist": "by jetalone (flickr)"
+  },
+  "th-pad-thai/1.jpg": {
+    "title": "File:Pad Thai at Good Catch Thai Urban Bistro, New Orleans.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pad_Thai_at_Good_Catch_Thai_Urban_Bistro,_New_Orleans.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "pelican"
+  },
+  "th-pad-thai/2.jpg": {
+    "title": "File:Pad Thai (24904587663).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pad_Thai_(24904587663).jpg",
+    "license": "CC BY 2.0",
+    "artist": "Iain Cameron"
+  },
+  "th-mango-sticky-rice/1.jpg": {
+    "title": "File:Mango sticky rice served in Thailand.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Mango_sticky_rice_served_in_Thailand.jpg",
+    "license": "CC BY 4.0",
+    "artist": "Arthur Taksin"
+  },
+  "th-som-tam/1.jpg": {
+    "title": "File:Som Tam green papaya salad, Bangkok, Thailand.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Som_Tam_green_papaya_salad,_Bangkok,_Thailand.jpg",
+    "license": "CC BY 4.0",
+    "artist": "Vyacheslav Argenberg"
+  },
+  "th-tom-yum/1.jpg": {
+    "title": "File:Tom Yum mixed with clear soup.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tom_Yum_mixed_with_clear_soup.jpg",
+    "license": "CC0",
+    "artist": "Boonlert"
+  },
+  "vn-pho/1.jpg": {
+    "title": "File:First bite of the pho in The Big Bowl.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:First_bite_of_the_pho_in_The_Big_Bowl.jpg",
+    "license": "CC0",
+    "artist": "Andy Li"
+  },
+  "vn-spring-rolls/1.jpg": {
+    "title": "File:Spring rolls with peanut sauce.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Spring_rolls_with_peanut_sauce.jpg",
+    "license": "CC BY 2.0",
+    "artist": "T.Tseng"
+  },
+  "vn-banh-mi/2.jpg": {
+    "title": "File:Bánh mi Sandwich(Takadanobaba)IMG 20220215 104413 03.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_mi_Sandwich(Takadanobaba)IMG_20220215_104413_03.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "経済特区"
+  },
+  "me-falafel/1.jpg": {
+    "title": "File:Meatballs and falafel balls on a plate.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Meatballs_and_falafel_balls_on_a_plate.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "JIP"
+  },
+  "me-falafel/2.jpg": {
+    "title": "File:20240815 Falafel Plate Restaurant The Hummusapiens Berlin anagoria.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:20240815_Falafel_Plate_Restaurant_The_Hummusapiens_Berlin_anagoria.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Anagoria"
+  },
+  "me-hummus/1.jpg": {
+    "title": "File:Hummus plate ni.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Hummus_plate_ni.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "pita pita granada"
+  },
+  "me-shawarma/1.jpg": {
+    "title": "File:Plate Shawarma - variant.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Plate_Shawarma_-_variant.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Vis M"
+  },
+  "me-tabbouleh/1.jpg": {
+    "title": "File:Flickr - cyclonebill - Tabbouleh.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Tabbouleh.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "cyclonebill"
+  },
+  "mx-tacos/1.jpg": {
+    "title": "File:Tacos on a plate.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Tacos_on_a_plate.jpg",
+    "license": "Public domain",
+    "artist": "Evgeny Krivosheev"
+  },
+  "mx-burrito/1.jpg": {
+    "title": "File:Smothered breakfast burrito.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Smothered_breakfast_burrito.JPG",
+    "license": "CC BY 4.0",
+    "artist": "Jeffrey Beall"
+  },
+  "mx-enchiladas/1.jpg": {
+    "title": "File:Enchiladas de guerrero.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Enchiladas_de_guerrero.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "German matus"
+  },
+  "mx-quesadilla/2.jpg": {
+    "title": "File:Carnitas and Black Bean Quesadilla, Key West Florida 2022.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Carnitas_and_Black_Bean_Quesadilla,_Key_West_Florida_2022.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Cayobo"
+  },
+  "mx-guacamole/1.jpg": {
+    "title": "File:Guacamole IMGP1303.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Guacamole_IMGP1303.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Nikodem Nijaki"
+  },
+  "it-carbonara/1.jpg": {
+    "title": "File:Espaguetis carbonara.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Espaguetis_carbonara.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Javier Somoza"
+  },
+  "it-lasagna/1.jpg": {
+    "title": "File:Meaty Lasagna 8of8 (8736299782).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Meaty_Lasagna_8of8_(8736299782).jpg",
+    "license": "CC BY 2.0",
+    "artist": "Breville USA"
+  },
+  "it-margherita/1.jpg": {
+    "title": "File:Margherita Originale.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Margherita_Originale.JPG",
+    "license": "CC BY-SA 3.0",
+    "artist": "Mario56"
+  },
+  "it-risotto/1.jpg": {
+    "title": "File:Risotto - lemon onion ham.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Risotto_-_lemon_onion_ham.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Infrogmation of New Orleans"
+  },
+  "it-gnocchi/1.jpg": {
+    "title": "File:Gnocchi al Castelmagno con granella di noci tostate.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Gnocchi_al_Castelmagno_con_granella_di_noci_tostate.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Prof.lumacorno"
+  },
+  "cn-dumplings/1.jpg": {
+    "title": "File:Chinese-style dumplings at home.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Chinese-style_dumplings_at_home.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "JIP"
+  },
+  "cn-fried-rice/1.jpg": {
+    "title": "File:Fried rice at restaurant Long Wall.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Fried_rice_at_restaurant_Long_Wall.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "JIP"
+  },
+  "cn-mapo-tofu/1.jpg": {
+    "title": "File:Authentic Mapo Tofu.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Authentic_Mapo_Tofu.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Sichuanfoodlover"
+  },
+  "cn-sweet-sour/1.jpg": {
+    "title": "File:Sweet and Sour Pork - RV90 - 22 August 2024.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Sweet_and_Sour_Pork_-_RV90_-_22_August_2024.jpg",
+    "license": "CC0",
+    "artist": "RegionVisitor90"
+  },
+  "cn-chow-mein/1.jpg": {
+    "title": "File:Liat Portal for Foodie Disorder - Homemade Chinese style orange chicken with chow mein and broccoli.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Homemade_Chinese_style_orange_chicken_with_chow_mein_and_broccoli.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "HaJunkiyada"
+  },
+  "et-doro-wat/1.jpg": {
+    "title": "File:Injera and doro wat.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Injera_and_doro_wat.jpg",
+    "license": "CC BY-SA 2.0",
+    "artist": "Edsel Little"
+  },
+  "af-jollof/1.jpg": {
+    "title": "File:A plate of jollof rice and chicken.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:A_plate_of_jollof_rice_and_chicken.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Obaniyi covenant"
+  },
+  "la-arepa/1.jpg": {
+    "title": "File:Plato de pescado frito con arepa.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Plato_de_pescado_frito_con_arepa.jpg",
+    "license": "CC0",
+    "artist": "Wilfredor"
+  },
+  "la-feijoada/1.jpg": {
+    "title": "File:Feijoada 2008.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Feijoada_2008.JPG",
+    "license": "CC BY-SA 2.0 de",
+    "artist": "Gildemax"
+  },
+  "eu-moussaka/1.jpg": {
+    "title": "File:Moussaka at Taverna Zorbas.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Moussaka_at_Taverna_Zorbas.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "JIP"
+  },
+  "eu-goulash/1.jpg": {
+    "title": "File:Liat Portal for Foodie Disorder - Homemade Goulash with Rice.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Homemade_Goulash_with_Rice.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "HaJunkiyada"
+  },
+  "eu-pierogi/1.jpg": {
+    "title": "File:Pierogi in Warsaw, 2019.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Pierogi_in_Warsaw,_2019.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Chris Olszewski"
   }
 }

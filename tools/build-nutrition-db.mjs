@@ -159,6 +159,10 @@ function buildMix(mix) {
   };
 }
 
+// The shipped dish library, for vocabulary entries with `lib:` (see above).
+const libraryRaw = JSON.parse(readFileSync(join(root, 'app/public/data/nutrition-library.json'), 'utf8'));
+const libraryById = new Map(Object.entries(libraryRaw.foods ?? libraryRaw));
+
 const dbFoods = {};
 const vocabOut = [];
 const reportLines = [];
@@ -184,6 +188,23 @@ for (const entry of VOCABULARY) {
     ({ per100g, fdcId, portions: portionList } = mixed);
     fdcDesc = mixed.desc;
     usedQuery = 'mix';
+  } else if (entry.lib) {
+    // A dish USDA does not measure, taken from the shipped dish library
+    // (app/public/data/nutrition-library.json: computed at build time and
+    // validated, macros + fibre + sugars + saturated fat + sodium, no micros).
+    // Marked so the app labels it an estimate and the provenance test traces it
+    // to the library instead of to FNDDS.
+    const row = libraryById.get(entry.lib);
+    if (!row) {
+      unmatched++;
+      reportLines.push(`UNMATCHED  ${entry.id}  (library: ${entry.lib})`);
+      continue;
+    }
+    per100g = { ...row.per100g };
+    fdcId = null;
+    fdcDesc = `NutriLens dish library: ${row.name} (estimate)`;
+    portionList = (row.portions ?? []).map(([label, grams]) => [label, grams]);
+    usedQuery = `lib:${entry.lib}`;
   } else {
     const queries = Array.isArray(entry.fndds) ? entry.fndds : [entry.fndds];
     let match = null;
@@ -210,6 +231,7 @@ for (const entry of VOCABULARY) {
     per100g: Object.fromEntries(Object.entries(per100g).map(([k, v]) => [k, roundPer100g(v)])),
     portions: portionList,
     prior,
+    ...(entry.lib ? { src: 'library', estimate: true, libraryId: entry.lib } : {}),
   };
   const f101 = entry.f101 != null ? f101Index.get(entry.f101) : null;
   if (entry.f101 != null && f101 == null) throw new Error(`bad f101 label: ${entry.f101}`);
