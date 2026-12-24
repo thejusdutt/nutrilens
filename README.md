@@ -272,6 +272,12 @@ biryani vs. pulao); see the per-class table in the report.
   are summed from an ingredient recipe over USDA measurements, and the error of that is
   published per nutrient ([MICROS_ACCURACY.md](eval/results/MICROS_ACCURACY.md)). Nothing
   calls a model at runtime.
+- **Your diary is one CSV file** — `nutrilens.csv` is written after every change and read when
+  the app opens, and what it says wins: change a figure in a spreadsheet and the app follows.
+  A row per day with its totals, a row per food with calories and 30 nutrients, then exercise, your own
+  foods, recipes and goals. Save a copy, open it on another phone, or add someone else's to
+  yours. Where the browser allows (Chrome, Edge) it can live in your own files, always up to
+  date. It is never sent anywhere. `npm run test:file` holds all of this.
 - **Quick to open** — the diary is on screen after 0.14 MB: 1.6 s on a slow 4G connection
   and 2.7 s on 3G (Chrome, throttled network and CPU). The full food list and the offline
   copy load behind it.
@@ -370,7 +376,7 @@ docs/                  research, architecture, models, datasets, testing, compat
 ## Tests & evaluation
 
 ```bash
-npm test                   # 406 unit tests across all packages (vitest), including:
+npm test                   # 413 unit tests across all packages (vitest), including:
                            #  · every per-100 g value traced back to the FNDDS CSVs
                            #  · every food × nutrient × 11 portion sizes recomputed
 npm run test:parity        # MyFitnessPal parity, feature by feature: 101 checks,

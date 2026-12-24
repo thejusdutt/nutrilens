@@ -44,12 +44,13 @@
     <!-- You -->
     <section id="view-more" class="view" hidden>
       <div id="you-root"></div>
+      <div id="file-root" class="your-file"></div>
+      <input id="diary-file" type="file" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden />
       <div class="menu-list">
         <button id="more-settings">Goals and settings</button>
         <button id="more-myfoods">My foods and recipes</button>
-        <button id="more-export">Export diary</button>
       </div>
-      <p class="muted tiny">Everything stays on this device. No account, nothing sent.</p>
+      <p class="muted tiny">No account. Nothing is ever sent.</p>
     </section>
 
     <!-- Photo capture -->
@@ -290,12 +291,12 @@
       <details class="card">
         <summary><h3>Your data</h3></summary>
         <div class="stack">
-          <button id="btn-export">Export diary CSV</button>
-          <button id="btn-backup">Export full backup</button>
-          <button id="btn-restore">Restore full backup</button>
+          <button id="btn-export">Save my diary (CSV)</button>
+          <button id="btn-backup">Back up with photos</button>
+          <button id="btn-restore">Restore a backup</button>
           <input id="restore-file" type="file" accept="application/json,.json" hidden />
         </div>
-        <p class="muted tiny">CSV is a readable report. A full backup can restore your diary, custom foods, saved meals, measurements, cached products, preferences and photo thumbnails. Files stay on this device unless you share them.</p>
+        <p class="muted tiny">The CSV holds everything except photos, opens in any spreadsheet, and can be opened again under You. A backup is for this app only and keeps the small photos too.</p>
       </details>
 
       <details class="card">

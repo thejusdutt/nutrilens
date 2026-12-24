@@ -281,6 +281,11 @@ details.card:last-of-type { border-bottom: 1px solid var(--rule); }
 details.card > *:last-child { margin-bottom: 22px; }
 .menu-list { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
 .menu-list button { background: none; border-radius: 0; border-bottom: 1px solid var(--rule); padding: 18px 0; text-align: left; font-size: 21px; font-weight: 400; letter-spacing: -.03em; }
+.your-file { display: grid; gap: 12px; margin-bottom: 38px; }
+.your-file .muted b { color: var(--ink); font-weight: 500; }
+.your-file .row2 { grid-template-columns: 1fr 1fr; margin-top: 6px; }
+.your-file .row2 button { padding: 15px 10px; }
+.your-file .link { justify-self: start; min-height: 44px; }
 .menu-list + .tiny { margin-top: 20px; }
 .big-figure { font-size: 88px; font-weight: 600; letter-spacing: -.07em; line-height: .9; margin-left: -.04em; }
 .big-figure.word { font-size: 40px; letter-spacing: -.045em; line-height: 1; margin-left: 0; }
@@ -386,6 +391,7 @@ button.food-row { background: none; border-radius: 0; width: 100%; padding: 0; t
 .picked-activity { font-size: 15px; color: var(--ink-2); }
 
 .toast-host { position: fixed; inset: auto 16px calc(136px + var(--safe)); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+body:has(#ask[hidden]) .toast-host { bottom: calc(74px + var(--safe)); }
 .toast { background: var(--ink); color: var(--accent-ink); padding: 13px 22px; border-radius: 999px; font-size: 15px; display: flex; align-items: center; gap: 16px; pointer-events: auto; animation: rise .2s ease-out; }
 .toast-action { background: none; color: inherit; padding: 0; min-height: 24px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; position: relative; }
 .toast-action::after { content: ''; position: absolute; inset: -12px; }

@@ -75,11 +75,15 @@ async function tx(storeName, mode, fn) {
   return new Promise((resolve, reject) => {
     const t = db.transaction(storeName, mode);
     const out = fn(t.objectStore(storeName));
-    t.oncomplete = () => resolve(out instanceof IDBRequest ? out.result : out);
+    t.oncomplete = () => { if (mode === 'readwrite') written(); resolve(out instanceof IDBRequest ? out.result : out); };
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
   });
 }
+
+/** Told after every change, so the diary file can follow (diary-file.js). */
+let written = () => {};
+export const onWrite = (fn) => { written = fn; };
 
 const all = (storeName, query, indexName) => tx(storeName, 'readonly', (s) => (indexName ? s.index(indexName) : s).getAll(query));
 
@@ -192,7 +196,7 @@ export async function patchDay(date, patch) {
       next = { date, ...EMPTY_DAY, ...(req.result ?? {}), ...patch, date };
       store.put(next);
     };
-    t.oncomplete = () => resolve(next);
+    t.oncomplete = () => { written(); resolve(next); };
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);
   });
@@ -239,10 +243,15 @@ export const listProducts = () => all('products');
 // Full-device backup and atomic restore
 // ---------------------------------------------------------------------------
 
+/** Everything the person owns, store by store. */
+export async function readStores() {
+  const rows = await Promise.all(STORE_NAMES.map((name) => all(name)));
+  return Object.fromEntries(STORE_NAMES.map((name, i) => [name, rows[i]]));
+}
+
 /** Export every user-owned record plus the supported local preferences. */
 export async function exportBackup(preferences) {
-  const rows = await Promise.all(STORE_NAMES.map((name) => all(name)));
-  return buildBackup(Object.fromEntries(STORE_NAMES.map((name, i) => [name, rows[i]])), preferences, DB_VERSION);
+  return buildBackup(await readStores(), preferences, DB_VERSION);
 }
 
 /**
@@ -251,17 +260,23 @@ export async function exportBackup(preferences) {
  */
 export async function restoreBackup(text) {
   const backup = parseBackup(text, DB_VERSION);
+  await replaceStores(backup.stores);
+  written();
+  return backup;
+}
+
+/** Swap in a whole set of records, or, if any of it fails, change nothing. */
+export async function replaceStores(stores) {
   const db = await open();
   await new Promise((resolve, reject) => {
     const transaction = db.transaction(STORE_NAMES, 'readwrite');
     for (const name of STORE_NAMES) {
       const store = transaction.objectStore(name);
       store.clear();
-      for (const record of backup.stores[name]) store.put(record);
+      for (const record of stores[name] ?? []) store.put(record);
     }
     transaction.oncomplete = resolve;
     transaction.onerror = () => reject(transaction.error ?? new Error('Restore failed'));
     transaction.onabort = () => reject(transaction.error ?? new Error('Restore was cancelled'));
   });
-  return backup;
 }

@@ -722,18 +722,19 @@ try {
     truthy('CSV export produced a file', got);
     if (got) {
       const lines = got.trim().split(/\r?\n/);
-      const header = lines[0].split(',');
+      const header = lines[0].replace(/^\ufeff/, '').split(',');
       const dateCol = header.findIndex((h) => /date/i.test(h));
       const kcalCol = header.findIndex((h) => /^"?(energy|calories|kcal)/i.test(h));
+      const kindCol = header.indexOf('Kind'); const nameCol = header.indexOf('Name');
       const cells = (l) => l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((c) => c.replace(/,$/, '').replace(/^"|"$/g, '').replaceAll('""', '"'));
       const today = lines.slice(1).map(cells).filter((c) => c[dateCol] === TODAY);
-      const foods = today.filter((c) => c[1] !== 'TOTAL');
-      const total = today.find((c) => c[1] === 'TOTAL');
+      const foods = today.filter((c) => c[kindCol] === 'Food');
+      const total = today.find((c) => c[kindCol] === 'Day');
       check('CSV has one row per food logged today', foods.length, all(d).length);
       const sum = Math.round(foods.reduce((s, c) => s + Number(c[kcalCol] || 0), 0));
       near('CSV food rows sum to the diary total', sum, d.food, all(d).length);
-      check('CSV TOTAL row equals the diary total', Number(total?.[kcalCol]), d.food);
-      truthy('CSV keeps a unicode food name intact', foods.some((c) => c[2] === 'Café Crème — ಕಾಫಿ'));
+      check('CSV day row equals the diary total', Number(total?.[kcalCol]), d.food);
+      truthy('CSV keeps a unicode food name intact', foods.some((c) => c[nameCol] === 'Café Crème — ಕಾಫಿ'));
     }
     void csv;
   });
@@ -753,6 +754,7 @@ try {
     // Wipe everything the app stores, then restore from the file.
     await ev(async () => {
       localStorage.clear();
+      await caches.delete('diary-file'); // or the app brings the diary back from its file
       const dbs = await indexedDB.databases();
       await Promise.all(dbs.map((x) => new Promise((r) => { const q = indexedDB.deleteDatabase(x.name); q.onsuccess = q.onerror = q.onblocked = r; })));
     });

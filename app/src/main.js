@@ -9,7 +9,7 @@ import { PortionEstimator, maskAreaInsideEllipse, MIN_PLATE_CONFIDENCE } from '@
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
 import { buildPlate, regionCrop, findCompanions, findMissedCompanions, mainFirst, GOES_WITH } from '@nutrilens/plate-analyzer';
 import { renderPlate, openAddDish, portionControl, REGION_COLORS } from './plate-ui.js';
-import { makeEntry, normalizeEntry, toCSV } from '@nutrilens/diary';
+import { makeEntry } from '@nutrilens/diary';
 import { saveMeal, deleteMeals, listMeals, dateKey, exportBackup, restoreBackup } from './db.js';
 import {
   getProfile, setProfile, dailyGoal, suggestSlot, macroPctSum, macroKcal, mealWord, mealName, mealGoals,
@@ -34,6 +34,8 @@ import {
 import { saveModel, modelsSaved, replaceRetiredModels, MODELS } from './model-cache.js';
 import { openBarcodeDb, warmBarcodeDb } from './barcode-db.js';
 import { hydrateIcons } from './icons.js';
+import { openDiaryFile, saveDiaryFile } from './diary-file.js';
+import { openDiaryText, renderYourFile, saveCopy } from './your-file.js';
 import { confidenceNeedsReview } from './confidence.js';
 import InferenceWorker from './workers/inference-worker.js?worker';
 
@@ -77,6 +79,8 @@ const allFoodsReady = dataReady.then(async () => {
   addWideFoods(lib, usda);
   emit('foods');
 });
+// The diary on screen comes from the database, which is quick; then the file has its say.
+dataReady.then(() => openDiaryFile(engine.db.nutrients)).catch((err) => console.warn('diary file not opened', err));
 // Saving the app downloads all of it again, so it waits for its turn on the line.
 allFoodsReady.catch(() => {}).then(registerApp).catch((err) => console.warn('app not saved for offline use', err));
 
@@ -1234,16 +1238,14 @@ function downloadFile(contents, type, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/** Diary CSV — a readable report, not a restorable backup. */
-async function exportDiary() {
-  await dataReady;
-  const entries = (await listMeals(20000)).map(normalizeEntry);
-  if (!entries.length) { toast('Nothing logged yet'); return; }
-  downloadFile(toCSV(entries, engine.db.nutrients), 'text/csv', `nutrilens-diary-${dateKey()}.csv`);
-  toast(`${entries.length} entries exported`);
-}
-$('btn-export').onclick = exportDiary;
-$('more-export').onclick = exportDiary;
+$('btn-export').onclick = () => saveCopy().catch((err) => toast(`Could not save: ${err.message}`, { ms: 5000 }));
+$('diary-file').onchange = async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (file) openDiaryText(file.name, await file.text());
+};
+// Whatever the file changed is on screen already; the theme is not a screen.
+on('profile', () => { applyTheme(); $('setting-theme').value = themePref(); });
 
 const BACKUP_PREFS = ['profileSet', 'theme', 'plateCm', 'profile', 'fasting', 'routines'];
 $('btn-backup').onclick = async () => {
@@ -1275,6 +1277,7 @@ $('restore-file').onchange = async (event) => {
               if (value == null) localStorage.removeItem(key); else localStorage.setItem(key, value);
             }
             closeSheet({ all: true });
+            await saveDiaryFile();
             location.reload();
           } catch (err) { toast(`Restore failed: ${err.message}`, { ms: 6000 }); }
         },
@@ -1387,7 +1390,7 @@ const RENDERERS = {
   diary: renderToday,
   nutrition: renderNutrition,
   progress: renderProgress,
-  more: renderYou,
+  more: () => { renderYourFile(); return renderYou(); },
   myfoods: renderMyFoods,
   home: renderRecent,
   settings: () => { loadProfileForm(); refreshStorageStatus(); refreshBarcodeDbStatus(); refreshPrefetchButton(); },

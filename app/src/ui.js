@@ -208,6 +208,8 @@ addEventListener('keydown', (event) => {
 /** Brief message, optionally with one reversible action. */
 export function toast(text, { ms = 2200, action, onAction } = {}) {
   const host = $('toast-host');
+  // One at a time: with two on screen, an older "Undo" undoes the wrong thing.
+  host.replaceChildren();
   let finished = false;
   let acting = false;
   const dismiss = () => {
