@@ -24,18 +24,17 @@ import {
   initFoods, addWideFoods, food as foodById, search as searchFoods, nutrients as nutrientsFor, nutrientMeta,
 } from './foods.js';
 import { fillNutritionCard } from './nutrients-ui.js';
-import { renderToday, diaryDate, setDiaryDate, openAddMenu, initTodayActions } from './today.js';
+import { renderToday, renderYou, diaryDate, setDiaryDate, openAdd, openCameraMenu, initTodayActions } from './today.js';
 import { renderNutrition } from './nutrition-view.js';
-import { renderProgress, openWeightSheet } from './progress-view.js';
+import { renderProgress } from './progress-view.js';
 import { renderMyFoods } from './myfoods.js';
-import { openExerciseSheet } from './exercise-view.js';
 import {
   initBarcodeView, openBarcodeScanner, closeBarcodeScanner,
 } from './barcode-scan.js';
 import { saveModel, modelsSaved, replaceRetiredModels, MODELS } from './model-cache.js';
 import { openBarcodeDb, warmBarcodeDb } from './barcode-db.js';
 import { hydrateIcons } from './icons.js';
-import { confidenceLevel, confidenceNeedsReview } from './confidence.js';
+import { confidenceNeedsReview } from './confidence.js';
 import InferenceWorker from './workers/inference-worker.js?worker';
 
 // The static markup declares its icons by name; draw them before anything else,
@@ -43,7 +42,7 @@ import InferenceWorker from './workers/inference-worker.js?worker';
 hydrateIcons();
 
 // ---------------------------------------------------------------------------
-// Theme + offline badge + service worker
+// Theme + service worker
 // ---------------------------------------------------------------------------
 const themePref = () => localStorage.getItem('theme') ?? 'auto';
 function applyTheme() {
@@ -52,20 +51,6 @@ function applyTheme() {
   else document.documentElement.dataset.theme = t;
 }
 applyTheme();
-$('btn-theme').onclick = () => {
-  const cur = themePref();
-  const isDark = document.documentElement.dataset.theme === 'dark'
-    || (cur === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  localStorage.setItem('theme', isDark ? 'light' : 'dark');
-  applyTheme();
-  $('setting-theme').value = themePref();
-};
-
-const updateOffline = () => { $('offline-badge').hidden = navigator.onLine; };
-addEventListener('online', updateOffline);
-addEventListener('offline', updateOffline);
-updateOffline();
-
 /** Save the app itself for offline use. Does nothing once that has worked. */
 const registerApp = () => (import.meta.env.DEV ? undefined : navigator.serviceWorker?.register('/sw.js'));
 
@@ -482,9 +467,7 @@ function renderCandidates() {
     'aria-pressed': c.id === state.selectedId,
     onclick: () => chooseMain(c.id),
   },
-  el('b', null, foodById(c.id)?.name ?? c.name),
-  el('span.pct', null, `${(c.prob * 100).toFixed(0)}%`),
-  el('span.conf-track', null, el('span.conf-fill', { style: `width:${Math.min(100, c.prob * 100)}%` })))));
+  el('b', null, foodById(c.id)?.name ?? c.name))));
 }
 
 /** The user says which dish it is: price it, and look for the sides that dish comes with. */
@@ -696,32 +679,30 @@ function foodAreaPx(mask, w, h, fallbackAreaPx) {
   return fallbackAreaPx;
 }
 
+/** ", so anywhere from 109 to 436 kcal": what not knowing the portion is worth. */
+function typicalRange() {
+  const { low, high } = state.portion;
+  const per100 = foodById(state.selectedId)?.per100g?.kcal ?? 0;
+  return high > low && per100 ? `, so anywhere from ${fmt.kcal(per100 * low / 100)} to ${fmt.energy(per100 * high / 100)}` : '';
+}
+
 function renderPortion() {
   const card = $('portion-card');
   card.hidden = false;
   const p = state.portion;
-  const methodTag = $('portion-method');
   if (state.userGrams != null) {
-    methodTag.textContent = 'manual';
-    methodTag.className = 'tag';
     $('portion-note').textContent = 'Portion set manually.';
   } else if (p.method === 'plate-scale') {
-    methodTag.textContent = `plate-scaled · ±${Math.round((p.high / p.grams - 1) * 100)}%`;
-    methodTag.className = 'tag';
     $('portion-note').textContent = `Estimated from the detected plate (${plateCm()} cm) and food area ≈ ${p.areaCm2} cm². Adjust if needed.`;
   } else {
-    methodTag.textContent = 'typical serving';
-    methodTag.className = 'tag warn';
     $('portion-note').textContent = p.failed
       ? `Could not measure this one, so it is a typical serving. ${p.failed}`
-      : 'This is a typical serving, not measured from the photo. Adjust it to what you had.';
+      : `A typical serving${typicalRange()}. Change it to what you had.`;
   }
   const item = { id: state.selectedId, grams: currentGrams() };
   fill($('single-portion-control'), portionControl(item, foodById(state.selectedId), (_changed, unit) => {
     state.userGrams = item.grams;
     state.servingLabel = unit?.label ?? null;
-    $('portion-method').textContent = 'manual';
-    $('portion-method').className = 'tag';
     $('portion-note').textContent = 'Portion set manually.';
     renderNutritionCard();
   }, { gramsId: 'portion-grams' }));
@@ -729,7 +710,7 @@ function renderPortion() {
 
 const CARD_NODES = () => ({
   card: $('nutrition-card'), tag: $('confidence-tag'), kcal: $('kcal-value'),
-  range: $('kcal-range'), macros: $('macro-bars'), micros: $('micro-table'),
+  macros: $('macro-bars'), micros: $('micro-table'),
   hero: $('kcal-hero'), title: $('nutrition-title'),
 });
 
@@ -744,14 +725,12 @@ function renderNutritionCard() {
   if (!r) return;
 
   const conf = state.candidates.find((c) => c.id === id)?.prob ?? 1;
-  const level = confidenceLevel(conf);
   const kcal = r.nutrients.kcal;
   $('save-kcal').textContent = kcal ? fmt.energy(kcal.value) : '';
   const nodes = CARD_NODES();
   nodes.title.textContent = 'Nutrition';
   fillNutritionCard(nodes, r.nutrients, {
-    kcalRange: kcal && !manual && kcal.low !== kcal.high ? `(${fmt.kcal(kcal.low)}–${fmt.kcal(kcal.high)})` : '',
-    confText: state.candidates[0]?.sources?.manual ? 'your choice' : `${level} dish match · ${(conf * 100).toFixed(0)}%`,
+    confText: `Not sure about this one. Check the name above.`,
     confWarn: confidenceNeedsReview(conf),
   });
 }
@@ -890,7 +869,7 @@ function drawMealOverlay() {
 function renderMeal() {
   const meal = state.meal;
   $('meal-card').hidden = false;
-  $('meal-count').textContent = `${meal.items.length} item${meal.items.length > 1 ? 's' : ''}`;
+  $('meal-count').textContent = `${meal.items.length} dish${meal.items.length > 1 ? 'es' : ''}`;
   renderPlate($('meal-items'), meal, {
     onChanged: ({ rerender = false } = {}) => {
       if (!meal.items.length) { resetResultUI(); drawPhoto(); return; }
@@ -929,7 +908,7 @@ function renderMealNutrition() {
   $('plate-kcal').textContent = fmt.kcal(v('kcal'));
   $('save-kcal').textContent = fmt.energy(v('kcal'));
   document.querySelector('.plate-kcal-unit').textContent = EU();
-  $('meal-count').textContent = `${meal.items.length} item${meal.items.length > 1 ? 's' : ''}`;
+  $('meal-count').textContent = `${meal.items.length} dish${meal.items.length > 1 ? 'es' : ''}`;
   const macros = [['Protein', 'protein'], ['Carbs', 'carbs'], ['Fat', 'fat']];
   fill($('plate-macros'), macros.map(([label, key]) => el('span.plate-macro', { style: `--macro: ${MACRO_COLORS[key]}` },
     el('b', null, `${fmt.g(v(key))} g`), el('span', null, label))));
@@ -1408,6 +1387,7 @@ const RENDERERS = {
   diary: renderToday,
   nutrition: renderNutrition,
   progress: renderProgress,
+  more: renderYou,
   myfoods: renderMyFoods,
   home: renderRecent,
   settings: () => { loadProfileForm(); refreshStorageStatus(); refreshBarcodeDbStatus(); refreshPrefetchButton(); },
@@ -1438,31 +1418,26 @@ async function goTo(name, { history: historyMode = 'push' } = {}) {
   await RENDERERS[name]?.();
 }
 
-for (const btn of document.querySelectorAll('.tab-btn')) {
+for (const btn of document.querySelectorAll('.tab-btn, .switch button')) {
   // Leaving the diary adds a step back to it; moving between the others does not,
   // so Android's Back button returns to the diary instead of leaving the app.
   btn.onclick = () => goTo(btn.dataset.view, { history: view() === 'diary' && btn.dataset.view !== 'diary' ? 'push' : 'replace' });
 }
 initTodayActions({
   navigate: goTo,
-  startPhoto: beginPhotoFlow,
-  startSettings: () => goTo('settings'),
+  startSettings: () => { $('goals-details').open = true; goTo('settings'); },
   // Straight to the camera or the gallery, once there is no download to explain first.
   takePhoto: (context) => { if (photosReady) { pendingPhotoContext = context; openCamera(); } else beginPhotoFlow(context); },
   choosePhoto: (context) => { if (photosReady) { pendingPhotoContext = context; $('file-input').click(); } else beginPhotoFlow(context); },
   startBarcode: openBarcodeScanner,
 });
 
-$('btn-add').onclick = () => openAddMenu();
-$('btn-settings').onclick = () => goTo('settings');
+$('btn-add').onclick = () => openAdd();
+$('btn-photo').onclick = () => openCameraMenu();
 $('btn-back').onclick = () => { discardAnalysis(); goTo('home', { history: 'replace' }); };
 $('btn-resume-analysis').onclick = () => goTo('analyze');
 
 $('more-myfoods').onclick = () => goTo('myfoods');
-$('more-photo').onclick = () => beginPhotoFlow({ date: diaryDate(), slot: suggestSlot() });
-$('more-barcode').onclick = () => openBarcodeScanner({ date: diaryDate(), slot: suggestSlot() });
-$('more-exercise').onclick = () => openExerciseSheet({ date: diaryDate() });
-$('more-weight').onclick = () => openWeightSheet();
 $('more-settings').onclick = () => goTo('settings');
 
 initBarcodeView(() => ({ date: diaryDate(), slot: suggestSlot() }), goTo);

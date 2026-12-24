@@ -5,34 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>NutriLens — offline food & nutrition tracker</title>
   <meta name="description" content="Track calories, macros and micronutrients offline. Photos and barcodes are analysed on your device, with no network." />
-  <meta name="theme-color" content="#101418" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/src/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <svg class="brand-icon" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/>
-        <circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".55"/>
-        <path d="M12 8.6a3.4 3.4 0 1 0 .01 6.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-      </svg>
-      <h1>NutriLens</h1>
-    </div>
-    <div class="topbar-actions">
-      <span id="offline-badge" class="badge" hidden>offline</span>
-      <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings"><span class="i" data-icon="settings"></span></button>
-      <button id="btn-theme" class="icon-btn" title="Switch between light and dark" aria-label="Switch between light and dark"><span class="i" data-icon="theme"></span></button>
-    </div>
-  </header>
-
   <main id="view-root">
     <!-- Today / diary -->
     <section id="view-diary" class="view" hidden>
       <div id="today-root" class="stack"></div>
     </section>
+
+    <!-- Insights: food and body are two pages of one tab -->
+    <div id="insights-switch" class="switch" hidden>
+      <button data-view="nutrition">Food</button>
+      <button data-view="progress">Body</button>
+    </div>
 
     <!-- Nutrition dashboard -->
     <section id="view-nutrition" class="view" hidden>
@@ -49,19 +41,15 @@
       <div id="myfoods-root" class="stack"></div>
     </section>
 
-    <!-- More menu -->
+    <!-- You -->
     <section id="view-more" class="view" hidden>
-      <h2>More</h2>
+      <div id="you-root"></div>
       <div class="menu-list">
-        <button id="more-myfoods"><span class="i" data-icon="library"></span> My foods, meals and recipes</button>
-        <button id="more-photo"><span class="i" data-icon="camera"></span> Photograph a meal</button>
-        <button id="more-barcode"><span class="i" data-icon="barcode"></span> Scan a barcode</button>
-        <button id="more-exercise"><span class="i" data-icon="exercise"></span> Log exercise</button>
-        <button id="more-weight"><span class="i" data-icon="scale"></span> Log weight</button>
-        <button id="more-export"><span class="i" data-icon="download"></span> Export the diary as CSV</button>
-        <button id="more-settings"><span class="i" data-icon="settings"></span> Settings and goals</button>
+        <button id="more-settings">Goals and settings</button>
+        <button id="more-myfoods">My foods and recipes</button>
+        <button id="more-export">Export diary</button>
       </div>
-      <p class="muted tiny">Photos, barcodes and diary data stay on this device. Nothing is sent anywhere. No account is required.</p>
+      <p class="muted tiny">Everything stays on this device. No account, nothing sent.</p>
     </section>
 
     <!-- Photo capture -->
@@ -69,12 +57,11 @@
       <button id="btn-resume-analysis" class="primary wide" hidden>Return to current analysis</button>
       <div id="drop-zone" class="drop-zone" aria-label="Add a food photo: drop, paste, browse or use the camera">
         <div class="drop-inner">
-          <div class="drop-emoji" aria-hidden="true"></div>
-          <p class="drop-title">Add a photo of your meal</p>
-          <p class="drop-sub">Recognition runs on this device — no photo ever leaves it.</p>
+          <p class="drop-title">Photograph your food</p>
+          <p class="drop-sub">It is read on this device. The photo never leaves it.</p>
           <div class="drop-actions">
-            <button id="btn-camera" class="primary"><span class="i" data-icon="camera"></span> Take a photo</button>
-            <button id="btn-browse"><span class="i" data-icon="image"></span> Choose a photo</button>
+            <button id="btn-camera" class="primary">Take a photo</button>
+            <button id="btn-browse">Choose a photo</button>
           </div>
           <p id="first-photo-note" class="muted tiny" hidden>Your first photo downloads the recognition model: about 75 MB, once. Better on Wi-Fi. After that, photos work with no connection.</p>
         </div>
@@ -107,7 +94,7 @@
         <p id="scan-status" class="scan-status" role="status" aria-live="polite">Starting camera…</p>
         <div class="camera-controls">
           <button id="scan-cancel" class="icon-btn big" aria-label="Cancel"><span class="i" data-icon="close" data-icon-size="22"></span></button>
-          <button id="scan-manual"><span class="i" data-icon="keyboard"></span> Type the number</button>
+          <button id="scan-manual">Type the number</button>
         </div>
       </div>
     </section>
@@ -122,64 +109,57 @@
             <canvas id="overlay-canvas"></canvas>
             <div id="analyze-spinner" class="spinner-overlay" role="status" aria-live="polite"><div class="spinner"></div><p id="spinner-text">Getting ready…</p><progress id="spinner-progress" max="1" value="0" hidden></progress></div>
           </div>
-          <p id="photo-hint" class="photo-hint">Tap a dish in the photo to look at just that spot.</p>
+          <p id="photo-hint" class="photo-hint">Tap the photo to look at one spot.</p>
           <p id="sides-status" class="sides-status" role="status" aria-live="polite" hidden></p>
         </div>
         <div class="result-pane">
           <div id="nonfood-warning" class="warning" role="alert" hidden>This does not look like food. Pick one of the guesses below, or search for it.</div>
           <div id="meal-card" class="card plate-card" hidden>
             <div class="plate-summary">
-              <div>
-                <span id="plate-kcal" class="plate-kcal">0</span><span class="plate-kcal-unit">kcal</span>
-                <span id="meal-count" class="plate-count"></span>
-                <p class="muted tiny">Estimate from typical servings. Check each portion.</p>
-              </div>
+              <div class="plate-total"><span id="plate-kcal" class="plate-kcal">0</span><span class="plate-kcal-unit">kcal</span></div>
+              <p class="muted tiny plate-note"><span id="meal-count"></span>, typical servings. Check each one.</p>
               <div id="plate-macros" class="plate-macros"></div>
             </div>
             <div id="meal-items" class="meal-items"></div>
-            <p class="plate-hint">Tap a dish to change it, or step the portion up and down. Tap the photo to add anything that was missed.</p>
             <div class="plate-actions">
-              <button id="btn-add-dish" class="ghost">+ Add a dish</button>
-              <button id="btn-whole-plate" class="ghost">↻ Scan again</button>
+              <button id="btn-add-dish" class="ghost">Add a dish</button>
+              <button id="btn-whole-plate" class="ghost">Scan again</button>
             </div>
           </div>
           <div id="candidates" class="candidates"></div>
-          <div class="correction" id="correction">
-            <input id="search-input" type="search" placeholder="Wrong? Search any food…" aria-label="Search for the right food" autocomplete="off" />
-            <div id="search-results" class="search-results" hidden></div>
-          </div>
-          <!-- Opt-in. A photo is read as one dish by default; splitting it into
-               separate items finds more on a thali but also invents food that is
-               not there, so it is offered rather than done automatically. -->
-          <div id="plate-offer" class="plate-offer">
-            <button id="btn-split-plate" class="ghost">⊞ More than one dish? Split the plate</button>
-          </div>
           <div id="portion-card" class="card" hidden>
-            <div class="card-head">
-              <h3>Portion</h3>
-              <span id="portion-method" class="tag"></span>
+            <div class="portion-line">
+              <div class="kcal-hero" id="kcal-hero">
+                <span id="kcal-value">–</span>
+                <span class="kcal-unit">kcal</span>
+              </div>
+              <div id="single-portion-control" class="single-portion-control"></div>
             </div>
-            <div id="single-portion-control" class="single-portion-control"></div>
-            <p id="portion-note" class="muted"></p>
+            <p id="portion-note" class="muted tiny"></p>
           </div>
           <div id="nutrition-card" class="card" hidden>
             <div class="card-head">
               <h3 id="nutrition-title">Nutrition</h3>
               <span id="confidence-tag" class="tag"></span>
             </div>
-            <div class="kcal-hero" id="kcal-hero">
-              <span id="kcal-value">–</span>
-              <span class="kcal-unit">kcal</span>
-              <span id="kcal-range" class="kcal-range"></span>
-            </div>
             <div id="macro-bars" class="macro-bars"></div>
             <details id="micro-details">
-              <summary>Vitamins &amp; minerals</summary>
+              <summary>Vitamins and minerals</summary>
               <div id="micro-table" class="micro-table"></div>
             </details>
           </div>
+          <div class="correction" id="correction">
+            <input id="search-input" type="search" placeholder="Something else? Search" aria-label="Search for the right food" autocomplete="off" />
+            <div id="search-results" class="search-results" hidden></div>
+          </div>
+          <!-- Opt-in. A photo is read as one dish by default; splitting it into
+               separate items finds more on a thali but also invents food that is
+               not there, so it is offered rather than done automatically. -->
+          <div id="plate-offer" class="plate-offer">
+            <button id="btn-split-plate" class="ghost">More than one dish? Split the plate</button>
+          </div>
           <!-- Outside the card, so it can stay on screen while the result is longer than it. -->
-          <div class="save-row save-bar">
+          <div class="save-bar">
             <span id="save-kcal" class="save-kcal" aria-hidden="true"></span>
             <select id="save-slot" aria-label="Meal">
               <option value="breakfast">Breakfast</option>
@@ -187,7 +167,7 @@
               <option value="dinner">Dinner</option>
               <option value="snacks">Snacks</option>
             </select>
-            <button id="btn-save" class="primary">Add to diary</button>
+            <button id="btn-save" class="primary">Add</button>
           </div>
         </div>
       </div>
@@ -197,7 +177,7 @@
     <section id="view-settings" class="view" hidden>
       <h2>Settings</h2>
 
-      <details class="card" open>
+      <details class="card" id="goals-details">
         <summary><h3>Daily goals</h3></summary>
         <div class="form-grid">
           <label for="p-sex">Sex
@@ -296,7 +276,7 @@
       <details class="card">
         <summary><h3>Photos without a connection</h3></summary>
         <p class="muted">Download the recognition models once (~90 MB) and photos work with no connection. The download starts only when you press the button.</p>
-        <button id="btn-prefetch" class="primary"><span class="i" data-icon="download"></span> Download all models</button>
+        <button id="btn-prefetch" class="primary">Download all models</button>
         <progress id="prefetch-progress" max="1" value="0" hidden></progress>
         <p id="barcode-db-status" class="muted tiny" role="status" aria-live="polite"></p>
         <p id="storage-status" class="muted tiny" role="status" aria-live="polite"></p>
@@ -310,8 +290,8 @@
       <details class="card">
         <summary><h3>Your data</h3></summary>
         <div class="stack">
-          <button id="btn-export"><span class="i" data-icon="download"></span> Export diary CSV</button>
-          <button id="btn-backup"><span class="i" data-icon="download"></span> Export full backup</button>
+          <button id="btn-export">Export diary CSV</button>
+          <button id="btn-backup">Export full backup</button>
           <button id="btn-restore">Restore full backup</button>
           <input id="restore-file" type="file" accept="application/json,.json" hidden />
         </div>
@@ -328,13 +308,17 @@
     </section>
   </main>
 
-  <nav class="tabbar" aria-label="Main">
-    <button class="tab-btn" data-view="diary"><span class="i" data-icon="diary" data-icon-size="20"></span> Today</button>
-    <button class="tab-btn" data-view="nutrition"><span class="i" data-icon="nutrition" data-icon-size="20"></span> Nutrition</button>
-    <button class="fab" id="btn-add" aria-label="Add to diary"><span class="i" data-icon="plus" data-icon-size="22"></span></button>
-    <button class="tab-btn" data-view="progress"><span class="i" data-icon="progress" data-icon-size="20"></span> Progress</button>
-    <button class="tab-btn" data-view="more"><span class="i" data-icon="more" data-icon-size="20"></span> More</button>
-  </nav>
+  <div class="dock" id="dock">
+    <div class="ask" id="ask" hidden>
+      <button id="btn-add" class="ask-text">What did you eat?</button>
+      <button id="btn-photo" class="ask-photo" aria-label="Add with the camera"><span class="i" data-icon="camera" data-icon-size="24"></span></button>
+    </div>
+    <nav class="tabbar" aria-label="Main">
+      <button class="tab-btn" data-view="diary">Today</button>
+      <button class="tab-btn" data-view="nutrition" data-also="progress">Insights</button>
+      <button class="tab-btn" data-view="more" data-also="settings myfoods">You</button>
+    </nav>
+  </div>
 
   <div id="sheet-host" class="sheet-host" hidden></div>
   <div id="toast-host" class="toast-host" aria-live="polite"></div>

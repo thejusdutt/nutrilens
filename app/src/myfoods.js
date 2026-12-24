@@ -17,7 +17,7 @@ import { diaryDate } from './today.js';
 import { iconEl } from './icons.js';
 
 const TABS = [
-  ['foods', 'My foods'],
+  ['foods', 'Foods'],
   ['meals', 'Meals'],
   ['recipes', 'Recipes'],
   ['products', 'Scanned'],
@@ -49,23 +49,23 @@ export function renderMyFoods() {
   fill($('myfoods-root'),
     // Not "My foods": that is the name of the first tab inside this screen, and
     // a screen and one of its tabs should not answer to the same words.
-    el('h2', null, 'Food library'),
+    el('h2', null, 'My foods'),
     el('div.tabs', { role: 'tablist' }, TABS.map(([id, label]) => el('button.tab', {
       role: 'tab', class: id === state.tab ? 'tab active' : 'tab', 'aria-selected': id === state.tab,
       dataset: { tab: id },
       onclick: () => { state.tab = id; renderMyFoods(); },
     }, label))),
     el('div.log-actions', null,
-      el('button', { onclick: () => openCreateFood({}) }, '＋ New food'),
-      el('button', { onclick: () => openMealBuilder({ kind: 'meal' }) }, '＋ New meal'),
-      el('button', { onclick: () => openMealBuilder({ kind: 'recipe' }) }, '＋ New recipe')),
+      el('button', { onclick: () => openCreateFood({}) }, 'New food'),
+      el('button', { onclick: () => openMealBuilder({ kind: 'meal' }) }, 'New meal'),
+      el('button', { onclick: () => openMealBuilder({ kind: 'recipe' }) }, 'New recipe')),
     el('div.food-results', null, rows.length ? rows : el('p.muted.empty', null, emptyText())));
 }
 
 function emptyText() {
   return {
     foods: 'No foods of your own yet. Create one from any nutrition label.',
-    meals: 'No saved meals yet. Save a meal from the diary’s ⋯ menu to reuse it.',
+    meals: 'No saved meals yet. Tap a meal’s name in the diary to save it.',
     recipes: 'No recipes yet. A recipe divides its ingredients into servings.',
     products: 'Nothing scanned yet. Scanned products are cached here and work offline.',
   }[state.tab];

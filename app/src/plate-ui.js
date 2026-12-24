@@ -86,7 +86,7 @@ function dishRow(it, i, plate, hooks) {
       unsure && el('button.dish-flag', {
         onclick: rename,
         title: `${Math.round(it.prob * 100)}% sure`,
-      }, 'Not sure — check this'),
+      }, 'Not sure. Check this'),
     ),
     el('div.dish-right', null,
       kcalEl,

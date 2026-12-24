@@ -370,7 +370,7 @@ docs/                  research, architecture, models, datasets, testing, compat
 ## Tests & evaluation
 
 ```bash
-npm test                   # 421 unit tests across all packages (vitest), including:
+npm test                   # 406 unit tests across all packages (vitest), including:
                            #  · every per-100 g value traced back to the FNDDS CSVs
                            #  · every food × nutrient × 11 portion sizes recomputed
 npm run test:parity        # MyFitnessPal parity, feature by feature: 101 checks,

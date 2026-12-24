@@ -8,7 +8,6 @@
  * and are asserted digit-for-digit by eval/nutrition-e2e.mjs.
  */
 import { el, fill, fmt, EU, toEnergyUnit } from './ui.js';
-import { MACRO_COLORS } from './ui.js';
 
 /** Macro bars, in the order people read them. */
 export const MACRO_ORDER = ['protein', 'carbs', 'fat', 'fiber', 'sugars'];
@@ -20,11 +19,11 @@ const atLeast = (partial) => (partial ? '≥ ' : '');
 const pctText = (n, suffix) => (n.pctDV != null ? ` · ${Math.round(n.pctDV)}%${suffix}` : '');
 
 /** One macro row: label, proportional bar, value with %DV. */
-export function macroRow(n, color) {
+export function macroRow(n) {
   const pct = n.pctDV != null ? Math.min(100, n.pctDV) : Math.min(100, n.value);
   return el('div.macro-row', null,
     el('span', null, n.name),
-    el('span.bar', null, el('span.fill', { style: `width:${pct}%;background:${color}` })),
+    el('span.bar', null, el('span.fill', { style: `width:${pct}%` })),
     el('span.val', null, `${atLeast(n.partial)}${n.value.toFixed(1)} ${n.unit}${pctText(n, ' DV')}`));
 }
 
@@ -40,10 +39,10 @@ export function microRow(n) {
  * Fill a nutrition card: calories hero, macro bars, micronutrient table.
  * @param {Object} nodes  { card, tag, kcal, range, macros, micros }
  * @param {Record<string, {value:number, unit:string, name:string, pctDV:number|null}>} nutrients
- * @param {{kcalRange?:string, confText?:string, confWarn?:boolean}} [opts]
+ * @param {{confText?:string, confWarn?:boolean}} [opts]
  */
 export function fillNutritionCard(nodes, nutrients, {
-  kcalRange = '', confText, confWarn = false, hero = true,
+  confText, confWarn = false, hero = true,
 } = {}) {
   nodes.card.hidden = false;
   if (nodes.tag) {
@@ -58,9 +57,8 @@ export function fillNutritionCard(nodes, nutrients, {
   // The unit beside the figure is static markup; keep it in step with the setting.
   const unit = nodes.kcal.parentElement?.querySelector('.kcal-unit');
   if (unit) unit.textContent = EU();
-  if (nodes.range) nodes.range.textContent = kcalRange;
 
-  fill(nodes.macros, MACRO_ORDER.filter((k) => nutrients[k]).map((k) => macroRow(nutrients[k], MACRO_COLORS[k])));
+  fill(nodes.macros, MACRO_ORDER.filter((k) => nutrients[k]).map((k) => macroRow(nutrients[k])));
   fill(nodes.micros, Object.entries(nutrients).filter(([k]) => !MACRO_SET.has(k)).map(([, n]) => microRow(n)));
 }
 
@@ -93,23 +91,21 @@ export function nutrientGoalTable(totals, meta, goalFor, { days = 1, partial = n
     const goal = goalFor(key, m);
     const target = goal != null ? goal * days : null;
     const pct = target ? total / target * 100 : null;
-    rows.push(el('tr', { class: pct != null && pct >= 100 ? 'hit' : null },
+    rows.push(el('tr', null,
       el('th', { scope: 'row' }, m.name),
       el('td', null, `${atLeast(partial.has(key))}${fmt.amount(total)} ${m.unit}`),
       el('td', null, target ? `${fmt.amount(target)} ${m.unit}` : '—'),
       el('td.pct', null, pct != null ? `${Math.round(pct)}%` : '—'),
       el('td.meter', null, el('span.meter-track', null,
         el('span.meter-fill', {
-          // `--good` never existed, so a meter that reached its target rendered with
-          // no fill at all — the one state worth showing was the one that vanished.
-          style: `width:${Math.min(100, pct ?? 0)}%;background:${pct >= 100 ? 'var(--m-fiber)' : 'var(--accent)'}`,
+          style: `width:${Math.min(100, pct ?? 0)}%;background:var(--pop)`,
         })))));
   }
   // Wrapped so the table scrolls inside its own card rather than dragging the
   // whole page sideways. Four columns of nutrient names and figures do not fit
   // a 320px screen, and clipping the % column silently is the worst outcome.
   return el('div.table-scroll', null,
-    el('table.nutrient-table', null,
+    el('table.nutrient-table.with-meter', null,
       el('thead', null, el('tr', null,
         el('th', { scope: 'col' }, 'Nutrient'),
         el('th', { scope: 'col' }, 'Total'),

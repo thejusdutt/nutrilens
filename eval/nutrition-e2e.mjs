@@ -344,7 +344,7 @@ try {
   const [, bananaG] = db.foods.banana.portions.find(([label]) => label === bananaLabel);
   const bananaKcal = Math.round((db.foods.banana.per100g.kcal ?? 0) * bananaG / 100);
   check('offered serving', offered.serving, bananaLabel);
-  check('offered calories', offered.kcal, `${bananaKcal.toLocaleString()} kcal`);
+  check('offered calories', offered.kcal, bananaKcal.toLocaleString());
 
   const diary = await page.evaluate(() => ({
     goal: document.getElementById('rem-goal').textContent.replace(/[^\d-]/g, ''),
@@ -370,10 +370,10 @@ try {
     Number(diary.left), Number(diary.goal) - Number(diary.food) + Number(diary.exercise));
   for (const s of diary.sections) {
     const sum = s.rows.reduce((t, r) => t + Number(r.kcal.replace(/\D/g, '')), 0);
-    check(`section total ${s.slot}`, s.head, sum ? `${sum.toLocaleString()} kcal` : '');
+    check(`section total ${s.slot}`, s.head, sum ? sum.toLocaleString() : '');
   }
   const banana = diary.sections.find((s) => s.slot === 'breakfast').rows[0];
-  check('entry records the serving it was logged with', banana.detail.startsWith(`1 × ${bananaLabel}`), true);
+  check('entry records the serving it was logged with', banana.detail.startsWith(bananaLabel), true);
   console.log(`C. diary: ${kcals.length} entries, per-serving detail, section totals, remaining banner`);
 } finally {
   await browser.close();

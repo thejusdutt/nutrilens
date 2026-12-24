@@ -58,7 +58,7 @@ try {
   page = await open();
   step('second visit: opens ✓');
   await page.evaluate(() => {
-    document.getElementById('btn-settings').click();
+    document.getElementById('more-settings').click();
     document.getElementById('btn-prefetch').click();
   });
   // Either end state, not just the happy one: a failed download should be
@@ -82,7 +82,7 @@ try {
   step('no network: the app opens, with its fonts and threads ✓');
 
   for (const view of ['nutrition', 'progress', 'more', 'diary']) {
-    await page.evaluate((v) => document.querySelector(`.tab-btn[data-view="${v}"]`).click(), view);
+    await page.evaluate((v) => document.querySelector(`[data-view="${v}"]`).click(), view);
     await page.waitForFunction((v) => document.getElementById(`view-${v}`).innerText.trim().length > 60, { timeout: 10000 }, view);
   }
   for (const [button, view] of [['more-myfoods', 'myfoods'], ['more-settings', 'settings']]) {

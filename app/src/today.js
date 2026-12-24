@@ -1,39 +1,31 @@
 /**
- * The Today screen: the diary itself, and the first thing the app opens on.
- *
- * Layout follows what a food tracker's home screen has to answer, in order:
- *   how many days in a row have I logged · how many calories are left ·
- *   how are my macros · what have I eaten, by meal · water, exercise, steps ·
- *   notes · am I done for today (and what does that mean for my weight).
+ * The Today screen: how much is left, what has been eaten, and nothing else
+ * until it is asked for. Water, exercise, steps, weight, fasting, the note and
+ * closing the day are folded under one line that says what is in them.
  */
 import {
-  dayTotals, remaining, macroEnergy, streak, shiftDate, weightProjection,
+  dayTotals, remaining, streak, shiftDate, weightProjection,
   normalizeEntry, SLOTS,
 } from '@nutrilens/diary';
 import { exerciseKcal, exerciseMinutes } from '@nutrilens/exercise-db';
-import { donut, barRows } from '@nutrilens/charts';
-import { stackedScale } from './readout.js';
 import {
-  $, el, fill, fmt, toast, openSheet, closeSheet, emit, on, enterKey,
-  MACRO_COLORS,
+  $, el, fill, fmt, toast, openSheet, closeSheet, emit, on,
   EU, WU, toWeightUnit, fromWeightUnit,
 } from './ui.js';
 import {
-  listMealsByDate, getDay, patchDay, deleteMeal, deleteMeals, getMeal, dateKey, loggedDates,
+  listMealsByDate, getDay, patchDay, deleteMeals, dateKey, loggedDates,
   listExerciseByDate, saveMeal, listMealsBetween, deleteExercise, setMeasurement,
 } from './db.js';
 import {
   getProfile, dailyGoal, setProfile, suggestSlot, SLOT_LABEL, mealWord, mealGoals, shownCarbs, carbsLabel,
 } from './goals.js';
-import { openLogFood, openFoodDetail, openQuickAdd, openMealBuilder } from './logfood.js';
+import { openLogFood, openFoodDetail, openMealBuilder, amountText } from './logfood.js';
 import { openExerciseSheet, openRoutinesSheet } from './exercise-view.js';
-import { openWeightSheet } from './progress-view.js';
 import { iconEl } from './icons.js';
 import { fastingCard } from './fasting.js';
 
 let current = dateKey();
 let navigate = () => {};
-let startPhoto = () => {};
 let startBarcode = () => {};
 let startSettings = () => {};
 let takePhoto = () => {};
@@ -43,7 +35,6 @@ export const diaryDate = () => current;
 export const setDiaryDate = (d) => { current = d; };
 export function initTodayActions(actions) {
   navigate = actions.navigate;
-  startPhoto = actions.startPhoto;
   startBarcode = actions.startBarcode;
   ({ startSettings, takePhoto, choosePhoto } = actions);
 }
@@ -51,8 +42,8 @@ export function initTodayActions(actions) {
 /** Rebuild the whole screen for `current`. */
 export async function renderToday() {
   const date = current;
-  const [entriesRaw, day, exercise, logged] = await Promise.all([
-    listMealsByDate(date), getDay(date), listExerciseByDate(date), loggedDates(),
+  const [entriesRaw, day, exercise] = await Promise.all([
+    listMealsByDate(date), getDay(date), listExerciseByDate(date),
   ]);
   const entries = entriesRaw.map(normalizeEntry);
   const profile = getProfile();
@@ -61,24 +52,42 @@ export async function renderToday() {
   const burned = exerciseKcal(exercise) + (day.exerciseKcal || 0);
   const credited = profile.creditExercise ? burned : 0;
   const rem = remaining({ goalKcal: goal.kcal, foodKcal: totals.kcal, exerciseKcal: credited });
-  const st = streak(logged, dateKey());
   const perMeal = mealGoals(goal.kcal, profile);
 
   fill($('today-root'),
+    hero({ date, rem, totals, goal, burned: credited }),
     installNote(),
-    dateNav(date),
-    streakChip(st),
-    caloriesCard(rem, totals, goal),
-    exampleGoalNote(goal),
-    macrosCard(totals, goal),
-    ...SLOTS.map((slot) => mealSection(slot, entries.filter((e) => (SLOTS.includes(e.slot) ? e.slot : 'snacks') === slot), date, perMeal?.[slot])),
-    exerciseSection(exercise, day, burned, date),
-    habitsCard(day, profile),
-    // The fast runs on its own clock, so it is only shown on today.
-    date === dateKey() ? fastingCard() : null,
-    notesCard(day),
-    completeCard({ date, day, goal, totals, credited, profile, entries }),
-  );
+    exampleGoalNote(),
+    el('div.meals', null, SLOTS.map((slot) => mealSection(slot,
+      entries.filter((e) => (SLOTS.includes(e.slot) ? e.slot : 'snacks') === slot), date, perMeal?.[slot]))),
+    day.completed ? completed({ date, goal, totals, credited, profile }) : null,
+    extras({ date, day, exercise, burned, profile, canComplete: entries.length > 0 }));
+}
+
+/** Folded, but not hidden: the line itself reports whatever is in use. */
+function extras({ date, day, exercise, burned, profile, canComplete }) {
+  const inUse = [
+    day.water && `${day.water} of ${profile.waterGoal} water`,
+    burned && `${fmt.energy(burned)} burned`,
+    day.steps && `${day.steps.toLocaleString()} steps`,
+  ].filter(Boolean).join(', ');
+  return el('details.extras', {
+    id: 'extras', open: localStorage.getItem('extrasOpen') === '1',
+    ontoggle: (e) => localStorage.setItem('extrasOpen', e.target.open ? '1' : '0'),
+  },
+  el('summary', null, el('h3', null, 'More'), el('span.muted', null, inUse || 'water, exercise, weight')),
+  habits(day, profile),
+  exerciseSection(exercise, day, burned, date),
+  // The fast runs on its own clock, so it is only shown on today.
+  date === dateKey() ? fastingCard() : null,
+  el('div.card', null, el('textarea', {
+    id: 'day-note', rows: '2', placeholder: 'A note about today', 'aria-label': 'Note', value: day.note ?? '',
+    onchange: async (e) => { await patchDay(day.date, { note: e.target.value }); toast('Note saved'); },
+  })),
+  !day.completed && el('button.wide', {
+    id: 'btn-complete', disabled: !canComplete,
+    onclick: async () => { await patchDay(date, { completed: true }); emit('day', { date }); scrollTo({ top: 0, behavior: 'smooth' }); },
+  }, 'Finish the day'));
 }
 
 // ---------------------------------------------------------------------------
@@ -90,107 +99,83 @@ export async function renderToday() {
  */
 function installNote() {
   if (navigator.standalone !== false || localStorage.getItem('installNote') === 'hidden') return null;
-  const note = el('div.card.install-note', { role: 'note' },
-    el('p', null, el('b', null, 'Add NutriLens to your Home Screen. '),
-      'Safari can delete this diary if you do not open it for 7 days. Tap Share, then “Add to Home Screen”, and log from there.'),
-    el('p.muted', null, 'The Home Screen app starts empty. To move a diary, export a full backup in Settings and restore it there.'),
-    el('button', { onclick: () => { localStorage.setItem('installNote', 'hidden'); note.remove(); } }, 'Got it'));
+  const hide = () => { localStorage.setItem('installNote', 'hidden'); note.remove(); };
+  const note = el('div.notice.install-note', { role: 'note' },
+    el('span', null, 'Safari can delete this diary. Keep it on your Home Screen.'),
+    el('button', { onclick: () => {
+      hide();
+      openSheet({
+        title: 'Keep your diary',
+        body: el('div.stack', null,
+          el('p', null, 'Safari can delete what a site has saved if you do not open it for 7 days. An app on the Home Screen is safe from that.'),
+          el('p', null, 'Tap Share, then “Add to Home Screen”, and log from there.'),
+          el('p.muted', null, 'It starts empty. To move a diary, export a full backup in Settings and restore it there.'),
+          el('button.primary.wide', { onclick: () => closeSheet() }, 'Got it')),
+      });
+    } }, 'How'));
   return note;
 }
 
-function dateNav(date) {
-  const label = date === dateKey() ? 'Today'
-    : date === shiftDate(dateKey(), -1) ? 'Yesterday'
-      : date === shiftDate(dateKey(), 1) ? 'Tomorrow' : fmt.date(date);
-  return el('div.diary-date-nav', null,
-    el('button.icon-btn', { 'aria-label': 'Previous day', onclick: () => go(-1) }, '‹'),
-    el('h2', { id: 'diary-date' }, label),
-    el('button.icon-btn', { 'aria-label': 'Next day', onclick: () => go(1) }, '›'),
-    date !== dateKey() && el('button.link', { onclick: () => { current = dateKey(); renderToday(); } }, 'Jump to today'));
-}
+const dayName = (date) => (date === dateKey() ? 'Today'
+  : date === shiftDate(dateKey(), -1) ? 'Yesterday'
+    : date === shiftDate(dateKey(), 1) ? 'Tomorrow' : fmt.date(date));
 const go = (days) => { current = shiftDate(current, days); renderToday(); };
 
-function streakChip({ days, atRisk }) {
-  if (!days) {
-    return el('div.streak-chip.new', { id: 'streak-chip' }, 'Log a food to start a streak');
-  }
-  return el('div.streak-chip', { id: 'streak-chip', class: atRisk ? 'streak-chip at-risk' : 'streak-chip' },
-    `${days}-day streak`,
-    atRisk && el('span.muted', null, ' · log today to keep it'));
-}
+/** How full the vessel was last drawn, so it rises from there and not from empty. */
+let lastFill = 2.5;
 
 /**
- * The day's calories.
- *
- * A ruler rather than the ring every tracker draws. The question this card
- * answers is "how far through the day's allowance am I", which is a position
- * on a scale — a donut makes you compare two arc lengths to find out. The
- * track is split into what food and exercise each contributed, so the
- * arithmetic below it is visible in the bar itself.
+ * The day as a vessel: one figure, and colour behind it that rises with every
+ * meal. The face is drawn twice, in the page's ink and in dark ink on the
+ * colour, and the second is uncovered from the bottom; only the first is real.
  */
-function caloriesCard(rem, totals, goal) {
-  const over = rem.over;
-  const parts = [
-    { value: Math.min(totals.kcal, goal.kcal), color: over ? 'var(--alert)' : 'var(--accent)' },
-  ];
-  return el('div.card.cal-card', {
-    id: 'calories-card', role: 'button', tabindex: '0',
-    'aria-label': `${fmt.energy(rem.left)} ${over ? 'over' : 'remaining'}. Open the nutrition dashboard.`,
-    onclick: () => navigate('nutrition'),
-    onkeydown: enterKey(() => navigate('nutrition')),
-  },
-  el('div.readout', null,
-    el('div.readout-line', null,
-      el('span', { class: over ? 'readout-figure over' : 'readout-figure', id: 'rem-left' }, fmt.kcal(rem.left)),
-      el('span.readout-unit', null, `${EU()} ${over ? 'over' : 'left'}`),
-      el('span.readout-band', null, `of ${fmt.kcal(goal.kcal)}`)),
-    el('div', { html: stackedScale(parts, goal.kcal, 12) }),
-    el('div.cal-math', null,
-      mathCell('rem-goal', goal.kcal, 'Goal'),
-      el('span.op', null, '−'),
-      mathCell('rem-food', rem.foodKcal, 'Food'),
-      el('span.op', null, '+'),
-      mathCell('rem-exercise', rem.exerciseKcal, 'Exercise'))));
+function hero({ date, rem, totals, goal, burned }) {
+  const { over } = rem;
+  const shown = (k) => (k === 'carbs' ? shownCarbs(totals.nutrients) : totals.nutrients[k] ?? 0);
+  const left = fmt.kcal(rem.left);
+  // Digits are about twice as wide as the comma between them.
+  const ems = Math.max(1.5, [...left].reduce((w, c) => w + (/\d/.test(c) ? 0.53 : 0.24), 0));
+  const face = (real) => {
+    const id = (x) => (real ? x : null);
+    const goInsights = real ? () => navigate('nutrition') : null;
+    return [
+      el('div.diary-date-nav', null,
+        el('button.icon-btn', { 'aria-label': 'Previous day', onclick: real ? () => go(-1) : null }, '‹'),
+        el('h2', { id: id('diary-date') }, dayName(date)),
+        date !== dateKey() && el('button.link', { onclick: real ? () => { current = dateKey(); renderToday(); } : null }, 'Jump to today'),
+        el('button.icon-btn', { 'aria-label': 'Next day', onclick: real ? () => go(1) : null }, '›')),
+      el('button.hero-main', { onclick: goInsights },
+        el('span.hero-num', { id: id('rem-left'), style: `--ems:${ems.toFixed(2)}` }, left),
+        el('span.hero-unit.readout-unit', null, `${EU()} ${over ? 'over' : 'left'}`),
+        el('span.cal-math.muted', null,
+          el('span', { id: id('rem-food') }, fmt.kcal(rem.foodKcal)), ' of ',
+          el('span', { id: id('rem-goal') }, fmt.kcal(goal.kcal)), ' eaten',
+          el('span', { hidden: !burned }, ', ', el('span', { id: id('rem-exercise') }, fmt.kcal(rem.exerciseKcal)), ' burned'))),
+      el('button.hero-macros', { id: id('macros-card'), onclick: goInsights },
+        ['carbs', 'protein', 'fat'].map((k) => el('span.hero-macro', null,
+          el('b', null, `${Math.round(shown(k))} g`),
+          el('span', null, `${k === 'carbs' ? carbsLabel() : k[0].toUpperCase() + k.slice(1)} of ${goal.macros[k]}`)))),
+    ];
+  };
+  // An untouched day still shows the waterline.
+  const pct = Math.min(100, Math.max(2.5, totals.kcal / Math.max(1, goal.kcal + burned) * 100));
+  const node = el('section', { id: 'calories-card', class: over ? 'hero cal-card over' : 'hero cal-card', style: `--fill:${lastFill}%` },
+    el('div.hero-face', null, face(true)),
+    el('div.hero-face.hero-fill', { 'aria-hidden': 'true', inert: true }, face(false)));
+  lastFill = pct;
+  // Two frames: the old level has to be painted before the new one can rise from it.
+  requestAnimationFrame(() => requestAnimationFrame(() => node.style.setProperty('--fill', `${pct}%`)));
+  return node;
 }
 
 /** Until someone enters their own details the goal is a stranger's, and has to say so. */
-function exampleGoalNote(goal) {
+function exampleGoalNote() {
   // Whoever changed a goal before this note existed has set one too.
   const p = getProfile();
   if (localStorage.getItem('profileSet') || p.customKcal || p.sex !== 'male' || p.age !== 30 || p.weightKg !== 70 || p.heightCm !== 170) return null;
-  return el('div.card.example-goal', { role: 'note' },
-    el('p', null, `${fmt.energy(goal.kcal)} is an example, for a man of 30 who weighs 70 kg. Yours may be quite different.`),
-    el('button.primary', { onclick: () => startSettings() }, 'Set your goal'));
-}
-
-const mathCell = (id, value, label) => el('div', null, el('b', { id }, fmt.kcal(value)), el('span', null, label));
-
-function macrosCard(totals, goal) {
-  const energy = macroEnergy(totals.nutrients);
-  const shown = (k) => (k === 'carbs' ? shownCarbs(totals.nutrients) : totals.nutrients[k] ?? 0);
-  const bars = ['carbs', 'protein', 'fat'].map((k) => ({
-    label: k === 'carbs' ? carbsLabel() : k[0].toUpperCase() + k.slice(1),
-    value: shown(k),
-    goal: goal.macros[k],
-    color: MACRO_COLORS[k],
-    text: `${Math.round(shown(k))} / ${goal.macros[k]} g`,
-  }));
-  return el('div.card.macro-card', { id: 'macros-card', role: 'button', tabindex: '0',
-    onclick: () => navigate('nutrition'), onkeydown: enterKey(() => navigate('nutrition')) },
-  el('div.card-head', null, el('h3', null, 'Macros'),
-    el('span.tag', null, energy.total > 0
-      ? `C ${Math.round(energy.pct.carbs)}% · P ${Math.round(energy.pct.protein)}% · F ${Math.round(energy.pct.fat)}%`
-      : 'nothing logged yet')),
-  el('div.macro-split', null,
-    el('div.macro-donut', { html: donut({
-      slices: [
-        { label: 'Carbs', value: energy.kcal.carbs, color: MACRO_COLORS.carbs },
-        { label: 'Protein', value: energy.kcal.protein, color: MACRO_COLORS.protein },
-        { label: 'Fat', value: energy.kcal.fat, color: MACRO_COLORS.fat },
-      ],
-      size: 104, thickness: 16, title: 'Macro split',
-    }) }),
-    el('div.macro-bars', { id: 'day-macros', html: barRows({ bars, width: 300, title: 'Macros against goal' }) })));
+  return el('div.notice.example-goal', { role: 'note' },
+    el('span', null, 'This goal is only an example.'),
+    el('button', { onclick: () => startSettings() }, 'Set your goal'));
 }
 
 // ---------------------------------------------------------------------------
@@ -198,24 +183,25 @@ function mealSection(slot, entries, date, mealGoalKcal = null) {
   const kcal = entries.reduce((s, e) => s + (e.kcal ?? 0), 0);
   // With meal goals set, every meal shows its share even while empty.
   const headKcal = mealGoalKcal
-    ? `${fmt.kcal(kcal)} / ${fmt.energy(mealGoalKcal)}`
-    : (kcal ? fmt.energy(kcal) : '');
-  return el('div.card.meal-section', { dataset: { slot } },
+    ? `${fmt.kcal(kcal)} of ${fmt.kcal(mealGoalKcal)}`
+    : (kcal ? fmt.kcal(kcal) : '');
+  const log = () => openLogFood({
+    date, slot,
+    onPhoto: () => openCameraMenu({ date, slot }),
+    onCopy: () => openMealMenu(slot, entries, date),
+  });
+  return el('section', { class: entries.length ? 'meal-section' : 'meal-section empty', dataset: { slot } },
     el('div.meal-section-head', null,
-      el('h3', null, SLOT_LABEL[slot]),
-      el('span.kcal', { class: mealGoalKcal && kcal > mealGoalKcal ? 'kcal over' : 'kcal' }, headKcal),
-      el('button.icon-btn.small', {
-        'aria-label': `More options for ${mealWord(slot)}`, title: 'Meal options',
-        onclick: () => openMealMenu(slot, entries, date),
-      }, '⋯')),
-    entries.map((e) => entryRow(e, date)),
-    el('button.meal-log', {
-      dataset: { slot },
-      onclick: () => openLogFood({ date, slot, onPhoto: () => startPhoto({ date, slot }) }),
-    }, `＋ Log ${mealWord(slot)}`));
+      // An empty meal has nothing to do but be filled; a full one can be copied, saved or cleared.
+      el('button.meal-name', { onclick: entries.length ? () => openMealMenu(slot, entries, date) : log },
+        el('h3', null, SLOT_LABEL[slot]),
+        el('span', { class: mealGoalKcal && kcal > mealGoalKcal ? 'kcal over' : 'kcal' }, headKcal)),
+      el('button.meal-log', { dataset: { slot }, 'aria-label': `Log ${mealWord(slot)}`, onclick: log }, '+')),
+    entries.map((e) => entryRow(e)));
 }
 
-function entryRow(entry, date) {
+/** One line: what, how much, how many. The rest is a tap away. */
+function entryRow(entry) {
   return el('div.diary-entry', { dataset: { id: String(entry.id) } },
     el('button.de-name', {
       onclick: () => openFoodDetail({
@@ -224,30 +210,8 @@ function entryRow(entry, date) {
       }),
     },
     el('b', null, entry.foodName),
-    el('span', null, [
-      `${fmt.servings(entry.servings)} × ${entry.servingLabel}`,
-      entry.brand,
-      `P ${Math.round(entry.nutrients?.protein ?? 0)} · C ${Math.round(entry.nutrients?.carbs ?? 0)} · F ${Math.round(entry.nutrients?.fat ?? 0)} g`,
-      entry.ts ? fmt.time(entry.ts) : null,
-    ].filter(Boolean).join(' · '))),
-    el('span.de-kcal', null, `${fmt.energy(entry.kcal)}`),
-    el('button.de-del', {
-      title: 'Remove', 'aria-label': `Remove ${entry.foodName}`,
-      onclick: async () => {
-        const snapshot = await getMeal(entry.id);
-        if (!snapshot) return;
-        await deleteMeal(entry.id);
-        emit('diary', { date });
-        toast('Entry removed', {
-          ms: 5000,
-          action: 'Undo',
-          onAction: async () => {
-            await saveMeal(snapshot);
-            emit('diary', { date: snapshot.date });
-          },
-        });
-      },
-    }, iconEl('close', { size: 14 })));
+    el('span', null, amountText({ label: entry.servingLabel, servings: entry.servings })),
+    el('span.de-kcal', null, fmt.kcal(entry.kcal))));
 }
 
 /** A copied entry keeps the time it was eaten, on its new day. */
@@ -325,34 +289,23 @@ function openClearMealConfirm(slot, entries, date) {
 
 // ---------------------------------------------------------------------------
 function exerciseSection(exercise, day, burned, date) {
-  return el('div.card.meal-section', { id: 'exercise-section' },
-    el('div.meal-section-head', null,
-      el('h3', null, 'Exercise'),
-      el('span.kcal', null, burned ? `${fmt.energy(burned)} · ${exerciseMinutes(exercise)} min` : '')),
+  return el('div.card', { id: 'exercise-section' },
     exercise.map((e) => el('div.diary-entry', null,
       el('button.de-name', { onclick: () => openExerciseSheet({ date, existing: e }) },
         el('b', null, e.name),
-        el('span', null, [`${e.minutes} min`, e.sets ? `${e.sets}×${e.reps}` : null, e.kcalSource === 'manual' ? 'manual' : `${e.met} MET`].filter(Boolean).join(' · '))),
-      el('span.de-kcal', null, `${fmt.energy(e.kcal)}`),
-      el('button.de-del', {
-        title: 'Remove', onclick: async () => {
-          await deleteExercise(e.id);
-          emit('diary', { date });
-        },
-      }, iconEl('close', { size: 14 })))),
-    el('div.row2.exercise-actions', null,
-      el('button.meal-log', { onclick: () => openExerciseSheet({ date }) }, '＋ Log exercise'),
-      el('button.meal-log', { id: 'btn-routines', onclick: () => openRoutinesSheet({ date, exercise }) }, 'Routines')));
+        el('span', null, [`${e.minutes} min`, e.sets ? `${e.sets}×${e.reps}` : null].filter(Boolean).join(', ')),
+        el('span.de-kcal', null, fmt.kcal(e.kcal))))),
+    el('div.exercise-actions', null,
+      el('button', { id: 'log-exercise', onclick: () => openExerciseSheet({ date }) }, 'Log exercise'),
+      el('button', { id: 'btn-routines', onclick: () => openRoutinesSheet({ date, exercise }) }, 'Routines')));
 }
 
-function habitsCard(day, profile) {
+function habits(day, profile) {
   const glasses = day.water || 0;
-  return el('div.card.habits', null,
-    el('div.card-head', null, el('h3', null, 'Healthy habits')),
+  return el('div.habits', null,
     el('div.habit-row', null,
-      el('span.habit-label', null, iconEl('water'), ' Water'),
+      el('span.habit-label', null, 'Water'),
       el('span.habit-value', { id: 'water-count', role: 'status', 'aria-live': 'polite' }, `${glasses} / ${profile.waterGoal}`),
-      el('span.muted', null, 'glasses'),
       el('div.habit-actions', null,
         el('button.icon-btn', {
           id: 'water-minus', disabled: glasses <= 0, 'aria-label': 'One glass less',
@@ -364,18 +317,16 @@ function habitsCard(day, profile) {
         }, '+'))),
     el('div.water-track', { 'aria-hidden': 'true' }, Array.from({ length: profile.waterGoal }, (_, i) => el('span', { class: i < glasses ? 'drop full' : 'drop' }))),
     el('div.habit-row', null,
-      el('span.habit-label', null, iconEl('steps'), ' Steps'),
+      el('label.habit-label', { for: 'steps-input' }, 'Steps'),
       el('input.habit-input', {
-        id: 'steps-input', type: 'number', min: '0', step: '100', value: String(day.steps || 0),
-        'aria-label': 'Steps today',
+        id: 'steps-input', type: 'number', min: '0', step: '100', value: day.steps ? String(day.steps) : '', placeholder: '0', inputmode: 'numeric',
         onchange: async (e) => { await patchDay(day.date, { steps: Math.max(0, Number(e.target.value) || 0) }); emit('day', { date: day.date }); },
-      }),
-      el('span.muted', null, `/ ${profile.stepGoal.toLocaleString()}`)),
+      })),
     el('div.habit-row', null,
-      el('span.habit-label', null, iconEl('scale'), ' Weight'),
+      el('label.habit-label', { for: 'weight-kg' }, `Weight, ${WU()}`),
       el('input.habit-input', {
-        id: 'weight-kg', type: 'number', min: '20', max: '900', step: '0.1',
-        value: day.weightKg != null ? String(Math.round(toWeightUnit(day.weightKg) * 10) / 10) : '', placeholder: '—', 'aria-label': `Weight today (${WU()})`,
+        id: 'weight-kg', type: 'number', min: '20', max: '900', step: '0.1', inputmode: 'decimal',
+        value: day.weightKg != null ? String(Math.round(toWeightUnit(day.weightKg) * 10) / 10) : '', placeholder: '–',
         onchange: async (e) => {
           const weightKg = e.target.value ? Math.round(fromWeightUnit(Number(e.target.value)) * 100) / 100 : null;
           await patchDay(day.date, { weightKg });
@@ -385,8 +336,7 @@ function habitsCard(day, profile) {
           emit('day', { date: day.date });
           emit('profile');
         },
-      }),
-      el('span.muted', null, WU())));
+      })));
 }
 
 async function bumpWater(day, delta, goal) {
@@ -405,41 +355,16 @@ async function bumpWater(day, delta, goal) {
   await patchDay(day.date, { water });
 }
 
-function notesCard(day) {
-  return el('details.card.notes', { open: !!day.note },
-    el('summary', null, 'Notes'),
-    el('textarea', {
-      id: 'day-note', rows: '3', placeholder: 'How did today go?', value: day.note ?? '',
-      onchange: async (e) => { await patchDay(day.date, { note: e.target.value }); toast('Note saved'); },
-    }));
-}
-
-/**
- * "Finish today" — the ritual that closes a day, with the five-week
- * projection that makes today's number mean something.
- */
-function completeCard({ date, day, goal, totals, credited, profile, entries }) {
+/** A closed day, with the five-week projection that makes its number mean something. */
+function completed({ date, goal, totals, credited, profile }) {
   const projection = weightProjection({
     tdee: goal.tdee, foodKcal: totals.kcal, exerciseKcal: credited,
     weightKg: profile.weightKg, weeks: 5,
   });
-  const canComplete = entries.length > 0;
-  return el('div.card.complete-card', null,
-    day.completed
-      ? el('div.stack', null,
-        el('p.done', null, iconEl('check'), ` Diary completed for ${date === dateKey() ? 'today' : fmt.date(date)}`),
-        el('p.projection', { id: 'projection' }, projectionText(projection)),
-        el('button.wide', { onclick: async () => { await patchDay(date, { completed: false }); emit('day', { date }); } }, 'Reopen day'))
-      : el('div.stack', null,
-        el('button.primary.wide', {
-          id: 'btn-complete', disabled: !canComplete,
-          onclick: async () => {
-            await patchDay(date, { completed: true });
-            emit('day', { date });
-            toast('Nice work — day complete');
-          },
-        }, canComplete ? 'Finish today' : 'Log a food to complete the day'),
-        canComplete && el('p.muted.tiny', null, 'See what today would mean in five weeks.')));
+  return el('div.day-done.stack', null,
+    el('p.done', null, 'Diary completed'),
+    el('p.muted', { id: 'projection' }, projectionText(projection)),
+    el('button', { onclick: async () => { await patchDay(date, { completed: false }); emit('day', { date }); } }, 'Reopen day'));
 }
 
 const projectionText = (p) => (p.direction === 'maintain'
@@ -447,27 +372,34 @@ const projectionText = (p) => (p.direction === 'maintain'
   : `If every day were like today, you would ${p.direction} ${Math.abs(p.changeKg)} kg in ${p.weeks} weeks — about ${p.weightKg} kg.`);
 
 // ---------------------------------------------------------------------------
-/** The add button: every way into the diary, in one place. */
-export function openAddMenu() {
+/** "What did you eat?": straight to the search, for whichever meal fits the clock. */
+export function openAdd() {
   const date = current;
-  // The meal defaults to whatever fits the clock, the same guess the meal
-  // sections make — nobody logging lunch at 13:00 should have to say so.
   const slot = suggestSlot();
-  const handoff = (open) => {
+  openLogFood({ date, slot, onPhoto: () => openCameraMenu({ date, slot }) });
+}
+
+/** Everything a camera is good for here. */
+export function openCameraMenu({ date = current, slot = suggestSlot() } = {}) {
+  const handoff = (open) => () => {
     closeSheet({ historyMode: 'replace' });
-    open();
+    open({ date, slot });
   };
   openSheet({
-    title: 'Add to diary',
-    body: el('div.add-menu', null,
-      el('button', { id: 'add-search', onclick: () => handoff(() => openLogFood({ date, slot, onPhoto: () => startPhoto({ date, slot }) })) }, iconEl('search'), ' Search foods'),
-      el('button', { id: 'add-photo', onclick: () => handoff(() => takePhoto({ date, slot })) }, iconEl('camera'), ' Take a photo'),
-      el('button', { id: 'add-gallery', onclick: () => handoff(() => choosePhoto({ date, slot })) }, iconEl('image'), ' Choose a photo'),
-      el('button', { id: 'add-barcode', onclick: () => handoff(() => startBarcode({ date, slot })) }, iconEl('barcode'), ' Scan a barcode'),
-      el('button', { id: 'add-quick', onclick: () => handoff(() => openQuickAdd({ date, slot })) }, iconEl('quick'), ' Quick add calories'),
-      el('button', { id: 'add-exercise', onclick: () => handoff(() => openExerciseSheet({ date })) }, iconEl('exercise'), ' Log exercise'),
-      el('button', { id: 'add-weight', onclick: () => handoff(() => openWeightSheet()) }, iconEl('scale'), ' Log weight')),
+    title: 'Use the camera',
+    body: el('div.choices', null,
+      el('button', { id: 'add-photo', onclick: handoff(takePhoto) }, 'Photograph food', iconEl('camera', { size: 24 })),
+      el('button', { id: 'add-gallery', onclick: handoff(choosePhoto) }, 'Choose a photo', iconEl('image', { size: 24 })),
+      el('button', { id: 'add-barcode', onclick: handoff(startBarcode) }, 'Scan a barcode', iconEl('barcode', { size: 24 }))),
   });
+}
+
+/** The You screen: the one number about the person rather than the day. */
+export async function renderYou() {
+  const { days, atRisk } = streak(await loggedDates(), dateKey());
+  fill($('you-root'), el('div.streak-chip', { id: 'streak-chip' },
+    el('div', { class: days ? 'big-figure' : 'big-figure word' }, days || 'Log a food to start a streak'),
+    days > 0 && el('span', null, `${days === 1 ? 'day' : 'days'} in a row${atRisk ? '. Log today to keep it.' : ''}`)));
 }
 
 /** Weekly averages, used by the Nutrition and Progress screens. */

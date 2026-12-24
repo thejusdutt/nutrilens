@@ -80,8 +80,9 @@ async function phone(name, device, { ios = false, breakThreads = false } = {}) {
     check(`${screen}: no field is small enough to make iOS zoom`, !small.length, small.slice(0, 5));
   };
   const toPhoto = async () => {
-    await page.tap('.tab-btn[data-view="more"]');
-    await page.tap('#more-photo');
+    await page.tap('.tab-btn[data-view="diary"]');
+    await page.tap('#btn-photo');
+    await page.tap('#add-photo');
     await settle();
   };
   const analysed = () => page.waitForFunction(() => !document.getElementById('view-analyze').hidden
@@ -93,6 +94,7 @@ async function phone(name, device, { ios = false, breakThreads = false } = {}) {
   check(ios ? 'a Safari tab is told to use the Home Screen' : 'no iOS advice on other phones', !!note === ios);
   if (note) {
     await page.tap('.install-note button');
+    await page.waitForSelector('.sheet');
     await page.reload();
     await page.waitForSelector('#today-root .cal-card');
     check('and only until it is dismissed', !await page.$('.install-note'));
@@ -100,7 +102,7 @@ async function phone(name, device, { ios = false, breakThreads = false } = {}) {
 
   await layout('diary');
   for (const view of ['nutrition', 'progress', 'more']) {
-    await page.tap(`.tab-btn[data-view="${view}"]`);
+    await page.tap(view === 'progress' ? '.switch [data-view="progress"]' : `.tab-btn[data-view="${view}"]`);
     await settle();
     await layout(view);
   }
@@ -149,7 +151,6 @@ async function phone(name, device, { ios = false, breakThreads = false } = {}) {
   // What one tap logs has to be a serving somebody would recognise.
   await page.tap('#btn-add');
   await settle();
-  await page.tap('#add-search');
   await page.waitForSelector('.logfood input[type=search]');
   for (const [query, want] of [['banana', '1 banana'], ['2 eggs', '2 × 1 egg'], ['150g rice', '150 g']]) {
     await page.$eval('.logfood input[type=search]', (n, q) => { n.value = q; n.dispatchEvent(new Event('input')); }, query);

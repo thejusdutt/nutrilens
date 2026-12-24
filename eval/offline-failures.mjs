@@ -282,7 +282,9 @@ scenario('scanning works while Android has no barcode library yet', async ({ ope
       };
     }),
   });
-  await page.evaluate(() => document.getElementById('more-barcode').click());
+  await page.evaluate(() => document.getElementById('btn-photo').click());
+  await page.waitForSelector('#add-barcode');
+  await page.evaluate(() => document.getElementById('add-barcode').click());
   const sheet = await page.waitForSelector('.sheet .detail-summary', { timeout: 20000 })
     .then(() => page.$eval('.sheet', (n) => n.textContent), () => null);
   check('our own decoder reads it', sheet?.includes(COLA), sheet ?? 'still looking after 20 s');

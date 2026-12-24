@@ -127,7 +127,6 @@ try {
     entries: document.querySelectorAll('.diary-entry').length,
     remaining: document.getElementById('rem-left')?.textContent,
     food: document.getElementById('rem-food')?.textContent,
-    streak: document.getElementById('streak-chip')?.textContent,
   }));
   console.log('diary:', JSON.stringify(logged));
 

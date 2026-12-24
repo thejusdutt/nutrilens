@@ -39,7 +39,6 @@ const SHELL_ASSETS = [
   // system font offline, and every figure loses the tabular alignment the
   // layout depends on.
   '/fonts/instrument-sans.woff2',
-  '/fonts/martian-mono.woff2',
   '/assets/inference-worker.js',
   // ONNX Runtime web runtime (needed to run any model offline)
   '/ort/ort-wasm-simd-threaded.wasm',

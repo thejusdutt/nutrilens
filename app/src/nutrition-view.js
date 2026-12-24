@@ -1,195 +1,102 @@
 /**
- * The Nutrition screen: Calories, Macros and Nutrients, each for a day or a week.
+ * Insights, the food half: one page, read top to bottom, for a day or a week.
+ * How much, from which meals, the macros, the foods behind them, and every
+ * nutrient folded at the end.
  *
- *   Calories  where the day's energy came from, meal by meal
- *   Macros    the split by energy, and grams against goal
- *   Nutrients every tracked nutrient against its target
- *
- * Week view answers the question a single day cannot: whether the average is
- * where you want it. Averages are over days that have entries — dividing a
- * week's sodium by seven when you logged three days would flatter you.
+ * The week answers what a single day cannot: whether the average is where you
+ * want it. Averages are over days that have entries; dividing a week's sodium by
+ * seven when you logged three days would flatter you.
  */
-import { dayTotals, gaps, macroEnergy, normalizeEntry, dateRange, shiftDate, SLOTS } from '@nutrilens/diary';
-import { donut, barRows, stackedColumns } from '@nutrilens/charts';
-import { $, el, fill, fmt, EU, MACRO_COLORS, SLOT_COLORS, cssVar, on } from './ui.js';
+import { dayTotals, gaps, normalizeEntry, dateRange, SLOTS } from '@nutrilens/diary';
+import { stackedColumns } from '@nutrilens/charts';
+import { $, el, fill, fmt, EU, SLOT_COLORS, meter, on } from './ui.js';
 import { listMealsByDate, listMealsBetween, dateKey } from './db.js';
 import { getProfile, dailyGoal, nutrientGoal, SLOT_LABEL, shownCarbs, carbsLabel } from './goals.js';
 import { nutrientMeta } from './foods.js';
 import { nutrientGoalTable } from './nutrients-ui.js';
 import { diaryDate } from './today.js';
 
-const state = { tab: 'calories', span: 'day', rank: 'kcal' };
-
-const TABS = [['calories', 'Calories'], ['macros', 'Macros'], ['nutrients', 'Nutrients'], ['foods', 'Foods']];
+const state = { span: 'day', rank: 'kcal', nutrients: false };
 
 export async function renderNutrition() {
   const date = diaryDate();
   const profile = getProfile();
   const goal = dailyGoal(profile, date);
-
-  const dayEntries = (await listMealsByDate(date)).map(normalizeEntry);
+  const isDay = state.span === 'day';
   const week = dateRange(date, 7);
-  const weekEntries = (await listMealsBetween(week[0], date)).map(normalizeEntry);
-
-  const head = el('div.nutri-head', null,
-    el('div.tabs', { role: 'tablist' }, TABS.map(([id, label]) => el('button.tab', {
-      role: 'tab', dataset: { tab: id }, class: id === state.tab ? 'tab active' : 'tab',
-      'aria-selected': id === state.tab,
-      onclick: () => { state.tab = id; renderNutrition(); },
-    }, label))),
-    el('div.span-row', null, el('div.seg', { role: 'group', 'aria-label': 'Time span' },
-      ['day', 'week'].map((s) => el('button', {
-        class: s === state.span ? 'active' : null, dataset: { span: s },
-        onclick: () => { state.span = s; renderNutrition(); },
-      }, s === 'day' ? 'Day' : 'Week'))),
-    el('button.link', {
-      id: 'btn-print-report',
-      onclick: () => printReport({ date, profile, entries: state.span === 'day' ? dayEntries : weekEntries, days: state.span === 'day' ? [date] : week }),
-    }, 'Print report')));
-
-  const body = state.tab === 'calories' ? caloriesTab({ date, dayEntries, weekEntries, week, goal })
-    : state.tab === 'macros' ? macrosTab({ dayEntries, weekEntries, week, goal })
-      : state.tab === 'nutrients' ? nutrientsTab({ dayEntries, weekEntries, profile })
-        : foodsTab({ entries: state.span === 'day' ? dayEntries : weekEntries });
+  const entries = (await (isDay ? listMealsByDate(date) : listMealsBetween(week[0], date))).map(normalizeEntry);
+  const byDate = groupByDate(entries);
+  // A day counts once something is logged on it.
+  const days = Math.max(1, byDate.size);
+  const totals = dayTotals(entries);
+  const kcal = totals.kcal / days;
+  const when = date === dateKey() ? 'today' : fmt.date(date);
 
   fill($('nutrition-root'),
-    el('h2', null, state.span === 'day' ? `Nutrition · ${date === dateKey() ? 'Today' : fmt.date(date)}` : `Nutrition · 7 days to ${fmt.date(date)}`),
-    head, body);
+    el('div.span-row', null,
+      el('div.seg', { role: 'group', 'aria-label': 'Time span' }, ['day', 'week'].map((s) => el('button', {
+        class: s === state.span ? 'active' : null, dataset: { span: s },
+        onclick: () => { state.span = s; renderNutrition(); },
+      }, s === 'day' ? 'Day' : 'Week')))),
+    el('div', null,
+      el('div.big-figure', { id: 'span-kcal' }, fmt.kcal(kcal)),
+      el('p.figure-note', null, isDay
+        ? `${EU()} eaten ${when}, of ${fmt.kcal(goal.kcal)}`
+        : `${EU()} a day, over ${byDate.size} ${byDate.size === 1 ? 'day' : 'days'} logged. Goal ${fmt.kcal(goal.kcal)}`),
+      isDay ? mealSplit(totals) : weekColumns(week, byDate, goal)),
+    macros({ totals, days, goal, isDay }),
+    foods({ entries }),
+    nutrients({ entries, totals: totals.nutrients, profile, isDay }),
+    el('button.link', {
+      id: 'btn-print-report',
+      onclick: () => printReport({ date, profile, entries, days: isDay ? [date] : week }),
+    }, 'Print a report'));
 }
 
-// ---------------------------------------------------------------------------
-function caloriesTab({ dayEntries, weekEntries, week, goal }) {
-  if (state.span === 'day') {
-    const totals = dayTotals(dayEntries);
-    const slices = SLOTS.map((slot, i) => ({
-      label: SLOT_LABEL[slot],
-      value: totals.bySlot[slot].kcal,
-      color: SLOT_COLORS[i],
-    }));
-    const logged = totals.kcal;
-    return el('div.stack', null,
-      el('div.card', null,
-        el('div.chart-wrap', { id: 'cal-pie', html: donut({
-          slices, size: 190, thickness: 30, title: 'Calories by meal',
-          center: fmt.kcal(logged), sub: `of ${fmt.energy(goal.kcal)}`,
-        }) }),
-        el('div.legend', null, slices.map((s) => el('div.legend-row', null,
-          el('span.swatch', { style: `background:${s.color}` }),
-          el('span', null, s.label),
-          el('span.muted', null, `${fmt.energy(s.value)} · ${logged ? Math.round(s.value / logged * 100) : 0}%`))))),
-      el('div.card', null,
-        el('div.card-head', null, el('h3', null, 'Against goal')),
-        el('div', { html: barRows({
-          bars: [{ label: 'Calories', value: logged, goal: goal.kcal, color: cssVar(logged > goal.kcal ? '--alert' : '--m-fiber'), text: `${fmt.kcal(logged)} / ${fmt.kcal(goal.kcal)}` }],
-          width: 320, title: 'Calories against goal',
-        }) })));
-  }
-
-  const byDate = groupByDate(weekEntries);
-  const columns = week.map((d) => ({
-    label: fmt.dayShort(d),
-    segments: SLOTS.map((slot, i) => ({
-      label: `${SLOT_LABEL[slot]} ${fmt.date(d)}`,
-      value: dayTotals(byDate.get(d) ?? []).bySlot[slot].kcal,
-      color: SLOT_COLORS[i],
-    })),
-  }));
-  const daysLogged = week.filter((d) => (byDate.get(d) ?? []).length).length;
-  const weekKcal = weekEntries.reduce((s, e) => s + (e.kcal ?? 0), 0);
-  return el('div.stack', null,
-    el('div.card', null,
-      el('div.card-head', null, el('h3', null, 'Calories per day'), el('span.tag', null, `goal ${fmt.kcal(goal.kcal)}`)),
-      el('div.chart-wrap', { id: 'cal-week', html: stackedColumns({ columns, width: 340, height: 170, goal: goal.kcal, title: 'Calories per day this week' }) }),
-      el('div.legend', null, SLOTS.map((slot, i) => el('div.legend-row', null,
-        el('span.swatch', { style: `background:${SLOT_COLORS[i]}` }),
-        el('span', null, SLOT_LABEL[slot]))))),
-    el('div.card.stat-row', null,
-      stat('Total', `${fmt.energy(weekKcal)}`),
-      stat('Average / logged day', daysLogged ? `${fmt.energy(weekKcal / daysLogged)}` : '—'),
-      stat('Days logged', `${daysLogged} / 7`)));
+/** Where the day's energy came from: one bar, cut by meal. */
+function mealSplit(totals) {
+  const meals = SLOTS.map((slot, i) => ({ label: SLOT_LABEL[slot], kcal: totals.bySlot[slot].kcal, color: SLOT_COLORS[i] })).filter((m) => m.kcal > 0);
+  if (!meals.length) return null;
+  return el('div', { id: 'meal-split' },
+    el('div.split', { 'aria-hidden': 'true' }, meals.map((m) => el('span', { style: `flex:${m.kcal};background:${m.color}` }))),
+    el('div.legend', null, meals.map((m) => el('div.legend-row', null,
+      el('span.swatch', { style: `background:${m.color}` }), el('span', null, m.label), el('span.muted', null, fmt.kcal(m.kcal))))));
 }
 
-// ---------------------------------------------------------------------------
-function macrosTab({ dayEntries, weekEntries, week, goal }) {
-  if (state.span === 'day') {
-    const totals = dayTotals(dayEntries);
-    const energy = macroEnergy(totals.nutrients);
-    const shown = (k) => (k === 'carbs' ? shownCarbs(totals.nutrients) : totals.nutrients[k] ?? 0);
-    const bars = ['carbs', 'protein', 'fat', 'fiber', 'sugars'].filter((k) => goal.macros[k] || totals.nutrients[k])
-      .map((k) => ({
-        label: k === 'carbs' ? carbsLabel() : k[0].toUpperCase() + k.slice(1),
-        value: shown(k),
-        goal: goal.macros[k] ?? null,
-        color: MACRO_COLORS[k],
-        text: goal.macros[k] ? `${Math.round(shown(k))} / ${goal.macros[k]} g` : `${Math.round(shown(k))} g`,
-      }));
-    return el('div.stack', null,
-      el('div.card', null,
-        el('div.chart-wrap', { id: 'macro-pie', html: donut({
-          slices: [
-            { label: 'Carbs', value: energy.kcal.carbs, color: MACRO_COLORS.carbs },
-            { label: 'Protein', value: energy.kcal.protein, color: MACRO_COLORS.protein },
-            { label: 'Fat', value: energy.kcal.fat, color: MACRO_COLORS.fat },
-          ],
-          size: 190, thickness: 30, title: 'Macro split',
-          center: `${Math.round(energy.pct.carbs)}/${Math.round(energy.pct.protein)}/${Math.round(energy.pct.fat)}`,
-          sub: 'C / P / F %',
-        }) }),
-        el('div', { html: barRows({ bars, width: 320, title: 'Macros against goal' }) })),
-      el('p.muted.tiny', null, 'Percentages are shares of logged calories, so they always add up to 100.'));
-  }
-
-  const byDate = groupByDate(weekEntries);
+function weekColumns(week, byDate, goal) {
   const columns = week.map((d) => {
-    const t = dayTotals(byDate.get(d) ?? []);
-    const e = macroEnergy(t.nutrients);
+    const { bySlot } = dayTotals(byDate.get(d) ?? []);
     return {
       label: fmt.dayShort(d),
-      segments: [
-        { label: `Carbs ${fmt.date(d)}`, value: e.kcal.carbs, color: MACRO_COLORS.carbs },
-        { label: `Protein ${fmt.date(d)}`, value: e.kcal.protein, color: MACRO_COLORS.protein },
-        { label: `Fat ${fmt.date(d)}`, value: e.kcal.fat, color: MACRO_COLORS.fat },
-      ],
+      segments: SLOTS.map((slot, i) => ({ label: `${SLOT_LABEL[slot]} ${fmt.date(d)}`, value: bySlot[slot].kcal, color: SLOT_COLORS[i] })),
     };
   });
-  const loggedDays = week.filter((d) => (byDate.get(d) ?? []).length);
-  const avg = (k) => (loggedDays.length
-    ? loggedDays.reduce((s, d) => s + (dayTotals(byDate.get(d) ?? []).nutrients[k] ?? 0), 0) / loggedDays.length
-    : 0);
-  return el('div.stack', null,
-    el('div.card', null,
-      el('div.card-head', null, el('h3', null, 'Macro calories per day')),
-      el('div.chart-wrap', { id: 'macro-week', html: stackedColumns({ columns, width: 340, height: 170, title: 'Macro calories per day' }) })),
-    el('div.card', null,
-      el('div.card-head', null, el('h3', null, 'Daily average'), el('span.tag', null, `${loggedDays.length} days logged`)),
-      el('div', { html: barRows({
-        bars: ['carbs', 'protein', 'fat'].map((k) => ({
-          label: k[0].toUpperCase() + k.slice(1),
-          value: avg(k), goal: goal.macros[k], color: MACRO_COLORS[k],
-          text: `${Math.round(avg(k))} / ${goal.macros[k]} g`,
-        })),
-        width: 320, title: 'Average macros against goal',
-      }) })));
+  return el('div', null,
+    el('div.chart-wrap', { id: 'cal-week', style: 'margin-top:22px', html: stackedColumns({ columns, width: 340, height: 180, goal: goal.kcal, title: 'Calories per day this week' }) }),
+    el('div.legend.inline', null, SLOTS.map((slot, i) => el('div.legend-row', null,
+      el('span.swatch', { style: `background:${SLOT_COLORS[i]}` }), el('span', null, SLOT_LABEL[slot])))));
 }
 
-// ---------------------------------------------------------------------------
-function nutrientsTab({ dayEntries, weekEntries, profile }) {
+function macros({ totals, days, goal, isDay }) {
+  const amount = (k) => (k === 'carbs' ? shownCarbs(totals.nutrients) : totals.nutrients[k] ?? 0) / days;
+  return el('div', null,
+    el('div.card-head', null, el('h3', null, 'Macros'), !isDay && el('span.tag', null, 'average a day')),
+    el('div.meters', { id: 'macro-meters' }, ['carbs', 'protein', 'fat', 'fiber'].filter((k) => goal.macros[k]).map((k) => meter({
+      label: k === 'carbs' ? carbsLabel() : k[0].toUpperCase() + k.slice(1),
+      value: amount(k), goal: goal.macros[k], text: `${Math.round(amount(k))} of ${goal.macros[k]} g`,
+    }))));
+}
+
+function nutrients({ entries, totals, profile, isDay }) {
   const meta = nutrientMeta();
-  const entries = state.span === 'day' ? dayEntries : weekEntries;
-  const totals = dayTotals(entries).nutrients;
-  const days = state.span === 'day' ? 1 : 7;
-  const { partial, foods } = gaps(entries, Object.keys(meta));
-  const named = foods.slice(0, 3).join(', ') + (foods.length > 3 ? ` and ${foods.length - 3} more` : '');
-  return el('div.stack', null,
-    el('div.card', null,
-      el('div.card-head', null,
-        el('h3', null, state.span === 'day' ? 'Today’s nutrients' : 'This week’s nutrients'),
-        el('span.tag', null, state.span === 'day' ? 'vs daily goal' : 'vs 7× daily goal')),
-      nutrientGoalTable(totals, meta, (key, m) => nutrientGoal(key, m, profile), { days, partial })),
-    partial.size ? el('p.muted.tiny', { id: 'nutrient-gaps' }, `≥ means at least: ${named} ${foods.length === 1 ? 'has' : 'have'} no figure for that nutrient, so the true total is higher.`) : null,
-    el('p.muted.tiny', null,
-      'Calories and macros use the goals you set in Settings, and so does any nutrient '
-      + 'you gave your own goal there. The rest use the FDA Daily Value.'));
+  const { partial, foods: missing } = gaps(entries, Object.keys(meta));
+  const named = missing.slice(0, 3).join(', ') + (missing.length > 3 ? ` and ${missing.length - 3} more` : '');
+  return el('details.card', { open: state.nutrients, ontoggle: (e) => { state.nutrients = e.target.open; } },
+    el('summary', null, el('h3', null, 'Every nutrient')),
+    el('div.stack', null,
+      nutrientGoalTable(totals, meta, (key, m) => nutrientGoal(key, m, profile), { days: isDay ? 1 : 7, partial }),
+      partial.size ? el('p.muted.tiny', { id: 'nutrient-gaps' }, `≥ means at least: ${named} ${missing.length === 1 ? 'has' : 'have'} no figure for that nutrient, so the true total is higher.`) : null,
+      el('p.muted.tiny', null, `${isDay ? '' : 'Totals for the week, against 7 days of goals. '}Goals are the ones you set; the rest are the FDA Daily Value.`)));
 }
 
 // ---------------------------------------------------------------------------
@@ -200,7 +107,7 @@ function nutrientsTab({ dayEntries, weekEntries, profile }) {
  */
 const RANK_KEYS = [['kcal', 'Calories'], ['protein', 'Protein'], ['carbs', 'Carbs'], ['fat', 'Fat'],
   ['satFat', 'Saturated fat'], ['sugars', 'Sugars'], ['fiber', 'Fibre'], ['sodium', 'Sodium']];
-function foodsTab({ entries }) {
+function foods({ entries }) {
   const meta = nutrientMeta();
   const key = state.rank;
   const amount = (e) => (key === 'kcal' ? e.kcal ?? 0 : e.nutrients?.[key] ?? 0);
@@ -211,22 +118,19 @@ function foodsTab({ entries }) {
     cur.times += 1;
     byFood.set(e.foodName, cur);
   }
-  const total = [...byFood.values()].reduce((s, f) => s + f.value, 0);
-  const top = [...byFood.values()].filter((f) => f.value > 0).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name)).slice(0, 8);
+  const top = [...byFood.values()].filter((f) => f.value > 0).sort((a, b) => b.value - a.value || a.name.localeCompare(b.name)).slice(0, 5);
   const unit = key === 'kcal' ? EU() : meta[key]?.unit ?? 'g';
   const show = (v) => (key === 'kcal' ? fmt.kcal(v) : fmt.g(v));
-  return el('div.stack', null,
-    el('div.card', null,
-      el('div.card-head', null, el('h3', null, 'Top foods'),
-        el('select', {
-          id: 'rank-by', 'aria-label': 'Rank foods by',
-          onchange: (e) => { state.rank = e.target.value; renderNutrition(); },
-        }, RANK_KEYS.map(([k, label]) => el('option', { value: k, selected: k === key }, label)))),
-      top.length
-        ? el('ol.top-foods', { id: 'top-foods' }, top.map((f) => el('li', null,
-          el('b', null, f.name),
-          el('span.muted', null, `${show(f.value)} ${unit} · ${total ? Math.round(f.value / total * 100) : 0}%${f.times > 1 ? ` · ${f.times}×` : ''}`))))
-        : el('p.muted', null, 'Nothing logged in this span.')));
+  return el('div', null,
+    el('div.card-head', null, el('h3', null, 'Most of it from'),
+      el('select.inline-select', {
+        id: 'rank-by', 'aria-label': 'Rank foods by',
+        onchange: (e) => { state.rank = e.target.value; renderNutrition(); },
+      }, RANK_KEYS.map(([k, label]) => el('option', { value: k, selected: k === key }, label)))),
+    top.length
+      ? el('ol.top-foods', { id: 'top-foods' }, top.map((f) => el('li', null,
+        el('b', null, f.name), el('span.muted', null, `${show(f.value)} ${unit}`))))
+      : el('p.muted', null, 'Nothing logged yet.'));
 }
 
 /**
@@ -269,8 +173,6 @@ function printReport({ date, profile, entries, days }) {
 }
 
 // ---------------------------------------------------------------------------
-const stat = (label, value) => el('div.stat', null, el('b', null, value), el('span', null, label));
-
 function groupByDate(entries) {
   const byDate = new Map();
   for (const e of entries) {

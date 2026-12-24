@@ -7,9 +7,9 @@
  * how a tracker ends up lying to someone about a plateau.
  */
 import { dateRange, shiftDate, normalizeEntry, dayTotals } from '@nutrilens/diary';
-import { lineChart, barRows } from '@nutrilens/charts';
+import { lineChart } from '@nutrilens/charts';
 import {
-  $, el, fill, fmt, openSheet, closeSheet, toast, emit, on, cssVar,
+  $, el, fill, fmt, openSheet, closeSheet, toast, emit, on, cssVar, meter,
   WU, HU, toWeightUnit, fromWeightUnit, toHeightUnit, fromHeightUnit,
 } from './ui.js';
 import { listMeasurements, setMeasurement, getMeasurement, listMealsBetween, dateKey, patchDay } from './db.js';
@@ -44,42 +44,38 @@ export async function renderProgress() {
   const kcalPoints = range.map((d) => ({ label: shortLabel(d), value: kcalByDate.has(d) ? kcalByDate.get(d) : null }));
   const latest = [...measurements].filter((m) => m.weightKg > 0).sort((a, b) => a.date.localeCompare(b.date)).at(-1);
 
+  const shownWeight = latest?.weightKg ?? profile.weightKg;
+  const logged = kcalPoints.filter((p) => p.value != null).length;
   fill($('progress-root'),
-    el('h2', null, 'Progress'),
-    el('div.seg.range-seg', { role: 'group', 'aria-label': 'Range' }, RANGES.map(([days, label]) => el('button', {
-      class: days === state.days ? 'active' : null,
-      onclick: () => { state.days = days; renderProgress(); },
-    }, label))),
-
-    el('div.card', null,
-      el('div.card-head', null,
-        el('h3', null, 'Weight'),
-        el('button.link', { id: 'log-weight', onclick: () => openWeightSheet() }, 'Log weight')),
-      el('div.chart-wrap', { id: 'weight-chart', html: lineChart({
-        points: weightPoints, width: 340, height: 170, color: cssVar('--m-sugars'),
+    el('div.span-row', null,
+      el('div.seg.range-seg', { role: 'group', 'aria-label': 'Range' }, RANGES.map(([days, label]) => el('button', {
+        class: days === state.days ? 'active' : null,
+        onclick: () => { state.days = days; renderProgress(); },
+      }, label)))),
+    el('div', null,
+      el('div.big-figure', null, w(shownWeight)),
+      el('p.figure-note', null, latest ? `${WU()}, weighed ${fmt.date(latest.date)}` : `${WU()}, from your settings`),
+      weightPoints.some((p) => p.value != null) && el('div.chart-wrap', { id: 'weight-chart', style: 'margin-top:18px', html: lineChart({
+        points: weightPoints, width: 340, height: 170, color: cssVar('--ink'), area: false,
         goal: profile.goalWeightKg != null ? w(profile.goalWeightKg) : undefined, title: 'Weight trend',
       }) }),
       progress
-        ? el('div.stack', null,
-          el('div', { html: barRows({
-            bars: [{ label: 'To goal', value: progress.doneKg, goal: progress.totalKg, color: cssVar('--m-fiber'), text: `${w(progress.doneKg)} / ${fmt.weight(progress.totalKg)}` }],
-            width: 320, title: 'Progress to goal weight',
-          }) }),
-          el('p.muted', { id: 'weight-summary' },
-            `Started ${fmt.weight(progress.startWeightKg)} · now ${fmt.weight(progress.weightKg)} · goal ${fmt.weight(progress.goalWeightKg)}`
-            + (progress.remainingKg > 0 ? ` · ${fmt.weight(progress.remainingKg)} to go` : ' · goal reached')))
-        : el('p.muted', null, 'Set a starting and goal weight in Settings to track progress toward it.'),
-      latest && el('p.muted.tiny', null, `Last weigh-in ${fmt.date(latest.date)}`)),
+        ? el('div.meters', { id: 'weight-summary', style: 'margin-top:14px' }, meter({
+          label: `From ${fmt.weight(progress.startWeightKg)} to ${fmt.weight(progress.goalWeightKg)}`,
+          value: progress.doneKg, goal: progress.totalKg,
+          text: progress.remainingKg > 0 ? `${fmt.weight(progress.remainingKg)} to go` : 'goal reached',
+        }))
+        : el('p.muted', { style: 'margin-top:14px' }, 'Set a goal weight in settings to see how far along you are.'),
+      el('button.primary.wide', { id: 'log-weight', style: 'margin-top:22px', onclick: () => openWeightSheet() }, 'Log weight')),
 
-    el('div.card', null,
-      el('div.card-head', null, el('h3', null, 'Calories per day'), el('span.tag', null, `goal ${fmt.kcal(goal.kcal)}`)),
+    el('div', null,
+      el('div.card-head', null, el('h3', null, 'Eaten each day'), el('span.tag', null, `${logged} of ${state.days} days logged`)),
       el('div.chart-wrap', { id: 'kcal-chart', html: lineChart({
-        points: kcalPoints, width: 340, height: 170, color: cssVar('--accent'),
+        points: kcalPoints, width: 340, height: 170, color: cssVar('--ink'),
         goal: goal.kcal, title: 'Calories per day', area: false,
-      }) }),
-      el('p.muted.tiny', null, `${kcalPoints.filter((p) => p.value != null).length} of ${state.days} days logged`)),
+      }) })),
 
-    el('div.card', null,
+    el('div', null,
       el('div.card-head', null, el('h3', null, 'Measurements'),
         el('button.link', { onclick: () => openMeasureSheet() }, 'Add')),
       measurementTable(measurements)));
