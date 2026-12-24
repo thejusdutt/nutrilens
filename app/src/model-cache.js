@@ -23,8 +23,6 @@ export const MODEL_CACHE = 'nutrilens-models-v1';
 /** Every model file the app loads. Photo analysis works offline when all are saved. */
 export const MODELS = {
   recognizer: '/models/mobileclip-s2/onnx/vision_model_slim.onnx',
-  segmentEncoder: '/models/slimsam/onnx/vision_encoder_quantized.onnx',
-  segmentDecoder: '/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx',
 };
 
 /**
@@ -36,6 +34,8 @@ export const RETIRED_MODELS = [
   '/models/swin-food101/onnx/model_int8.onnx',
   '/models/swin-food101/config.json',
   '/models/mobileclip-s2/onnx/vision_model_fp16.onnx',
+  '/models/slimsam/onnx/vision_encoder_quantized.onnx',
+  '/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx',
 ];
 
 /**

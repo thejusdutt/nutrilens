@@ -22,3 +22,4 @@ export { SwinFoodClassifier, softmax } from './swin-classifier.js';
 export { ZeroShotFoodClassifier } from './zero-shot.js';
 export { FusionScorer, FoodRecognizer } from './fusion.js';
 export { DishHead } from './dish-head.js';
+export { PlateHead, howMuch, tidy } from './plate-head.js';

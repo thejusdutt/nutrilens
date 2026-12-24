@@ -107,10 +107,9 @@
         <div class="photo-pane">
           <div class="photo-stack">
             <canvas id="photo-canvas"></canvas>
-            <canvas id="overlay-canvas"></canvas>
             <div id="analyze-spinner" class="spinner-overlay" role="status" aria-live="polite"><div class="spinner"></div><p id="spinner-text">Getting ready…</p><progress id="spinner-progress" max="1" value="0" hidden></progress></div>
           </div>
-          <p id="photo-hint" class="photo-hint">Tap the photo to look at one spot.</p>
+          <p id="photo-hint" class="photo-hint">Missed something? Tap it in the photo.</p>
           <p id="sides-status" class="sides-status" role="status" aria-live="polite" hidden></p>
         </div>
         <div class="result-pane">
@@ -124,7 +123,6 @@
             <div id="meal-items" class="meal-items"></div>
             <div class="plate-actions">
               <button id="btn-add-dish" class="ghost">Add a dish</button>
-              <button id="btn-whole-plate" class="ghost">Scan again</button>
             </div>
           </div>
           <div id="candidates" class="candidates"></div>
@@ -152,12 +150,6 @@
           <div class="correction" id="correction">
             <input id="search-input" type="search" placeholder="Something else? Search" aria-label="Search for the right food" autocomplete="off" />
             <div id="search-results" class="search-results" hidden></div>
-          </div>
-          <!-- Opt-in. A photo is read as one dish by default; splitting it into
-               separate items finds more on a thali but also invents food that is
-               not there, so it is offered rather than done automatically. -->
-          <div id="plate-offer" class="plate-offer">
-            <button id="btn-split-plate" class="ghost">More than one dish? Split the plate</button>
           </div>
           <!-- Outside the card, so it can stay on screen while the result is longer than it. -->
           <div class="save-bar">
@@ -194,7 +186,6 @@
           <label for="p-custom">Calorie override <input id="p-custom" type="number" min="1000" max="6000" step="10" placeholder="auto" /></label>
           <label for="p-water">Water goal (glasses) <input id="p-water" type="number" min="1" max="20" step="1" /></label>
           <label for="p-steps">Step goal <input id="p-steps" type="number" min="1000" max="40000" step="500" /></label>
-          <label for="setting-plate">Plate diameter (cm) <input id="setting-plate" type="number" min="15" max="40" step="1" /></label>
         </div>
         <label class="check" for="p-credit">
           <input id="p-credit" type="checkbox" /> Add exercise calories back to my daily goal

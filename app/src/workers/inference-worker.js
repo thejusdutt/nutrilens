@@ -7,8 +7,6 @@
  *   ← { type:'ready' }
  *   → { type:'recognize', id, image:{data:ArrayBuffer,width,height} }
  *   ← { type:'recognized', id, result }
- *   → { type:'segment', id, image?:{...}, points:[{x,y,label}], detectPlate:boolean }
- *   ← { type:'segmented', id, mask:ArrayBuffer, width, height, areaPx, areaFraction, iou, bbox, plate }
  *   ← { type:'error', id?, message, unavailable:boolean }   (unavailable: a model is not on this device)
  */
 // The plain WASM build, never '/webgpu' or the default entry: those load the
@@ -20,10 +18,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import {
   ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead,
 } from '@nutrilens/food-recognition';
-import { SlimSamSegmenter } from '@nutrilens/food-segmentation';
-import { detectPlateEllipse } from '@nutrilens/portion-estimator';
-import { proposeRegions } from '@nutrilens/plate-analyzer';
-import { loadModelBytes, saveModel, MODELS, ModelUnavailableError } from '../model-cache.js';
+import { loadModelBytes, MODELS, ModelUnavailableError } from '../model-cache.js';
 
 ort.env.wasm.wasmPaths = '/ort/';
 /**
@@ -39,9 +34,6 @@ function chooseThreads(singleThread) {
 }
 
 let recognizer = null;
-let segmenter = null;
-let samLoading = null;
-let samSaved = Promise.resolve();
 
 // Model bytes are read/written to Cache Storage directly from this worker (see
 // ../model-cache.js): the Cache API has no service-worker lifetime limits (SWs
@@ -117,42 +109,9 @@ async function init() {
   recognizer = new FoodRecognizer(null, zs, new FusionScorer(vocab), await loadDishHead());
   console.log('[nutrilens-worker] ready');
   postMessage({ type: 'ready' });
-  // Splitting a plate and measuring a tapped dish need two more models (13 MB),
-  // wanted later and maybe with no network. Save them while there is one.
-  samSaved = Promise.allSettled([saveModel(MODELS.segmentEncoder), saveModel(MODELS.segmentDecoder)]);
-}
-
-async function loadSegmenter() {
-  if (segmenter) return segmenter;
-  samLoading ??= (async () => {
-    await samSaved; // rather than download the same files a second time
-    const enc = await fetchWithProgress(MODELS.segmentEncoder, 'Segmentation encoder');
-    const dec = await fetchWithProgress(MODELS.segmentDecoder, 'Segmentation decoder');
-    segmenter = await SlimSamSegmenter.load(ortLike, enc, dec);
-    return segmenter;
-  })().catch((err) => {
-    samLoading = null; // so the next attempt downloads again
-    throw err;
-  });
-  return samLoading;
 }
 
 const asRaw = (m) => ({ data: new Uint8ClampedArray(m.data), width: m.width, height: m.height });
-
-/**
- * Whole-plate discovery: prompt SAM with the grid from the plate analyzer and
- * keep distinct, plausibly-food-sized masks plus the single largest one.
- * Proposal geometry, dedupe and thresholds live in @nutrilens/plate-analyzer
- * so the evaluation harness scores the same code the app runs.
- * @returns {{regions:object[], dominant:object|null}}
- */
-const autoSegment = (seg, width, height, plate, onProgress) => proposeRegions({
-  segment: (points) => seg.segment(points),
-  width,
-  height,
-  plate,
-  onProgress,
-});
 
 let initPromise = null;
 
@@ -169,46 +128,6 @@ self.onmessage = async (e) => {
       await (initPromise ??= init());
       const result = await recognizer.recognize(asRaw(msg.image), { whole: !!msg.whole });
       postMessage({ type: 'recognized', id: msg.id, result });
-    } else if (msg.type === 'segment') {
-      const seg = await loadSegmenter();
-      let plate = null;
-      if (msg.image) {
-        const raw = asRaw(msg.image);
-        if (msg.detectPlate) plate = detectPlateEllipse(raw);
-        postMessage({ type: 'sam-encoding', id: msg.id });
-        await seg.setImage(raw);
-      }
-      const m = await seg.segment(msg.points);
-      postMessage(
-        { type: 'segmented', id: msg.id, mask: m.mask.buffer, width: m.width, height: m.height, areaPx: m.areaPx, areaFraction: m.areaFraction, iou: m.iou, bbox: m.bbox, plate },
-        [m.mask.buffer],
-      );
-    } else if (msg.type === 'segment-auto') {
-      const seg = await loadSegmenter();
-      let plate = msg.plate ?? null;
-      let dims = { width: msg.width, height: msg.height };
-      if (msg.image) {
-        const raw = asRaw(msg.image);
-        dims = { width: raw.width, height: raw.height };
-        if (msg.detectPlate) plate = detectPlateEllipse(raw);
-        postMessage({ type: 'sam-encoding', id: msg.id });
-        await seg.setImage(raw);
-      }
-      const { regions, dominant } = await autoSegment(seg, dims.width, dims.height, plate,
-        (done, total) => postMessage({ type: 'auto-progress', id: msg.id, done, total }));
-      // The dominant mask usually IS one of the regions; copy it so the two
-      // never share a buffer that transfer would then neuter under one of them.
-      const wire = (r) => ({ mask: r.mask.slice().buffer, areaPx: r.areaPx, areaFraction: r.areaFraction, iou: r.iou, bbox: r.bbox, point: r.point });
-      const payload = {
-        type: 'auto-segmented',
-        id: msg.id,
-        plate,
-        width: dims.width,
-        height: dims.height,
-        regions: regions.map(wire),
-        dominant: dominant ? wire(dominant) : null,
-      };
-      postMessage(payload, [...payload.regions.map((r) => r.mask), ...(payload.dominant ? [payload.dominant.mask] : [])]);
     }
   } catch (err) {
     postMessage({

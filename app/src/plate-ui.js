@@ -15,26 +15,6 @@ import { bestServing, niceCount, stepFor } from './servings.js';
 import { iconEl } from './icons.js';
 import { confidenceNeedsReview } from './confidence.js';
 
-/**
- * Per-dish colours: the mask outline on the photo and the numbered badge beside
- * the dish name, which are the only thing tying a row to a place on the plate.
- *
- * Two constraints, both measured rather than judged by eye. Each has to carry a
- * white numeral, so each is at least 4.5:1 against white — the previous set ran
- * as low as 2.09:1, which put an unreadable number on three of six dishes. And
- * each has to stay distinct drawn over food, so they are spaced around the hue
- * circle while staying in the same pigment world as the macro colours.
- */
-export const REGION_COLORS = [
-  [15, 122, 108],   // spinach   5.2:1
-  [44, 95, 191],    // steel     6.0:1
-  [168, 91, 12],    // turmeric  5.0:1
-  [147, 38, 90],    // beet      7.9:1
-  [91, 63, 168],    // violet    7.7:1
-  [79, 107, 35],    // olive     6.1:1
-];
-export const rgbOf = (i) => `rgb(${REGION_COLORS[i % REGION_COLORS.length].join(',')})`;
-
 const kcalOf = (id, grams) => Math.round(((foodById(id)?.per100g?.kcal ?? 0) * grams) / 100);
 
 /**
@@ -44,7 +24,7 @@ const kcalOf = (id, grams) => Math.round(((foodById(id)?.per100g?.kcal ?? 0) * g
  * @param {{items:object[]}} plate
  * @param {Object} hooks
  * @param {() => void} hooks.onChanged        totals/overlay need redrawing
- * @param {(item:object) => number} hooks.reestimate  grams for a newly-named dish
+ * @param {(id:string) => number} hooks.usualGrams  grams for a newly-named dish
  */
 export function renderPlate(host, plate, hooks) {
   fill(host, plate.items.map((it, i) => dishRow(it, i, plate, hooks)));
@@ -70,18 +50,17 @@ function dishRow(it, i, plate, hooks) {
     onPick: (id) => {
       it.id = id;
       it.prob = 1;
-      it.grams = hooks.reestimate(it);
+      it.grams = hooks.usualGrams(id);
       hooks.onChanged({ rerender: true });
     },
   });
 
-  row = el('div.dish', { style: `--dish: ${rgbOf(i)}`, dataset: { id: it.id, grams: Math.round(it.grams) } },
-    el('span.dish-pin', { 'aria-hidden': 'true' }, i + 1),
+  row = el('div.dish', { dataset: { id: it.id, grams: Math.round(it.grams) } },
     el('div.dish-main', null,
       el('button.dish-name', {
         onclick: rename,
         title: 'Change this dish',
-      }, el('span', null, name), el('span.dish-swap', { 'aria-hidden': 'true' }, '⇄')),
+      }, el('span', null, name)),
       portionControl(it, foodRecord, refresh),
       unsure && el('button.dish-flag', {
         onclick: rename,
@@ -209,8 +188,7 @@ export function openFixSheet(it, { onPick, title = 'What is this?', intro }) {
 
 /**
  * Add a dish the scan missed. It gets that food's typical serving, which the
- * stepper then adjusts — there is no mask to measure, and pretending otherwise
- * would be inventing precision.
+ * stepper then adjusts.
  */
 export function openAddDish(onAdd) {
   openFixSheet({ id: null, grams: 100, candidates: [] }, {

@@ -18,7 +18,7 @@ import { emit, on } from './ui.js';
 // Not "nutrilens-…": the service worker clears caches of that name it does not know.
 const CACHE = 'diary-file';
 const URL_IN_CACHE = `/${FILE_NAME}`;
-const PREFS = ['profile', 'profileSet', 'plateCm', 'theme', 'fasting', 'routines'];
+const PREFS = ['profile', 'profileSet', 'theme', 'fasting', 'routines'];
 
 let meta = null;
 let handle = null;           // the person's own file, when they chose one

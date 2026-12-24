@@ -18,7 +18,7 @@ const BOM = '\ufeff'; // tells Excel the file is UTF-8
 
 const LEAD = ['Date', 'Time', 'Kind', 'Meal', 'Name', 'Brand', 'Amount', 'Serving', 'Serving (g)', 'Total (g)'];
 const TAIL = ['Minutes', 'Water (glasses)', 'Steps', 'Weight (kg)', 'Note', 'Source', 'Food ID', 'More'];
-const PREFS = ['profile', 'profileSet', 'plateCm', 'theme', 'fasting', 'routines'];
+const PREFS = ['profile', 'profileSet', 'theme', 'fasting', 'routines'];
 
 const known = new Set(['id', 'date', 'ts', 'slot', 'foodId', 'foodName', 'brand', 'servingLabel', 'servingGrams', 'servings', 'grams', 'kcal', 'nutrients', 'source', 'thumb']);
 const pad = (n) => String(n).padStart(2, '0');

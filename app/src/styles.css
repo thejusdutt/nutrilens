@@ -430,8 +430,7 @@ progress { width: 100%; height: 6px; }
 #view-analyze { padding-top: env(safe-area-inset-top, 0px); }
 .analyze-grid { display: grid; gap: 22px; }
 .photo-stack { position: relative; overflow: hidden; border-radius: 20px; background: var(--surface-2); max-height: 38dvh; width: fit-content; max-width: 100%; margin: 0 auto; }
-.photo-stack canvas { display: block; max-width: 100%; max-height: 38dvh; width: auto; }
-#overlay-canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; cursor: crosshair; }
+.photo-stack canvas { cursor: crosshair; display: block; max-width: 100%; max-height: 38dvh; width: auto; }
 .photo-hint, .sides-status { padding: 12px 0 0; font-size: 14px; color: var(--ink-2); }
 /* One line under the photo, not two. */
 .photo-hint:has(+ .sides-status:not([hidden])) { display: none; }
@@ -473,17 +472,15 @@ progress { width: 100%; height: 6px; }
 .plate-macro b { display: block; font-size: 21px; font-weight: 600; letter-spacing: -.03em; }
 .plate-macro span { font-size: 13.5px; color: var(--ink-2); }
 .meal-items { margin-top: 16px; }
-.dish { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 0 12px; padding: 16px 0; border-top: 1px solid var(--rule); }
-.dish-pin { width: 12px; height: 12px; border-radius: 50%; background: var(--dish); margin-top: 6px; font-size: 0; }
+.dish { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 16px 0; border-top: 1px solid var(--rule); }
 .dish-main { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0; }
 .dish-name { background: none; border-radius: 0; padding: 0; text-align: left; font-size: 18px; letter-spacing: -.02em; max-width: 100%; min-height: 24px; }
-.dish-swap { display: none; }
 .dish-flag { background: none; border-radius: 0; padding: 0; min-height: 32px; color: var(--alert); font-size: 14px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
 .dish-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
 .dish-kcal { font-size: 17px; white-space: nowrap; }
 .dish-del { background: none; width: 44px; height: 44px; padding: 0; margin-right: -14px; display: grid; place-items: center; color: var(--ink-2); }
 .plate-hint { font-size: 14px; color: var(--ink-2); padding-top: 6px; }
-.plate-actions, .plate-offer { display: flex; gap: 22px; }
+.plate-actions { display: flex; gap: 22px; }
 .ghost { background: none; border-radius: 0; padding: 0; min-height: 44px; font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .correction { position: relative; }
 .correction input { width: 100%; border-radius: 999px; padding: 14px 20px; }

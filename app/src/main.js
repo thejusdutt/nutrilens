@@ -4,11 +4,10 @@
  * my-food screens live in their own modules and are wired up at the bottom.
  */
 import { toRawImage, crop, ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
-import { overlayMask, outlineMask } from '@nutrilens/food-segmentation';
-import { PortionEstimator, maskAreaInsideEllipse, MIN_PLATE_CONFIDENCE } from '@nutrilens/portion-estimator';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
-import { buildPlate, regionCrop, findCompanions, findMissedCompanions, mainFirst, GOES_WITH } from '@nutrilens/plate-analyzer';
-import { renderPlate, openAddDish, portionControl, REGION_COLORS } from './plate-ui.js';
+import { findCompanions, findMissedCompanions, mainFirst, GOES_WITH } from '@nutrilens/plate-analyzer';
+import { renderPlate, openAddDish, portionControl } from './plate-ui.js';
+import { bestServing } from './servings.js';
 import { makeEntry } from '@nutrilens/diary';
 import { saveMeal, deleteMeals, listMeals, dateKey, exportBackup, restoreBackup } from './db.js';
 import {
@@ -21,7 +20,7 @@ import {
   EU, WU, HU, toEnergyUnit, fromEnergyUnit, toWeightUnit, fromWeightUnit, toHeightUnit, fromHeightUnit,
 } from './ui.js';
 import {
-  initFoods, addWideFoods, food as foodById, search as searchFoods, nutrients as nutrientsFor, nutrientMeta,
+  initFoods, addWideFoods, servingsFor, food as foodById, search as searchFoods, nutrients as nutrientsFor, nutrientMeta,
 } from './foods.js';
 import { fillNutritionCard } from './nutrients-ui.js';
 import { renderToday, renderYou, diaryDate, setDiaryDate, openAdd, openCameraMenu, initTodayActions } from './today.js';
@@ -124,7 +123,6 @@ function startWorker() {
       if (started) { workerReady = null; singleThread = true; }
       worker?.terminate();
       worker = null;
-      state.imageEncoded = false;
       setModelStatus(null);
       for (const { reject: rej } of pending.values()) rej(err);
       pending.clear();
@@ -142,11 +140,6 @@ function startWorker() {
         started = true;
         checkPhotosReady();
         resolve();
-      } else if (m.type === 'sam-encoding') {
-        setSpinner('Measuring portion…');
-      } else if (m.type === 'auto-progress') {
-        // interim notification, not the RPC result — must not resolve pending
-        setSpinner(`Scanning the plate… ${m.done}/${m.total}`);
       } else if (m.type === 'error' && m.id == null) {
         fail(workerError(m));
       } else if (pending.has(m.id)) {
@@ -174,7 +167,11 @@ async function rpc(msg, transfer = []) {
 // The pixel buffer is copied here and handed over, so the worker gets zero-copy
 // receipt while the page keeps its own image intact for the canvas.
 const rawToMsg = (raw) => ({ data: raw.data.buffer.slice(0), width: raw.width, height: raw.height });
-const rpcImage = (msg) => rpc(msg, msg.image ? [msg.image.data] : []);
+/** What the camera makes of an image: the whole photo, or a piece of it. */
+const recognize = async (raw, whole = false) => {
+  const image = rawToMsg(raw);
+  return (await rpc({ type: 'recognize', image, whole }, [image.data])).result;
+};
 
 function setModelStatus(text, pct) {
   const node = $('model-status');
@@ -250,16 +247,9 @@ $('btn-shutter').onclick = () => {
 const state = {
   raw: null,
   candidates: [],
-  baseCandidates: [], // the same photo in the vocabulary regions are named in
-  isFood: true,
   selectedId: null,
-  seg: null,
-  plate: null,
-  portion: null,
   userGrams: null,
-  servingLabel: null,
-  imageEncoded: false,
-  meal: null,
+  meal: null, // { items: [{ id, grams, prob, candidates }] } once there is more than one food
   saveDate: null,
 };
 
@@ -279,12 +269,7 @@ function discardAnalysis() {
   state.raw = null;
   state.candidates = [];
   state.selectedId = null;
-  state.seg = null;
-  state.plate = null;
-  state.portion = null;
   state.userGrams = null;
-  state.servingLabel = null;
-  state.imageEncoded = false;
   state.meal = null;
   state.saveDate = null;
   pendingPhotoContext = null;
@@ -314,48 +299,34 @@ async function startAnalysis(blob) {
     if (run !== analysisRun) return;
     console.warn('photo could not be decoded', err);
     state.raw = null;
-    $('correction').hidden = true; $('plate-offer').hidden = true;
-    for (const id of ['photo-canvas', 'overlay-canvas']) $(id).width = $(id).height = 0;
+    $('correction').hidden = true;
+    $('photo-canvas').width = $('photo-canvas').height = 0;
     setSpinner(null);
     showError('This browser cannot open that photo. iPhone HEIC photos often fail outside Safari: use a JPEG or PNG, or take the picture with the Camera button.');
     return;
   }
   if (run !== analysisRun) return;
   state.raw = raw;
-  // Everything measured from the previous photo is now meaningless. Leaving
-  // `seg` behind made runPortionEstimation reuse the old mask (it only
-  // segments when seg is empty), and leaving `plate` behind let a plate from
-  // the previous photo scale a picture that has none.
-  state.seg = null;
-  state.plate = null;
-  state.portion = null;
   state.selectedId = null;
   state.userGrams = null;
-  state.servingLabel = null;
-  state.imageEncoded = false;
   drawPhoto();
   try {
     setSpinner('Getting ready…');
     await Promise.all([ensureWorker(), allFoodsReady]);
     setSpinner('Identifying food…');
-    const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(state.raw), whole: true });
+    const result = await recognize(state.raw, true);
     if (run !== analysisRun) return;
-    state.candidates = mainFirst(result.top.filter((t) => foodById(t.id)));
-    state.baseCandidates = (result.baseTop ?? result.top).filter((t) => foodById(t.id));
-    state.isFood = result.isFood;
     $('nonfood-warning').hidden = result.isFood;
-    renderCandidates();
-    // One dish, from the whole photograph. Splitting the plate into separate
-    // items is offered (btn-split-plate) rather than done automatically,
-    // because measured over the benchmark it invents food that is not on the
-    // plate — 16 phantom dishes across 20 photos — and does so *confidently*:
-    // the invented ones score 0.26–0.99 against 0.40–1.00 for the real ones, so
-    // no confidence threshold can tell them apart. Reading the whole frame is
-    // the stable half of the pipeline and it is what the user sees first.
-    if (state.candidates.length) {
-      await selectFood(state.candidates[0].id);
+    state.candidates = mainFirst(result.top.filter((t) => foodById(t.id)));
+    const found = (result.plate ?? []).filter((t) => foodById(t.id));
+    if (found.length > 1) {
+      state.meal = { items: found.map((t) => ({ ...t, candidates: state.candidates.slice(0, 5) })) };
+      showMealCard();
+    } else if (state.candidates.length) {
+      selectFood(state.candidates[0].id);
     }
     setSpinner(null);
+    if (state.meal) return;
     // The main dish is on screen now; side dishes join it when found.
     await addSideDishes(run);
   } catch (err) {
@@ -382,7 +353,7 @@ async function addSideDishes(run) {
   const args = {
     image: state.raw,
     mainId,
-    classify: async (img) => (await rpcImage({ type: 'recognize', image: rawToMsg(img) })).result,
+    classify: recognize,
     foodById: (id) => engine.food(id),
   };
   // The user may have moved on: a new photo, another dish, or saved.
@@ -391,15 +362,15 @@ async function addSideDishes(run) {
   const add = (found) => {
     if (!found.length) return;
     const sides = found.map((c) => ({
-      id: c.id, grams: c.grams, prob: c.prob, region: null, companion: true,
+      id: c.id, grams: c.grams, prob: c.prob,
       candidates: [{ id: c.id, name: engine.food(c.id).name, prob: c.prob }],
     }));
     if (!meal) {
-      if (state.meal) return; // the user split the plate themselves
+      if (state.meal) return; // the user added something themselves
       meal = {
         items: [{
           id: mainId, grams: currentGrams(), prob: state.candidates[0]?.prob ?? 1,
-          candidates: state.candidates.slice(0, 5), region: null,
+          candidates: state.candidates.slice(0, 5),
         }, ...sides],
       };
       state.meal = meal;
@@ -442,16 +413,9 @@ function resetResultUI() {
   $('search-input').value = '';
   $('meal-card').hidden = true;
   $('correction').hidden = false;
-  $('btn-whole-plate').disabled = false;
-  $('btn-whole-plate').hidden = false;
-  // Offered again for the new photo; hidden while there is no result to split.
-  $('plate-offer').hidden = true;
-  $('btn-split-plate').disabled = false;
   $('btn-save').disabled = false;
   $('photo-hint').hidden = false;
   state.meal = null;
-  const octx = $('overlay-canvas').getContext('2d');
-  octx.clearRect(0, 0, octx.canvas.width, octx.canvas.height);
 }
 
 function drawPhoto() {
@@ -459,8 +423,6 @@ function drawPhoto() {
   const canvas = $('photo-canvas');
   canvas.width = raw.width; canvas.height = raw.height;
   canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(raw.data), raw.width, raw.height), 0, 0);
-  const ov = $('overlay-canvas');
-  ov.width = raw.width; ov.height = raw.height;
 }
 
 function renderCandidates() {
@@ -478,132 +440,47 @@ function renderCandidates() {
 async function chooseMain(id) {
   if (id === state.selectedId) return;
   const run = ++analysisRun;
-  await selectFood(id);
+  selectFood(id);
   await addSideDishes(run);
 }
 
-async function selectFood(id, { point = null } = {}) {
+function selectFood(id) {
   state.selectedId = id;
-  state.servingLabel = null;
+  state.userGrams = null;
   renderCandidates();
-  await runPortionEstimation(point);
-  renderNutritionCard();
-  // There is a result to split now, so offer it — unless the plate is already
-  // split, in which case the card's own rescan button is the way back.
-  $('plate-offer').hidden = !!state.meal;
-}
-
-async function runPortionEstimation(point) {
-  const { raw } = state;
-  const foodRec = foodById(state.selectedId);
-  const prior = foodRec?.prior ?? {};
-  try {
-    // A tap says "this food, here", so it is worth segmenting. Without one the
-    // portion is the food's typical serving and nothing is segmented at all.
-    //
-    // Scaling a portion by how much of the plate a mask covers was measured to
-    // carry more noise than information: the mask swings up to 6.5x across
-    // re-encodings of the identical photograph — changes no eye can see — and
-    // the plate ellipse it is measured against moves with it. Bounding how far
-    // that reading may move the answer, over the whole benchmark:
-    //
-    //   maxFactor   in band   mean err   mean spread   worst spread
-    //   2.5 (was)     13/20      15.8%          8.1%          53.8%
-    //   1.4           15/20      13.3%          7.2%          41.4%
-    //   1.0 (none)    14/20      13.7%          2.1%          22.0%
-    //
-    // Four times steadier for one photo of accuracy, which is noise at n=20.
-    // It also takes ~8 SAM prompts and the encode out of the common path, so
-    // the answer arrives in about a second instead of ten.
-    if (point) {
-      if (!state.seg || point) {
-        setSpinner(state.imageEncoded ? 'Refining portion…' : 'Measuring portion…');
-        state.seg = await segmentAt(point);
-        drawOverlay();
-      }
-      const estimator = new PortionEstimator({ plateDiameterCm: plateCm() });
-      state.portion = estimator.estimate({
-        areaPx: foodAreaPx(state.seg.mask, raw.width, raw.height, state.seg.areaPx),
-        imageWidth: raw.width,
-        imageHeight: raw.height,
-        plate: state.plate,
-        prior,
-      });
-    } else {
-      state.portion = new PortionEstimator().estimate({
-        areaPx: 0, imageWidth: raw.width, imageHeight: raw.height, prior,
-      });
-    }
-  } catch (err) {
-    console.warn('portion estimation failed, using serving prior', err);
-    const s = prior.servingG ?? 250;
-    state.portion = {
-      grams: s, low: Math.round(s / 2), high: Math.round(s * 2), method: 'serving-prior', failed: err.message,
-    };
-  } finally {
-    setSpinner(null);
-  }
   renderPortion();
+  renderNutritionCard();
 }
 
-/** Outline whatever is under a tap. The worker needs the photo once, so the first tap sends it. */
-async function segmentAt(point) {
-  const first = !state.imageEncoded;
-  const m = await rpcImage({
-    type: 'segment',
-    image: first ? rawToMsg(state.raw) : undefined,
-    detectPlate: first,
-    points: [point],
-  });
-  state.imageEncoded = true;
-  // Only a run that actually looked for a plate may set it — and when one
-  // did look, "no plate" is an answer, not a reason to keep the old one.
-  if (first) state.plate = m.plate ?? null;
-  return { mask: new Uint8Array(m.mask), areaPx: m.areaPx, bbox: m.bbox };
-}
+/** An ordinary amount of a food. One photo has no ruler in it, so this is where every portion starts. */
+const usualGrams = (id) => foodById(id)?.prior?.servingG ?? 250;
 
-const plateCm = () => Number(localStorage.getItem('plateCm') ?? 26);
-
-function drawOverlay() {
-  const { raw, seg } = state;
-  const viewImg = { data: new Uint8ClampedArray(raw.data), width: raw.width, height: raw.height };
-  // The first dish colour, not a literal: a hard-coded green here disagreed
-  // with the badge the plate list draws for the same region.
-  const [dish] = REGION_COLORS;
-  overlayMask(seg.mask, viewImg, dish, 0.14);
-  outlineMask(seg.mask, viewImg, dish, Math.max(2, Math.round(raw.width / 320)));
-  const octx = $('overlay-canvas').getContext('2d');
-  octx.putImageData(new ImageData(viewImg.data, raw.width, raw.height), 0, 0);
-  if (state.plate) {
-    const p = state.plate;
-    octx.strokeStyle = 'rgba(255,255,255,.85)';
-    octx.setLineDash([10, 8]);
-    octx.lineWidth = Math.max(2, raw.width / 300);
-    octx.beginPath();
-    octx.ellipse(p.cx, p.cy, p.rx, p.ry, 0, 0, Math.PI * 2);
-    octx.stroke();
-    octx.setLineDash([]);
+/** Put a food on the plate, which until now may have been a single dish. */
+function addToPlate(item) {
+  if (!state.meal) {
+    state.meal = { items: state.selectedId ? [{ id: state.selectedId, grams: currentGrams(), prob: 1, candidates: state.candidates.slice(0, 5) }] : [] };
   }
+  state.meal.items.push(item);
+  showMealCard();
 }
 
-// Tap-to-refine; in whole-plate mode a tap ADDS the item under the finger.
-$('overlay-canvas').addEventListener('click', async (e) => {
-  if (!state.raw) return;
+/** Something was missed: look again where the finger is, and add what is there. */
+$('photo-canvas').addEventListener('click', async (e) => {
+  if (!state.raw || !(state.selectedId || state.meal)) return;
+  const run = ++analysisRun;
   const rect = e.currentTarget.getBoundingClientRect();
   const x = (e.clientX - rect.left) / rect.width * state.raw.width;
   const y = (e.clientY - rect.top) / rect.height * state.raw.height;
-  if (state.meal) { await addMealItemAt(x, y); return; }
-  setSpinner('Analyzing that spot…');
+  const side = Math.round(Math.min(state.raw.width, state.raw.height) * 0.45);
+  setSpinner('Looking there…');
   try {
-    const side = Math.round(Math.min(state.raw.width, state.raw.height) * 0.6);
-    const region = crop(state.raw, Math.round(x - side / 2), Math.round(y - side / 2), side, side);
-    const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(region) });
-    state.candidates = result.top.filter((t) => foodById(t.id));
-    state.isFood = result.isFood;
-    $('nonfood-warning').hidden = result.isFood;
-    state.seg = null; // force re-segmentation from the tapped point
-    renderCandidates();
-    if (state.candidates.length) await selectFood(state.candidates[0].id, { point: { x, y } });
+    const result = await recognize(crop(state.raw, Math.round(x - side / 2), Math.round(y - side / 2), side, side));
+    if (run !== analysisRun) return;
+    const top = result.top.filter((t) => foodById(t.id));
+    const here = new Set(state.meal ? state.meal.items.map((it) => it.id) : [state.selectedId]);
+    const news = top.find((t) => !here.has(t.id));
+    if (!news || (here.has(top[0]?.id) && news.prob < 0.3)) { toast(top[0] ? `${foodById(top[0].id).name} is on the list already` : 'Nothing new there'); return; }
+    addToPlate({ id: news.id, grams: usualGrams(news.id), prob: news.prob, candidates: top.slice(0, 5) });
   } catch (err) {
     console.error(err);
     showError(`Could not read that spot: ${err.message}`);
@@ -611,35 +488,6 @@ $('overlay-canvas').addEventListener('click', async (e) => {
     setSpinner(null);
   }
 });
-
-async function addMealItemAt(x, y) {
-  setSpinner('Adding that item…');
-  $('nonfood-warning').hidden = true;
-  try {
-    const region = await segmentAt({ x, y });
-    if (!region.bbox) return;
-    // Same crop the automatic pass uses, from the same helper — tapping a spot
-    // should not name it differently from finding it.
-    const cropped = regionCrop(state.raw, region.bbox);
-    const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(cropped) });
-    const candidates = result.top.filter((t) => foodById(t.id));
-    if (!candidates.length) return;
-    const estimator = new PortionEstimator({ plateDiameterCm: plateCm() });
-    const est = estimator.estimate({
-      areaPx: foodAreaPx(region.mask, state.raw.width, state.raw.height, region.areaPx),
-      imageWidth: state.raw.width, imageHeight: state.raw.height,
-      plate: state.plate, prior: foodById(candidates[0].id).prior,
-    });
-    state.meal.items.push({ id: candidates[0].id, grams: est.grams, prob: candidates[0].prob, candidates, region });
-    drawMealOverlay();
-    renderMeal();
-  } catch (err) {
-    console.error(err);
-    showError(`Could not add that dish: ${err.message}`);
-  } finally {
-    setSpinner(null);
-  }
-}
 
 // Manual correction search over every food source
 $('search-input').addEventListener('input', async (e) => {
@@ -655,16 +503,10 @@ $('search-input').addEventListener('input', async (e) => {
       $('search-input').value = '';
       $('nonfood-warning').hidden = true;
       if (state.meal) {
-        const f = foodById(h.id);
-        state.meal.items.push({
-          id: h.id, grams: f.prior?.servingG ?? 100, prob: 1,
-          candidates: [{ id: h.id, name: f.name, prob: 1 }], region: null,
-        });
-        drawMealOverlay();
-        renderMeal();
+        addToPlate({ id: h.id, grams: usualGrams(h.id), prob: 1, candidates: [] });
         return;
       }
-      state.candidates = [{ id: h.id, name: h.name, prob: 1, sources: { manual: true } }, ...state.candidates.filter((c) => c.id !== h.id)];
+      state.candidates = [{ id: h.id, name: h.name, prob: 1 }, ...state.candidates.filter((c) => c.id !== h.id)];
       selectFood(h.id);
     },
   }, h.name)));
@@ -673,41 +515,19 @@ $('search-input').addEventListener('input', async (e) => {
 // ---------------------------------------------------------------------------
 // Portion + nutrition rendering
 // ---------------------------------------------------------------------------
-function currentGrams() { return state.userGrams ?? state.portion?.grams ?? 100; }
-
-/** Food pixels that actually lie on the plate — bleed outside the rim is background. */
-function foodAreaPx(mask, w, h, fallbackAreaPx) {
-  if (state.plate && state.plate.confidence >= MIN_PLATE_CONFIDENCE && mask) {
-    return maskAreaInsideEllipse(mask, w, h, state.plate);
-  }
-  return fallbackAreaPx;
-}
-
-/** ", so anywhere from 109 to 436 kcal": what not knowing the portion is worth. */
-function typicalRange() {
-  const { low, high } = state.portion;
-  const per100 = foodById(state.selectedId)?.per100g?.kcal ?? 0;
-  return high > low && per100 ? `, so anywhere from ${fmt.kcal(per100 * low / 100)} to ${fmt.energy(per100 * high / 100)}` : '';
-}
+function currentGrams() { return state.userGrams ?? usualGrams(state.selectedId); }
 
 function renderPortion() {
   const card = $('portion-card');
   card.hidden = false;
-  const p = state.portion;
-  if (state.userGrams != null) {
-    $('portion-note').textContent = 'Portion set manually.';
-  } else if (p.method === 'plate-scale') {
-    $('portion-note').textContent = `Estimated from the detected plate (${plateCm()} cm) and food area ≈ ${p.areaCm2} cm². Adjust if needed.`;
-  } else {
-    $('portion-note').textContent = p.failed
-      ? `Could not measure this one, so it is a typical serving. ${p.failed}`
-      : `A typical serving${typicalRange()}. Change it to what you had.`;
-  }
+  const kcal = (foodById(state.selectedId)?.per100g?.kcal ?? 0) * currentGrams() / 100;
+  // Amounts people eat of one dish run from about half the usual to twice it.
+  $('portion-note').textContent = state.userGrams != null ? ''
+    : `A typical serving${kcal >= 20 ? `, so anywhere from ${fmt.kcal(kcal / 2)} to ${fmt.energy(kcal * 2)}` : ''}. Change it to what you had.`;
   const item = { id: state.selectedId, grams: currentGrams() };
-  fill($('single-portion-control'), portionControl(item, foodById(state.selectedId), (_changed, unit) => {
+  fill($('single-portion-control'), portionControl(item, foodById(state.selectedId), () => {
     state.userGrams = item.grams;
-    state.servingLabel = unit?.label ?? null;
-    $('portion-note').textContent = 'Portion set manually.';
+    $('portion-note').textContent = '';
     renderNutritionCard();
   }, { gramsId: 'portion-grams' }));
 }
@@ -723,9 +543,7 @@ function renderNutritionCard() {
   const id = state.selectedId;
   if (!id) return;
   const grams = currentGrams();
-  const manual = state.userGrams != null;
-  const p = state.portion ?? { grams, low: grams, high: grams };
-  const r = engine.forFoodRange(foodById(id), manual ? { grams, low: grams, high: grams } : { grams: p.grams, low: p.low, high: p.high });
+  const r = nutrientsFor(foodById(id), grams);
   if (!r) return;
 
   const conf = state.candidates.find((c) => c.id === id)?.prob ?? 1;
@@ -740,134 +558,19 @@ function renderNutritionCard() {
 }
 
 // ---------------------------------------------------------------------------
-// Whole-plate mode
+// Several foods
 // ---------------------------------------------------------------------------
-$('btn-whole-plate').onclick = () => analyzeWholePlate();
-// Same action from the single-dish view, where the plate card is not on screen
-// yet and the button inside it cannot be reached.
-$('btn-split-plate').onclick = () => analyzeWholePlate();
-$('btn-add-dish').onclick = () => openAddDish((id) => {
-  const f = foodById(id);
-  state.meal.items.push({
-    id, grams: f.prior?.servingG ?? 100, prob: 1,
-    candidates: [{ id, name: f.name, prob: 1 }], region: null,
-  });
-  drawMealOverlay();
-  renderMeal();
-});
-
-async function analyzeWholePlate({ auto = false } = {}) {
-  if (!state.raw) return;
-  const btn = $('btn-whole-plate');
-  btn.disabled = true;
-  try {
-    setSpinner('Getting ready…');
-    await Promise.all([ensureWorker(), allFoodsReady]);
-    setSpinner('Scanning the whole plate…');
-    const detectPlate = !state.imageEncoded;
-    const m = await rpcImage({
-      type: 'segment-auto',
-      image: detectPlate ? rawToMsg(state.raw) : undefined,
-      detectPlate,
-      plate: state.plate,
-      width: state.raw.width,
-      height: state.raw.height,
-    });
-    state.imageEncoded = true;
-    if (detectPlate) state.plate = m.plate ?? null;
-
-    const items = await buildPlate({
-      image: state.raw,
-      regions: m.regions.map((r) => ({ ...r, mask: new Uint8Array(r.mask) })),
-      dominant: m.dominant ? { ...m.dominant, mask: new Uint8Array(m.dominant.mask) } : null,
-      imageTop: state.baseCandidates,
-      plate: state.plate,
-      classify: async (img) => (await rpcImage({ type: 'recognize', image: rawToMsg(img) })).result,
-      foodById: (id) => engine.food(id),
-      estimator: new PortionEstimator({ plateDiameterCm: plateCm() }),
-      onProgress: (done, total) => setSpinner(`Identifying item ${Math.min(done + 1, total)} of ${total}…`),
-    });
-    if (!items.length) {
-      btn.disabled = false;
-      if (auto) {
-        if (state.candidates.length) await selectFood(state.candidates[0].id);
-      } else {
-        showError('Couldn’t isolate separate items — tap each food in the photo instead.');
-      }
-      return;
-    }
-    const before = state.meal;
-    state.meal = { items };
-    if (before) {
-      toast(`Scanned again: ${items.length} item${items.length > 1 ? 's' : ''}`, {
-        ms: 8000,
-        action: 'Undo',
-        onAction: () => { state.meal = before; showMealCard(); },
-      });
-    }
-    // The rescan button now lives inside the plate card as a secondary action,
-    // so it stays available: a bad scan is exactly when you want to retry.
-    btn.disabled = false;
-    showMealCard();
-  } catch (err) {
-    console.error(err);
-    btn.disabled = false;
-    if (auto) {
-      if (state.candidates.length) await selectFood(state.candidates[0].id).catch(() => {});
-    } else {
-      showError(`Whole-plate analysis failed: ${err.message}`);
-    }
-  } finally {
-    setSpinner(null);
-  }
-}
+$('btn-add-dish').onclick = () => openAddDish((id) => addToPlate({ id, grams: usualGrams(id), prob: 1, candidates: [] }));
 
 /** Swap the single-dish view for the plate card showing state.meal. */
 function showMealCard() {
   fill($('candidates'));
   $('portion-card').hidden = true;
   $('nonfood-warning').hidden = true;
-  // The plate is split; the offer to split it has nothing left to do. The
-  // rescan button inside the plate card takes over from here.
-  $('plate-offer').hidden = true;
   // Every dish name is now its own "change this" button, so the free-text
   // correction box below the list has nothing left to correct.
   $('correction').hidden = true;
-  drawMealOverlay();
   renderMeal();
-}
-
-function drawMealOverlay() {
-  const { raw, meal } = state;
-  const viewImg = { data: new Uint8ClampedArray(raw.data), width: raw.width, height: raw.height };
-  // Tint faintly, then outline: the point of the overlay is to show what was
-  // measured, and a heavy fill hides the very food the user is checking.
-  meal.items.forEach((it, i) => {
-    if (!it.region) return;
-    overlayMask(it.region.mask, viewImg, REGION_COLORS[i % REGION_COLORS.length], 0.14);
-  });
-  const stroke = Math.max(2, Math.round(raw.width / 320));
-  meal.items.forEach((it, i) => {
-    if (it.region) outlineMask(it.region.mask, viewImg, REGION_COLORS[i % REGION_COLORS.length], stroke);
-  });
-  const octx = $('overlay-canvas').getContext('2d');
-  octx.putImageData(new ImageData(viewImg.data, raw.width, raw.height), 0, 0);
-  const fontPx = Math.max(16, Math.round(raw.width / 40));
-  octx.font = `800 ${fontPx}px system-ui`;
-  octx.textAlign = 'center';
-  octx.textBaseline = 'middle';
-  meal.items.forEach((it, i) => {
-    if (!it.region?.bbox) return;
-    const b = it.region.bbox;
-    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-    const [r, g, bl] = REGION_COLORS[i % REGION_COLORS.length];
-    octx.beginPath();
-    octx.arc(cx, cy, fontPx * 0.85, 0, Math.PI * 2);
-    octx.fillStyle = `rgb(${r},${g},${bl})`;
-    octx.fill();
-    octx.fillStyle = '#fff';
-    octx.fillText(String(i + 1), cx, cy + 1);
-  });
 }
 
 function renderMeal() {
@@ -876,30 +579,13 @@ function renderMeal() {
   $('meal-count').textContent = `${meal.items.length} dish${meal.items.length > 1 ? 'es' : ''}`;
   renderPlate($('meal-items'), meal, {
     onChanged: ({ rerender = false } = {}) => {
-      if (!meal.items.length) { resetResultUI(); drawPhoto(); return; }
-      drawMealOverlay();
+      if (!meal.items.length) { resetResultUI(); return; }
       if (rerender) renderMeal(); else renderMealNutrition();
     },
-    reestimate: (it) => reestimateItem(it),
+    usualGrams,
   });
   renderMealNutrition();
 }
-
-/** Grams for a dish the user just renamed: re-measure its mask under the new food's priors. */
-function reestimateItem(it) {
-  const food = foodById(it.id);
-  if (!it.region) return food?.prior?.servingG ?? 100;
-  return new PortionEstimator({ plateDiameterCm: plateCm() }).estimate({
-    areaPx: foodAreaPx(it.region.mask, state.raw.width, state.raw.height, it.region.areaPx),
-    imageWidth: state.raw.width,
-    imageHeight: state.raw.height,
-    plate: state.plate,
-    prior: food.prior,
-    dishCount: state.meal?.items.length ?? 1,
-  }).grams;
-}
-
-const itemKcal = (it) => fmt.energy((foodById(it.id).per100g.kcal ?? 0) * it.grams / 100);
 
 function renderMealNutrition() {
   const meal = state.meal;
@@ -931,6 +617,12 @@ $('btn-save').onclick = () => savePhoto().catch((err) => {
   toast(`Could not save: ${err.message}`, { ms: 6000 });
 });
 
+/** A weight as the diary keeps it, "2 × 1 slice", so it can be stepped later. */
+function asServing(f, grams) {
+  const u = bestServing(servingsFor(f), grams, f.name);
+  return { servingLabel: `1 ${u.label}`, servingGrams: u.grams, servings: Math.round(u.count * 100) / 100 };
+}
+
 async function savePhoto() {
   // A side-dish check still in flight must not swap the card after this.
   analysisRun++;
@@ -947,7 +639,7 @@ async function savePhoto() {
       const r = nutrientsFor(f, it.grams);
       ids.push(await saveMeal(makeEntry({
         foodId: it.id, foodName: f.name, brand: f.brand, date, slot,
-        servingLabel: 'estimated portion', servingGrams: it.grams, servings: 1,
+        ...asServing(f, it.grams),
         nutrients: r.nutrients, source: 'photo', thumb: i === 0 ? thumb : null, ts: Date.now() + i,
       })));
     }
@@ -958,7 +650,7 @@ async function savePhoto() {
     const r = nutrientsFor(f, grams);
     ids.push(await saveMeal(makeEntry({
       foodId: id, foodName: f.name, brand: f.brand, date, slot,
-      servingLabel: state.servingLabel ?? (state.portion?.method === 'plate-scale' ? 'measured portion' : 'estimated portion'), servingGrams: grams, servings: 1,
+      ...asServing(f, grams),
       nutrients: r.nutrients, source: 'photo', thumb, ts: Date.now(),
     })));
   }
@@ -1007,8 +699,6 @@ async function renderRecent() {
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
-$('setting-plate').value = String(plateCm());
-$('setting-plate').onchange = (e) => { localStorage.setItem('plateCm', e.target.value); };
 $('setting-theme').value = themePref();
 $('setting-theme').onchange = (e) => { localStorage.setItem('theme', e.target.value); applyTheme(); };
 
@@ -1247,7 +937,7 @@ $('diary-file').onchange = async (event) => {
 // Whatever the file changed is on screen already; the theme is not a screen.
 on('profile', () => { applyTheme(); $('setting-theme').value = themePref(); });
 
-const BACKUP_PREFS = ['profileSet', 'theme', 'plateCm', 'profile', 'fasting', 'routines'];
+const BACKUP_PREFS = ['profileSet', 'theme', 'profile', 'fasting', 'routines'];
 $('btn-backup').onclick = async () => {
   try {
     const preferences = Object.fromEntries(BACKUP_PREFS.map((key) => [key, localStorage.getItem(key)]));
