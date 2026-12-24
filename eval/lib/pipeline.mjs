@@ -13,7 +13,7 @@ import { SlimSamSegmenter } from '@nutrilens/food-segmentation';
 import {
   PortionEstimator, detectPlateEllipse,
 } from '@nutrilens/portion-estimator';
-import { proposeRegions, buildPlate, findCompanions, findMissedCompanions } from '@nutrilens/plate-analyzer';
+import { proposeRegions, buildPlate, findCompanions, findMissedCompanions, mainFirst } from '@nutrilens/plate-analyzer';
 import { createRecognizer, loadFoods, root } from './node-runtime.mjs';
 
 /**
@@ -38,7 +38,7 @@ export async function createPipeline(recognizerOpts = {}, estimatorOpts = {}) {
    */
   async function analyse(image, options = {}, { split = false, companions = true } = {}) {
     const whole = await recognizer.recognize(image, { whole: true });
-    const imageTop = whole.top.filter((t) => engine.food(t.id));
+    const imageTop = mainFirst(whole.top.filter((t) => engine.food(t.id)));
     const baseTop = (whole.baseTop ?? whole.top).filter((t) => engine.food(t.id));
 
     if (!split) {

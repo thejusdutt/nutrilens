@@ -5,17 +5,23 @@
  * dishes and calls everything else by the nearest of them; the zero-shot head
  * knows any dish by its name alone, which is little to go on for "banh beo". This
  * is one linear layer over what both already compute, trained on labelled photos
- * of about 500 dishes, so it costs no extra model run.
+ * of several hundred foods to correct their joint opinion, so it costs no extra
+ * model run and starts from what they already do well.
+ *
+ * Foods it had no photos of stay with the older heads: a small gate, learned by
+ * hiding known foods from training, decides how much of the answer is theirs.
  *
  * For whole photographs only: it has never seen a crop of a side bowl.
  *
- * File format (tools/train-dish-head.py): `dishes.json` holds
- * { foods, inputs, embeddingScale, floor, weight, temperature }, `dishes.bin` one
- * float32 scale and one float32 bias per food, then foods × inputs int8 weights.
+ * File format (tools/dish-head/train.py): `dishes.json` holds
+ * { foods, inputs, embeddingScale, floor, trust, temperature, gate }, `dishes.bin`
+ * one float32 scale and one float32 bias per food, then foods × inputs int8 weights.
  */
+const logit = (p) => { const c = Math.min(1 - 1e-4, Math.max(1e-4, p)); return Math.log(c / (1 - c)); };
+
 export class DishHead {
   /**
-   * @param {{foods:string[], inputs:number, embeddingScale:number, floor:number, weight:number, temperature:number}} meta
+   * @param {{foods:string[], inputs:number, embeddingScale:number, floor:number, trust:number, temperature:number, gate:number[]}} meta
    * @param {ArrayBuffer} buffer
    */
   constructor(meta, buffer) {
@@ -25,45 +31,42 @@ export class DishHead {
     this.scales = new Float32Array(buffer, 0, n);
     this.bias = new Float32Array(buffer, n * 4, n);
     this.weights = new Int8Array(buffer, n * 8, n * meta.inputs);
+    this.known = new Set(meta.foods);
   }
 
   /**
    * @param {Float32Array} embedding L2-normalised image embedding
    * @param {Float32Array} swinProbs Food-101 probabilities
-   * @returns {Float32Array} probability per entry of `foods`
+   * @param {{id:string, prob:number}[]} others what the other heads make of the photo, every food they can name
+   * @returns {{id:string, prob:number}[]} every food any head can name, most likely first
    */
-  probs(embedding, swinProbs) {
+  name(embedding, swinProbs, others) {
     const x = new Float32Array(this.inputs);
     for (let i = 0; i < embedding.length; i++) x[i] = embedding[i] * this.embeddingScale;
     // Log-probabilities, floored and brought to the same size as the embedding.
     for (let i = 0; i < swinProbs.length; i++) {
-      x[embedding.length + i] = Math.max(Math.log(swinProbs[i] + 1e-9), this.floor) / 6 + 1;
+      x[embedding.length + i] = Math.max(Math.log(swinProbs[i]), this.floor) / 6 + 1;
     }
-    const logits = new Float32Array(this.foods.length);
-    let max = -Infinity;
-    for (let f = 0; f < logits.length; f++) {
+    const opinion = new Map(others.map((o) => [o.id, o.prob]));
+    const scores = this.foods.map((id, f) => {
       let s = 0;
       const row = f * this.inputs;
       for (let i = 0; i < x.length; i++) s += this.weights[row + i] * x[i];
-      logits[f] = (s * this.scales[f] + this.bias[f]) / this.temperature;
-      if (logits[f] > max) max = logits[f];
-    }
-    let sum = 0;
-    for (let f = 0; f < logits.length; f++) { logits[f] = Math.exp(logits[f] - max); sum += logits[f]; }
-    for (let f = 0; f < logits.length; f++) logits[f] /= sum;
-    return logits;
-  }
+      // Start from the older heads' opinion of this food; a new food has none.
+      const start = opinion.has(id) ? this.trust * Math.log(opinion.get(id) / 1e-5 + 1) : 0;
+      return (s * this.scales[f] + this.bias[f] + start) / this.temperature;
+    });
+    const max = Math.max(...scores);
+    const exp = scores.map((s) => Math.exp(s - max));
+    const sum = exp.reduce((a, b) => a + b, 0);
 
-  /**
-   * Mix this head's opinion with the other heads' over everything either can name.
-   * @param {Float32Array} probs from {@link DishHead#probs}
-   * @param {{id:string, prob:number}[]} others the fused opinion of the other heads
-   * @returns {{id:string, prob:number}[]} the eight most likely foods, best first
-   */
-  mix(probs, others) {
-    const total = new Map();
-    this.foods.forEach((id, i) => total.set(id, this.weight * probs[i]));
-    for (const { id, prob } of others) total.set(id, (total.get(id) ?? 0) + (1 - this.weight) * prob);
-    return [...total].map(([id, prob]) => ({ id, prob })).sort((a, b) => b.prob - a.prob).slice(0, 8);
+    const untaught = others.filter((o) => !this.known.has(o.id));
+    const outside = untaught.reduce((s, o) => s + o.prob, 0);
+    const [a, b, c] = this.gate;
+    const share = 1 / (1 + Math.exp(-(a * logit(outside) + b * logit(1 / sum) + c)));
+    return [
+      ...this.foods.map((id, f) => ({ id, prob: (1 - share) * exp[f] / sum })),
+      ...untaught.map((o) => ({ id: o.id, prob: share * o.prob / Math.max(outside, 1e-9) })),
+    ].sort((p, q) => q.prob - p.prob);
   }
 }

@@ -1,13 +1,15 @@
-"""Download the labelled food photos the dish head is trained on (about 12 GB).
+"""Download the labelled food photos the dish head is trained on (about 16 GB).
 
 Food500Cap (from ISIA Food-500), a Vietnamese, an Indian and a Malaysian set, and
-the Food-101 validation split, all public on Hugging Face. Only a small matrix of
-weights learned from them ships; no photo does. Several of these datasets state no
-licence: check them before using the weights commercially.
+the Food-101 validation split, then everyday foods: a raw-food set (MIT),
+FoodSeg103 (Apache 2.0) and a fast-food set, all public on Hugging Face, and plates
+from Nutrition5k (Google Research, CC BY 4.0). Only a small matrix of
+weights learned from them ships; no photo does. The dish
+sets other than the Indian one (CC BY 4.0) state no licence: check them before using the weights commercially.
 
 Usage: python fetch.py <workdir>
 """
-import os, sys, requests
+import json, os, random, sys, requests
 from concurrent.futures import ThreadPoolExecutor
 
 HF = 'https://huggingface.co'
@@ -39,3 +41,58 @@ jobs = [(ds, p) for ds in SETS for p in files(ds)]
 jobs += [('ethz/food101', p) for p in files('ethz/food101') if 'validation' in p]
 with ThreadPoolExecutor(6) as pool:
     list(pool.map(get, jobs))
+
+# --- everyday foods, for `features.py --everyday` ---------------------------------
+OUT2, PLATES = os.path.join(sys.argv[1], 'ds2'), os.path.join(sys.argv[1], 'n5k')
+os.makedirs(OUT2, exist_ok=True); os.makedirs(PLATES, exist_ok=True)
+
+
+def tree(ds):
+    out, url = [], f'{HF}/api/datasets/{ds}/tree/main?recursive=true&limit=1000'
+    while url:
+        r = requests.get(url, timeout=60); out += [f['path'] for f in r.json() if f['type'] == 'file']
+        url = r.links.get('next', {}).get('url')
+    return out
+
+
+def save(url, path):
+    if not os.path.exists(path):
+        r = requests.get(url, timeout=300)
+        if r.ok:
+            open(path, 'wb').write(r.content)
+
+
+def everyday():
+    for ds in ('ibrahimdaud/raw-food-recognition', 'EduardoPacheco/FoodSeg103'):
+        for p in tree(ds):
+            if p.endswith('.parquet'):
+                yield ds, p, f"{ds.split('/')[1]}__{p.replace('/', '__')}"
+    yield 'EduardoPacheco/FoodSeg103', 'id2label.json', 'id2label.json'
+    ds, seen = 'andrewsunanda/fast_food_image_classification', {}
+    for p in tree(ds):
+        k = tuple(p.split('/')[:2])
+        if len(k) == 2 and k[1] in ('Baked Potato', 'Taquito', 'Sandwich', 'Crispy Chicken') and seen.get(k, 0) < 80:
+            seen[k] = seen.get(k, 0) + 1
+            yield ds, p, f"{ds.split('/')[1]}__{p.replace('/', '__')}"
+
+
+with ThreadPoolExecutor(12) as pool:
+    list(pool.map(lambda j: save(f'{HF}/datasets/{j[0]}/resolve/main/{requests.utils.quote(j[1])}', os.path.join(OUT2, j[2])), everyday()))
+
+# Nutrition5k: 900 training plates, and 300 test plates for eval/weighed-plates.mjs.
+BASE = 'https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/'
+text = lambda p: requests.get(BASE + p, timeout=120).text
+meta = {}
+for cafe in (1, 2):
+    for line in text(f'metadata/dish_metadata_cafe{cafe}.csv').split('\n'):
+        c = line.split(',')
+        if len(c) > 6:
+            meta[c[0]] = dict(kcal=float(c[1]), mass=float(c[2]), fat=float(c[3]), carb=float(c[4]), protein=float(c[5]),
+                              ingr=[[c[i + 1], float(c[i + 2])] for i in range(6, len(c) - 6, 7)])
+random.seed(3); chosen = {}
+for split, n in (('test', 300), ('train', 900)):
+    ids = text(f'dish_ids/splits/depth_{split}_ids.txt').split(); random.shuffle(ids)
+    chosen.update({i: {**meta[i], 'split': split} for i in [i for i in ids if i in meta and meta[i]['mass'] > 50][:n]})
+with ThreadPoolExecutor(12) as pool:
+    list(pool.map(lambda i: save(f'{BASE}imagery/realsense_overhead/{i}/rgb.png', os.path.join(PLATES, i + '.png')), chosen))
+json.dump({i: m for i, m in chosen.items() if os.path.exists(os.path.join(PLATES, i + '.png'))}, open(os.path.join(PLATES, 'meta.json'), 'w'))

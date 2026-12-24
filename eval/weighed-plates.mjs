@@ -6,11 +6,11 @@
  * plates photographed from above in two canteens, every ingredient weighed.
  * They are assorted buffet plates, not single dishes, so this is a hard case.
  *
- * Usage: node eval/weighed-plates.mjs <dir with meta.json and <id>.png> [--n 150] [--split test] [--part i/k]
+ * Usage: node eval/weighed-plates.mjs <dir with meta.json and <id>.png> [--n 150] [--split test] [--part i/k] [--report]
  */
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { decodeImage } from './lib/node-runtime.mjs';
+import { decodeImage, root } from './lib/node-runtime.mjs';
 import { createPipeline } from './lib/pipeline.mjs';
 
 const args = process.argv.slice(2);
@@ -31,8 +31,26 @@ for (const id of ids) {
 }
 if (args.includes('--json')) writeFileSync(opt('--json'), JSON.stringify(rows));
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
-console.log(`${rows.length} weighed plates`);
-for (const k of ['mass', 'kcal', 'protein', 'carb', 'fat']) {
-  const mae = mean(rows.map((r) => Math.abs(r.got[k] - r.want[k])));
-  console.log(`${k.padEnd(8)} off by ${mae.toFixed(0).padStart(4)} on average = ${(mae / mean(rows.map((r) => r.want[k])) * 100).toFixed(0)}% of the mean`);
+const lines = ['mass', 'kcal', 'protein', 'carb', 'fat'].map((k) => {
+  const off = mean(rows.map((r) => Math.abs(r.got[k] - r.want[k])));
+  const real = mean(rows.map((r) => r.want[k]));
+  const unit = k === 'kcal' ? 'kcal' : 'g';
+  return `| ${{ mass: 'Weight', kcal: 'Calories', protein: 'Protein', carb: 'Carbohydrate', fat: 'Fat' }[k]} | ${real.toFixed(0)} ${unit} | ${off.toFixed(0)} ${unit} | ${(off / real * 100).toFixed(0)}% |`;
+});
+console.log(`${rows.length} weighed plates\n${lines.join('\n')}`);
+if (args.includes('--report')) {
+  writeFileSync(join(root, 'eval/results/WEIGHED_PLATES.md'), `# How close is a photo to the scale?
+
+Written by \`eval/weighed-plates.mjs --report\`: ${rows.length} canteen plates from Nutrition5k
+(Google Research, CC BY 4.0), photographed from above, every ingredient weighed.
+
+| | average plate | average error | error / average plate |
+|---|---|---|---|
+${lines.join('\n')}
+
+Most of these plates hold several unrelated foods, and the app names one dish and
+gives it that dish's typical serving. **A photo of a mixed plate is a rough guess**;
+VISION_BENCH.md, scored against what a person would estimate from the same picture,
+is kinder. For a number to rely on, weigh the food and enter the grams.
+`);
 }

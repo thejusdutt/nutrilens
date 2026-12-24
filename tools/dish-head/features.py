@@ -4,7 +4,7 @@ Same resizing as packages/image-preprocess (no antialiasing, on purpose: that is
 what the browser computes), one photo per run because the int8 model's quantisation
 depends on the batch. Checked against the JavaScript: cosine 0.9994 or better.
 
-Usage: python features.py <workdir>      writes <workdir>/feats/<worker>.npz
+Usage: python features.py <workdir> [--everyday]      writes <workdir>/feats/<worker>.npz
 """
 import glob, io, json, os, random, sys, time
 os.environ['OMP_NUM_THREADS'] = '1'
@@ -63,9 +63,10 @@ def work(k, todo, out):
     e, s, info = [], [], []; at = table = None; start = time.time()
     for n, (file, group, row, label, split) in enumerate(todo, 1):
         if at != (file, group):
-            table = pq.ParquetFile(file).read_row_group(group, columns=['image']); at = (file, group)
+            table = None if group is None else pq.ParquetFile(file).read_row_group(group, columns=['image']); at = (file, group)
         try:
-            a, b = prepare(fit(Image.open(io.BytesIO(table.slice(row, 1).to_pylist()[0]['image']['bytes']))))
+            source = file if group is None else io.BytesIO(table.slice(row, 1).to_pylist()[0]['image']['bytes'])
+            a, b = prepare(fit(Image.open(source)))
         except Exception as err:  # a handful of files are not images
             print('skip', file, row, err); continue
         v = clip.run(None, {'pixel_values': a})[0][0]
@@ -100,8 +101,47 @@ def plan(workdir):
     return shares
 
 
+def plan_everyday(workdir):
+    """Fruit, eggs, coffee and the like, which the dish collections lack: only photos of one food."""
+    by = {}
+    add = lambda label, item: by.setdefault(label, []).append(item)
+    for file in sorted(glob.glob(os.path.join(workdir, 'ds2/raw-food*.parquet'))):
+        p = pq.ParquetFile(file)
+        for g in range(p.num_row_groups):
+            for i, v in enumerate(p.read_row_group(g, columns=['label'])['label'].to_pylist()):
+                add(f'everyday/raw_{v}', (file, g, i))
+    names = {int(k): v.strip() for k, v in json.load(open(os.path.join(workdir, 'ds2/id2label.json'))).items()}
+    for file in sorted(glob.glob(os.path.join(workdir, 'ds2/FoodSeg103*.parquet'))):
+        p = pq.ParquetFile(file)
+        for g in range(p.num_row_groups):
+            for i, r in enumerate(p.read_row_group(g, columns=['label', 'classes_on_image']).to_pylist()):
+                if len(r['classes_on_image']) > 4:
+                    continue
+                area = np.bincount(np.asarray(Image.open(io.BytesIO(r['label']['bytes']))).ravel(), minlength=104)[1:]
+                if area.sum() and area.max() > .8 * area.sum():
+                    add(f'everyday/seg_{names[int(area.argmax()) + 1]}', (file, g, i))
+    for file in sorted(glob.glob(os.path.join(workdir, 'ds2/fast_food*'))):
+        add(f"everyday/fast_{os.path.basename(file).split('__')[2]}", (file, None, 0))
+    plates = json.load(open(os.path.join(workdir, 'n5k/meta.json')))
+    for dish, m in plates.items():
+        name, grams = max(m['ingr'], key=lambda x: x[1])
+        if m['split'] == 'train' and grams > .75 * m['mass']:
+            add(f'everyday/n5k_{name}', (os.path.join(workdir, 'n5k', dish + '.png'), None, 0))
+    classes = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data/dish-classes.json')))
+    todo = []
+    for label, rows in by.items():
+        if label.split('/')[1].lower().replace(' ', '_') not in classes:
+            continue
+        random.shuffle(rows); rows = rows[:90]
+        todo += [(*r, label, 'test' if i < len(rows) * .2 else 'train') for i, r in enumerate(rows)]
+    todo.sort(key=lambda t: (t[0], t[1] or 0)); print(len(todo), 'everyday photos', flush=True)
+    return [todo[k::WORKERS] for k in range(WORKERS)]
+
+
 if __name__ == '__main__':
     random.seed(1); out = os.path.join(sys.argv[1], 'feats'); os.makedirs(out, exist_ok=True)
-    procs = [Process(target=work, args=(k, share, out)) for k, share in enumerate(plan(sys.argv[1]))]
+    everyday = '--everyday' in sys.argv
+    shares = plan_everyday(sys.argv[1]) if everyday else plan(sys.argv[1])
+    procs = [Process(target=work, args=(f'e{k}' if everyday else k, share, out)) for k, share in enumerate(shares)]
     for p in procs: p.start()
     for p in procs: p.join()

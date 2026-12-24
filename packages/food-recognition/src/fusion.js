@@ -148,9 +148,9 @@ export class FoodRecognizer {
       // `baseTop` keeps the opinion in the vocabulary that region crops are named
       // in; splitting a plate weighs its regions against that one.
       result.baseTop = result.top;
-      const mixed = this.dishHead.mix(this.dishHead.probs(z.embedding, s.probs), result.all);
+      const named = this.dishHead.name(z.embedding, s.probs, result.all).slice(0, 8);
       const name = new Map(result.all.map((t) => [t.id, t.name]));
-      result.top = mixed.map((t) => ({ ...t, name: name.get(t.id) ?? t.id }));
+      result.top = named.map((t) => ({ ...t, name: name.get(t.id) ?? t.id }));
       result.uncertain = !result.isFood || result.top[0].prob < this.scorer.minConfidence;
     }
     delete result.all;

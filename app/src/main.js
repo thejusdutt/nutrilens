@@ -7,7 +7,7 @@ import { toRawImage, crop, ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { overlayMask, outlineMask } from '@nutrilens/food-segmentation';
 import { PortionEstimator, maskAreaInsideEllipse, MIN_PLATE_CONFIDENCE } from '@nutrilens/portion-estimator';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
-import { buildPlate, regionCrop, findCompanions, findMissedCompanions, GOES_WITH } from '@nutrilens/plate-analyzer';
+import { buildPlate, regionCrop, findCompanions, findMissedCompanions, mainFirst, GOES_WITH } from '@nutrilens/plate-analyzer';
 import { renderPlate, openAddDish, portionControl, REGION_COLORS } from './plate-ui.js';
 import { makeEntry, normalizeEntry, toCSV } from '@nutrilens/diary';
 import { saveMeal, listMeals, dateKey, exportBackup, restoreBackup } from './db.js';
@@ -332,7 +332,7 @@ async function startAnalysis(blob) {
     setSpinner('Identifying food…');
     const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(state.raw), whole: true });
     if (run !== analysisRun) return;
-    state.candidates = result.top.filter((t) => foodById(t.id));
+    state.candidates = mainFirst(result.top.filter((t) => foodById(t.id)));
     state.baseCandidates = (result.baseTop ?? result.top).filter((t) => foodById(t.id));
     state.isFood = result.isFood;
     $('nonfood-warning').hidden = result.isFood;

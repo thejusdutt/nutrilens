@@ -20,7 +20,34 @@ row, is [docs/MFP_PARITY.md](docs/MFP_PARITY.md).
 
 ![pipeline](docs/img/pipeline.svg)
 
+## What the camera can name
+
+Since December 2026 a trained layer (the *dish head*, 0.35 MB) names whole photos from about
+640 foods instead of 260. On 9,017 photos kept out of training, near-copies
+included ([DISH_HEAD.md](eval/results/DISH_HEAD.md)):
+
+| Photos | before, top-1 / top-5 | now, top-1 / top-5 |
+|---|---|---|
+| All | 32.4% / 37.5% | **77.6% / 93.8%** |
+| World dishes | 14.0% / 18.0% | **70.7% / 92.1%** |
+| Indian | 45.3% / 52.7% | **85.6% / 96.4%** |
+| Fruit, vegetables, everyday foods | 32.8% / 38.6% | **91.3% / 96.7%** |
+| Food-101 | 92.2% / 98.7% | 86.4% / 96.3% |
+
+"Before" is low mostly because the dish was not on the camera's list. The price is on
+Food-101: 101 dishes were easier to tell apart than 640. The five suggestions under a
+photo hold the right one 94% of the time, so a wrong name is usually one tap away.
+
+**Naming a dish is not weighing it.** On 150 canteen plates weighed on a scale, most of
+them several foods, calories from the photo are off by 59% on average
+([WEIGHED_PLATES.md](eval/results/WEIGHED_PLATES.md)). For numbers to rely on, weigh the
+food and enter the grams.
+
 ## Does the number match what a person sees?
+
+*The tables in this section were measured before the dish head and need the Wikimedia
+photos to repeat. On the 14 other photos the head names as many dishes (76%) and the
+mean calorie error goes from 9.0% to 4.5%.*
 
 That is the only question a food tracker is judged on, so it has its own
 benchmark: `npm run test:vision` runs the shipped pipeline end to end over 85
@@ -339,7 +366,7 @@ docs/                  research, architecture, models, datasets, testing, compat
 ## Tests & evaluation
 
 ```bash
-npm test                   # 351 unit tests across all packages (vitest), including:
+npm test                   # 389 unit tests across all packages (vitest), including:
                            #  · every per-100 g value traced back to the FNDDS CSVs
                            #  · every food × nutrient × 11 portion sizes recomputed
 npm run test:parity        # MyFitnessPal parity, feature by feature: 101 checks,

@@ -92,7 +92,29 @@ export const GOES_WITH = {
   // Plain chips, not "nachos" — in the database that is the loaded dish with cheese.
   guacamole: ['tortilla-chips'],
   nachos: ['guacamole'],
+  // Curries from the dish library, which the dish head can name as the main dish.
+  ...Object.fromEntries(['dal-makhani', 'mutton-curry', 'fish-curry', 'kadai-paneer', 'shahi-paneer', 'mutton-korma', 'vindaloo',
+    'mutton-handi', 'lamb-rogan-josh'].map((slug) => [`lib:${slug}`, ['plain-rice', 'naan', 'chapati']])),
 };
+
+/**
+ * Put the main dish first when a side came out on top.
+ *
+ * A photo of idli and vada with a big bowl of sambar can read "sambar" by a hair
+ * over either. But idli and vada both come with sambar, so their probabilities are
+ * votes for one plate: when the mains a side belongs to outweigh it together, the
+ * likeliest of them is the dish and the side will be found beside it.
+ * @template {{id:string, prob:number}} T
+ * @param {T[]} top candidates, most likely first
+ * @returns {T[]}
+ */
+export function mainFirst(top) {
+  const [first] = top;
+  if (!first) return top;
+  const mains = top.filter((t) => t !== first && GOES_WITH[t.id]?.includes(first.id));
+  if (mains.reduce((s, t) => s + t.prob, 0) <= first.prob) return top;
+  return [mains[0], ...top.filter((t) => t !== mains[0])];
+}
 
 /** Lowest quadrant probability at which a companion is logged. See the header. */
 export const COMPANION_MIN_PROB = 0.2;
