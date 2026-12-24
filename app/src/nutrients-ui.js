@@ -25,7 +25,7 @@ export function macroRow(n, color) {
   return el('div.macro-row', null,
     el('span', null, n.name),
     el('span.bar', null, el('span.fill', { style: `width:${pct}%;background:${color}` })),
-    el('span.val', null, `${atLeast(n.partial)}${n.value.toFixed(1)} ${n.unit}${pctText(n, '')}`));
+    el('span.val', null, `${atLeast(n.partial)}${n.value.toFixed(1)} ${n.unit}${pctText(n, ' DV')}`));
 }
 
 /** One micronutrient row. */

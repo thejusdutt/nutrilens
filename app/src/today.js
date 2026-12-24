@@ -35,6 +35,9 @@ let current = dateKey();
 let navigate = () => {};
 let startPhoto = () => {};
 let startBarcode = () => {};
+let startSettings = () => {};
+let takePhoto = () => {};
+let choosePhoto = () => {};
 
 export const diaryDate = () => current;
 export const setDiaryDate = (d) => { current = d; };
@@ -42,6 +45,7 @@ export function initTodayActions(actions) {
   navigate = actions.navigate;
   startPhoto = actions.startPhoto;
   startBarcode = actions.startBarcode;
+  ({ startSettings, takePhoto, choosePhoto } = actions);
 }
 
 /** Rebuild the whole screen for `current`. */
@@ -65,6 +69,7 @@ export async function renderToday() {
     dateNav(date),
     streakChip(st),
     caloriesCard(rem, totals, goal),
+    exampleGoalNote(goal),
     macrosCard(totals, goal),
     ...SLOTS.map((slot) => mealSection(slot, entries.filter((e) => (SLOTS.includes(e.slot) ? e.slot : 'snacks') === slot), date, perMeal?.[slot])),
     exerciseSection(exercise, day, burned, date),
@@ -146,6 +151,16 @@ function caloriesCard(rem, totals, goal) {
       mathCell('rem-food', rem.foodKcal, 'Food'),
       el('span.op', null, '+'),
       mathCell('rem-exercise', rem.exerciseKcal, 'Exercise'))));
+}
+
+/** Until someone enters their own details the goal is a stranger's, and has to say so. */
+function exampleGoalNote(goal) {
+  // Whoever changed a goal before this note existed has set one too.
+  const p = getProfile();
+  if (localStorage.getItem('profileSet') || p.customKcal || p.sex !== 'male' || p.age !== 30 || p.weightKg !== 70 || p.heightCm !== 170) return null;
+  return el('div.card.example-goal', { role: 'note' },
+    el('p', null, `${fmt.energy(goal.kcal)} is an example, for a man of 30 who weighs 70 kg. Yours may be quite different.`),
+    el('button.primary', { onclick: () => startSettings() }, 'Set your goal'));
 }
 
 const mathCell = (id, value, label) => el('div', null, el('b', { id }, fmt.kcal(value)), el('span', null, label));
@@ -433,7 +448,7 @@ const projectionText = (p) => (p.direction === 'maintain'
 
 // ---------------------------------------------------------------------------
 /** The add button: every way into the diary, in one place. */
-export function openAddMenu({ onPhoto = startPhoto } = {}) {
+export function openAddMenu() {
   const date = current;
   // The meal defaults to whatever fits the clock, the same guess the meal
   // sections make — nobody logging lunch at 13:00 should have to say so.
@@ -445,8 +460,9 @@ export function openAddMenu({ onPhoto = startPhoto } = {}) {
   openSheet({
     title: 'Add to diary',
     body: el('div.add-menu', null,
-      el('button', { id: 'add-search', onclick: () => handoff(() => openLogFood({ date, slot, onPhoto: () => onPhoto({ date, slot }) })) }, iconEl('search'), ' Search foods'),
-      el('button', { id: 'add-photo', onclick: () => handoff(() => onPhoto({ date, slot })) }, iconEl('camera'), ' Photograph a meal'),
+      el('button', { id: 'add-search', onclick: () => handoff(() => openLogFood({ date, slot, onPhoto: () => startPhoto({ date, slot }) })) }, iconEl('search'), ' Search foods'),
+      el('button', { id: 'add-photo', onclick: () => handoff(() => takePhoto({ date, slot })) }, iconEl('camera'), ' Take a photo'),
+      el('button', { id: 'add-gallery', onclick: () => handoff(() => choosePhoto({ date, slot })) }, iconEl('image'), ' Choose a photo'),
       el('button', { id: 'add-barcode', onclick: () => handoff(() => startBarcode({ date, slot })) }, iconEl('barcode'), ' Scan a barcode'),
       el('button', { id: 'add-quick', onclick: () => handoff(() => openQuickAdd({ date, slot })) }, iconEl('quick'), ' Quick add calories'),
       el('button', { id: 'add-exercise', onclick: () => handoff(() => openExerciseSheet({ date })) }, iconEl('exercise'), ' Log exercise'),

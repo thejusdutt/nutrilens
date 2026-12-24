@@ -129,13 +129,34 @@ async function phone(name, device, { ios = false, breakThreads = false } = {}) {
   await analysed();
   await layout('result');
   const kcal = await page.$eval('#kcal-value', (n) => Number(n.textContent.replace(/\D/g, '')));
-  await page.evaluate(() => document.getElementById('btn-save').scrollIntoView({ block: 'center' }));
+  const bar = await page.$eval('#btn-save', (n) => n.getBoundingClientRect().bottom <= innerHeight);
+  check('the save button is on screen without scrolling', bar);
   await page.tap('#btn-save');
   await settle();
-  await page.tap('.tab-btn[data-view="diary"]');
-  await settle();
+  check('saving a photo goes to the diary', await page.$eval('#view-diary', (n) => !n.hidden));
   const logged = await page.$$eval('.de-kcal', (n) => n.map((x) => Number(x.textContent.replace(/\D/g, ''))));
   check('a photo is analysed and lands in the diary', kcal > 0 && logged[0] === kcal, { kcal, logged });
+  await page.tap('.toast-action');
+  await settle();
+  check('and can be undone', await page.$$eval('.de-kcal', (n) => n.length) === 0);
+
+  await page.tap('.tab-btn[data-view="nutrition"]');
+  await settle();
+  await page.goBack();
+  await settle();
+  check('Back returns to the diary', await page.$eval('#view-diary', (n) => !n.hidden));
+
+  // What one tap logs has to be a serving somebody would recognise.
+  await page.tap('#btn-add');
+  await settle();
+  await page.tap('#add-search');
+  await page.waitForSelector('.logfood input[type=search]');
+  for (const [query, want] of [['banana', '1 banana'], ['2 eggs', '2 × 1 egg'], ['150g rice', '150 g']]) {
+    await page.$eval('.logfood input[type=search]', (n, q) => { n.value = q; n.dispatchEvent(new Event('input')); }, query);
+    await settle();
+    const row = await page.$eval('.food-row .muted', (n) => n.textContent);
+    check(`searching "${query}" offers ${want}`, row === want, row);
+  }
   check('no script errors', !errors.length, errors);
   await context.close();
 }

@@ -111,7 +111,7 @@ export const enterKey = (fn) => (event) => {
 /**
  * Open a bottom sheet. Each depth gets a history entry, so Android Back closes
  * one nested sheet at a time before it navigates away from the current view.
- * @param {{title:string, body:Node, actions?:Node, onClose?:Function}} spec
+ * @param {{title:string, body:Node, actions?:Node, focus?:HTMLElement, onClose?:Function}} spec
  */
 export function openSheet(spec) {
   sheetStack.push({ ...spec, opener: document.activeElement, id: `sheet-title-${++sheetId}` });
@@ -184,7 +184,7 @@ function renderSheet() {
         spec.actions ?? el('span.sheet-spacer')),
       el('div.sheet-body', null, spec.body)),
   );
-  queueMicrotask(() => focusSheet(spec.lastFocus));
+  queueMicrotask(() => focusSheet(spec.lastFocus ?? spec.focus));
 }
 
 addEventListener('keydown', (event) => {

@@ -272,6 +272,11 @@ biryani vs. pulao); see the per-class table in the report.
   are summed from an ingredient recipe over USDA measurements, and the error of that is
   published per nutrient ([MICROS_ACCURACY.md](eval/results/MICROS_ACCURACY.md)). Nothing
   calls a model at runtime.
+- **Quick to open** — the diary is on screen after 0.14 MB: 1.6 s on a slow 4G connection
+  and 2.7 s on 3G (Chrome, throttled network and CPU). The full food list and the offline
+  copy load behind it.
+- **Search that takes a sentence** — "2 eggs", "150g rice", "anda", "dahi"; one tap logs a
+  serving a person would recognise.
 - **Honest totals** — when a logged food has no figure for a nutrient (a barcode label, a
   quick add), the day's total is marked "≥" and the foods are named, instead of counting
   the gap as zero.
@@ -318,7 +323,7 @@ required for camera + service worker.
 ### Install as an app
 
 Open the site in Chrome/Edge (desktop or Android) → "Install NutriLens".
-First analysis downloads the models with a progress bar (~90 MB, cached
+First analysis downloads the models with a progress bar (~75 MB for the first photo, ~90 MB in all, cached
 permanently); Settings → *Download all models* prefetches everything explicitly.
 The barcode table (~4 MB) downloads in the background on the first visit.
 After that: fully offline.
@@ -365,7 +370,7 @@ docs/                  research, architecture, models, datasets, testing, compat
 ## Tests & evaluation
 
 ```bash
-npm test                   # 393 unit tests across all packages (vitest), including:
+npm test                   # 421 unit tests across all packages (vitest), including:
                            #  · every per-100 g value traced back to the FNDDS CSVs
                            #  · every food × nutrient × 11 portion sizes recomputed
 npm run test:parity        # MyFitnessPal parity, feature by feature: 101 checks,

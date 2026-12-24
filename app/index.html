@@ -70,12 +70,13 @@
       <div id="drop-zone" class="drop-zone" aria-label="Add a food photo: drop, paste, browse or use the camera">
         <div class="drop-inner">
           <div class="drop-emoji" aria-hidden="true"></div>
-          <p class="drop-title">Snap or drop a food photo</p>
+          <p class="drop-title">Add a photo of your meal</p>
           <p class="drop-sub">Recognition runs on this device — no photo ever leaves it.</p>
           <div class="drop-actions">
-            <button id="btn-camera" class="primary"><span class="i" data-icon="camera"></span> Camera</button>
-            <button id="btn-browse"><span class="i" data-icon="image"></span> Choose a file</button>
+            <button id="btn-camera" class="primary"><span class="i" data-icon="camera"></span> Take a photo</button>
+            <button id="btn-browse"><span class="i" data-icon="image"></span> Choose a photo</button>
           </div>
+          <p id="first-photo-note" class="muted tiny" hidden>Your first photo downloads the recognition model: about 75 MB, once. Better on Wi-Fi. After that, photos work with no connection.</p>
         </div>
         <input id="file-input" type="file" accept="image/*" hidden />
       </div>
@@ -119,9 +120,10 @@
           <div class="photo-stack">
             <canvas id="photo-canvas"></canvas>
             <canvas id="overlay-canvas"></canvas>
-            <div id="analyze-spinner" class="spinner-overlay" role="status" aria-live="polite"><div class="spinner"></div><p id="spinner-text">Loading models…</p></div>
+            <div id="analyze-spinner" class="spinner-overlay" role="status" aria-live="polite"><div class="spinner"></div><p id="spinner-text">Getting ready…</p><progress id="spinner-progress" max="1" value="0" hidden></progress></div>
           </div>
-          <p class="photo-hint">Tap a dish in the photo to re-analyze that spot.</p>
+          <p id="photo-hint" class="photo-hint">Tap a dish in the photo to look at just that spot.</p>
+          <p id="sides-status" class="sides-status" role="status" aria-live="polite" hidden></p>
         </div>
         <div class="result-pane">
           <div id="nonfood-warning" class="warning" role="alert" hidden>This does not look like food. Pick one of the guesses below, or search for it.</div>
@@ -130,6 +132,7 @@
               <div>
                 <span id="plate-kcal" class="plate-kcal">0</span><span class="plate-kcal-unit">kcal</span>
                 <span id="meal-count" class="plate-count"></span>
+                <p class="muted tiny">Estimate from typical servings. Check each portion.</p>
               </div>
               <div id="plate-macros" class="plate-macros"></div>
             </div>
@@ -142,7 +145,7 @@
           </div>
           <div id="candidates" class="candidates"></div>
           <div class="correction" id="correction">
-            <input id="search-input" type="search" placeholder="Wrong? Search any food…" autocomplete="off" />
+            <input id="search-input" type="search" placeholder="Wrong? Search any food…" aria-label="Search for the right food" autocomplete="off" />
             <div id="search-results" class="search-results" hidden></div>
           </div>
           <!-- Opt-in. A photo is read as one dish by default; splitting it into
@@ -151,7 +154,6 @@
           <div id="plate-offer" class="plate-offer">
             <button id="btn-split-plate" class="ghost">⊞ More than one dish? Split the plate</button>
           </div>
-          <p id="sides-status" class="muted tiny" role="status" aria-live="polite" hidden></p>
           <div id="portion-card" class="card" hidden>
             <div class="card-head">
               <h3>Portion</h3>
@@ -175,15 +177,17 @@
               <summary>Vitamins &amp; minerals</summary>
               <div id="micro-table" class="micro-table"></div>
             </details>
-            <div class="save-row">
-              <select id="save-slot" aria-label="Meal">
-                <option value="breakfast">Breakfast</option>
-                <option value="lunch">Lunch</option>
-                <option value="dinner">Dinner</option>
-                <option value="snacks">Snacks</option>
-              </select>
-              <button id="btn-save" class="primary">Add to diary</button>
-            </div>
+          </div>
+          <!-- Outside the card, so it can stay on screen while the result is longer than it. -->
+          <div class="save-row save-bar">
+            <span id="save-kcal" class="save-kcal" aria-hidden="true"></span>
+            <select id="save-slot" aria-label="Meal">
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch">Lunch</option>
+              <option value="dinner">Dinner</option>
+              <option value="snacks">Snacks</option>
+            </select>
+            <button id="btn-save" class="primary">Add to diary</button>
           </div>
         </div>
       </div>
@@ -290,8 +294,8 @@
       </details>
 
       <details class="card">
-        <summary><h3>Offline models</h3></summary>
-        <p class="muted">Download the recognition models once to use photo analysis with no network (~90 MB). The download starts only when you press the button.</p>
+        <summary><h3>Photos without a connection</h3></summary>
+        <p class="muted">Download the recognition models once (~90 MB) and photos work with no connection. The download starts only when you press the button.</p>
         <button id="btn-prefetch" class="primary"><span class="i" data-icon="download"></span> Download all models</button>
         <progress id="prefetch-progress" max="1" value="0" hidden></progress>
         <p id="barcode-db-status" class="muted tiny" role="status" aria-live="polite"></p>

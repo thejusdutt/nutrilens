@@ -10,7 +10,7 @@ import { NutritionEngine } from '@nutrilens/nutrition-engine';
 import { buildPlate, regionCrop, findCompanions, findMissedCompanions, mainFirst, GOES_WITH } from '@nutrilens/plate-analyzer';
 import { renderPlate, openAddDish, portionControl, REGION_COLORS } from './plate-ui.js';
 import { makeEntry, normalizeEntry, toCSV } from '@nutrilens/diary';
-import { saveMeal, listMeals, dateKey, exportBackup, restoreBackup } from './db.js';
+import { saveMeal, deleteMeals, listMeals, dateKey, exportBackup, restoreBackup } from './db.js';
 import {
   getProfile, setProfile, dailyGoal, suggestSlot, macroPctSum, macroKcal, mealWord, mealName, mealGoals,
   ACTIVITY, RATE,
@@ -21,7 +21,7 @@ import {
   EU, WU, HU, toEnergyUnit, fromEnergyUnit, toWeightUnit, fromWeightUnit, toHeightUnit, fromHeightUnit,
 } from './ui.js';
 import {
-  initFoods, food as foodById, search as searchFoods, nutrients as nutrientsFor, nutrientMeta,
+  initFoods, addWideFoods, food as foodById, search as searchFoods, nutrients as nutrientsFor, nutrientMeta,
 } from './foods.js';
 import { fillNutritionCard } from './nutrients-ui.js';
 import { renderToday, diaryDate, setDiaryDate, openAddMenu, initTodayActions } from './today.js';
@@ -68,22 +68,32 @@ updateOffline();
 
 /** Save the app itself for offline use. Does nothing once that has worked. */
 const registerApp = () => (import.meta.env.DEV ? undefined : navigator.serviceWorker?.register('/sw.js'));
-registerApp()?.catch((err) => console.warn('app not saved for offline use', err));
 
 // ---------------------------------------------------------------------------
-// Nutrition data (small JSONs, loaded eagerly)
+// Nutrition data
 // ---------------------------------------------------------------------------
+const json = (url, options) => fetch(url, options).then((r) => (r.ok ? r.json() : null));
 let engine = null;
 const dataReady = (async () => {
   const db = await fetch('/data/nutrition-db.json').then((r) => r.json());
   engine = new NutritionEngine(db);
-  // The wider dish library is a separate file so the USDA core stays small and
-  // its provenance stays clean. Missing or unreadable is survivable — the app
-  // just falls back to the USDA set.
-  const lib = await fetch('/data/nutrition-library.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const usda = await fetch('/data/usda-foods.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  await initFoods(engine, lib, usda);
+  await initFoods(engine);
 })();
+
+/**
+ * The dish library and the full USDA table: 0.9 MB, which is five seconds on a
+ * slow phone connection. The diary does not need them, so it does not wait; search
+ * fills in when they arrive and photo analysis waits for them. Missing or
+ * unreadable is survivable: the app falls back to the core set.
+ */
+const allFoodsReady = dataReady.then(async () => {
+  const [lib, usda] = await Promise.all(['/data/nutrition-library.json', '/data/usda-foods.json']
+    .map((url) => json(url, { priority: 'low' }).catch(() => null)));
+  addWideFoods(lib, usda);
+  emit('foods');
+});
+// Saving the app downloads all of it again, so it waits for its turn on the line.
+allFoodsReady.catch(() => {}).then(registerApp).catch((err) => console.warn('app not saved for offline use', err));
 
 // ---------------------------------------------------------------------------
 // Worker RPC
@@ -97,7 +107,7 @@ const pending = new Map();
 
 /** A worker error in words the user can act on: a missing model names only a file. */
 const workerError = (m) => Object.assign(new Error(m.unavailable
-  ? 'This needs a model that is not on this device yet. Go online once, then use Settings → Offline models → Download all models.'
+  ? 'This needs a model that is not on this device yet. Go online once, then use Settings → Photos without a connection → Download all models.'
   : m.message), { unavailable: m.unavailable });
 
 /** Start the model worker, and once more on a single thread if threads are what failed. */
@@ -135,11 +145,13 @@ function startWorker() {
       const m = e.data;
       if (m.type === 'progress') {
         const pct = m.total ? (m.loaded / m.total) : 0;
-        setModelStatus(`Downloading ${m.label}… ${(m.loaded / 1e6).toFixed(1)} / ${(m.total / 1e6).toFixed(1)} MB`, pct);
-        setSpinner(`Downloading ${m.label}…`);
+        const text = `Downloading ${m.label}, once: ${(m.loaded / 1e6).toFixed(0)} of ${(m.total / 1e6).toFixed(0)} MB`;
+        setModelStatus(text, pct);
+        setSpinner(text, pct);
       } else if (m.type === 'ready') {
         setModelStatus(null);
         started = true;
+        checkPhotosReady();
         resolve();
       } else if (m.type === 'sam-encoding') {
         setSpinner('Measuring portion…');
@@ -181,8 +193,10 @@ function setModelStatus(text, pct) {
   node.hidden = false;
   fill(node, el('div', null, text), pct != null && el('progress', { max: 1, value: pct }));
 }
-function setSpinner(text) {
+function setSpinner(text, progress = null) {
   const busy = text != null;
+  $('spinner-progress').hidden = progress == null;
+  if (progress != null) $('spinner-progress').value = progress;
   $('view-analyze').setAttribute('aria-busy', String(busy));
   if (!busy) { $('analyze-spinner').hidden = true; return; }
   $('spinner-text').textContent = text;
@@ -221,7 +235,7 @@ async function openCamera() {
   } catch {
     // iOS ignores the click below when the permission question took too long to
     // answer, so say what to do as well.
-    toast('No camera access. Use “Choose a file” to take or pick a photo.', { ms: 5000 });
+    toast('No camera access. Use “Choose a photo” instead.', { ms: 5000 });
     $('file-input').setAttribute('capture', 'environment');
     $('file-input').click();
     $('file-input').removeAttribute('capture');
@@ -261,6 +275,8 @@ const state = {
 };
 
 let pendingPhotoContext = null;
+/** Date and meal of the photo on screen, so trying again keeps them. */
+let pendingSave = null;
 
 function beginPhotoFlow(context = {}) {
   pendingPhotoContext = {
@@ -297,7 +313,9 @@ async function startAnalysis(blob) {
   pendingPhotoContext = null;
   await goTo('analyze', { history: view() === 'camera' ? 'replace' : 'push' });
   resetResultUI();
+  state.candidates = [];
   state.saveDate = context.date;
+  pendingSave = context;
   $('save-slot').value = context.slot;
   setSpinner('Preparing photo…');
   let raw;
@@ -307,6 +325,7 @@ async function startAnalysis(blob) {
     if (run !== analysisRun) return;
     console.warn('photo could not be decoded', err);
     state.raw = null;
+    $('correction').hidden = true; $('plate-offer').hidden = true;
     for (const id of ['photo-canvas', 'overlay-canvas']) $(id).width = $(id).height = 0;
     setSpinner(null);
     showError('This browser cannot open that photo. iPhone HEIC photos often fail outside Safari: use a JPEG or PNG, or take the picture with the Camera button.');
@@ -327,8 +346,8 @@ async function startAnalysis(blob) {
   state.imageEncoded = false;
   drawPhoto();
   try {
-    setSpinner('Loading models…');
-    await Promise.all([ensureWorker(), dataReady]);
+    setSpinner('Getting ready…');
+    await Promise.all([ensureWorker(), allFoodsReady]);
     setSpinner('Identifying food…');
     const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(state.raw), whole: true });
     if (run !== analysisRun) return;
@@ -353,7 +372,7 @@ async function startAnalysis(blob) {
   } catch (err) {
     if (run !== analysisRun) return;
     setSpinner(null);
-    showError(`Analysis failed: ${err.message}`);
+    showError(err.unavailable ? err.message : `Analysis failed: ${err.message}`, () => { pendingPhotoContext = pendingSave; startAnalysis(blob); });
     console.error(err);
   }
 }
@@ -416,10 +435,12 @@ async function addSideDishes(run) {
   }
 }
 
-function showError(text) {
+/** @param {string} text @param {(() => void)|null} [retry] offered as a button when trying again can help */
+function showError(text, retry = null) {
   const node = $('nonfood-warning');
-  node.textContent = text;
+  fill(node, text, retry && el('button.wide', { onclick: retry }, 'Try again'));
   node.hidden = false;
+  if (!state.candidates.length) $('photo-hint').hidden = true; // nothing to tap for yet
 }
 
 function resetResultUI() {
@@ -437,7 +458,8 @@ function resetResultUI() {
   // Offered again for the new photo; hidden while there is no result to split.
   $('plate-offer').hidden = true;
   $('btn-split-plate').disabled = false;
-  $('btn-save').textContent = 'Add to diary';
+  $('btn-save').disabled = false;
+  $('photo-hint').hidden = false;
   state.meal = null;
   const octx = $('overlay-canvas').getContext('2d');
   octx.clearRect(0, 0, octx.canvas.width, octx.canvas.height);
@@ -453,14 +475,24 @@ function drawPhoto() {
 }
 
 function renderCandidates() {
-  fill($('candidates'), state.candidates.slice(0, 5).map((c) => el('button', {
+  // Guesses under 3% are noise, but always leave an alternative to tap.
+  const shown = state.candidates.slice(0, 5).filter((c, i) => i < 2 || c.prob >= 0.03 || c.id === state.selectedId);
+  fill($('candidates'), shown.map((c) => el('button', {
     class: `candidate${c.id === state.selectedId ? ' selected' : ''}`,
     'aria-pressed': c.id === state.selectedId,
-    onclick: () => selectFood(c.id),
+    onclick: () => chooseMain(c.id),
   },
   el('b', null, foodById(c.id)?.name ?? c.name),
   el('span.pct', null, `${(c.prob * 100).toFixed(0)}%`),
   el('span.conf-track', null, el('span.conf-fill', { style: `width:${Math.min(100, c.prob * 100)}%` })))));
+}
+
+/** The user says which dish it is: price it, and look for the sides that dish comes with. */
+async function chooseMain(id) {
+  if (id === state.selectedId) return;
+  const run = ++analysisRun;
+  await selectFood(id);
+  await addSideDishes(run);
 }
 
 async function selectFood(id, { point = null } = {}) {
@@ -682,7 +714,7 @@ function renderPortion() {
     methodTag.className = 'tag warn';
     $('portion-note').textContent = p.failed
       ? `Could not measure this one, so it is a typical serving. ${p.failed}`
-      : 'No plate found for scale — showing a typical serving. Adjust to match your portion.';
+      : 'This is a typical serving, not measured from the photo. Adjust it to what you had.';
   }
   const item = { id: state.selectedId, grams: currentGrams() };
   fill($('single-portion-control'), portionControl(item, foodById(state.selectedId), (_changed, unit) => {
@@ -714,11 +746,12 @@ function renderNutritionCard() {
   const conf = state.candidates.find((c) => c.id === id)?.prob ?? 1;
   const level = confidenceLevel(conf);
   const kcal = r.nutrients.kcal;
+  $('save-kcal').textContent = kcal ? fmt.energy(kcal.value) : '';
   const nodes = CARD_NODES();
   nodes.title.textContent = 'Nutrition';
   fillNutritionCard(nodes, r.nutrients, {
     kcalRange: kcal && !manual && kcal.low !== kcal.high ? `(${fmt.kcal(kcal.low)}–${fmt.kcal(kcal.high)})` : '',
-    confText: state.candidates[0]?.sources?.manual ? 'manual' : `${level} confidence · ${(conf * 100).toFixed(0)}%`,
+    confText: state.candidates[0]?.sources?.manual ? 'your choice' : `${level} dish match · ${(conf * 100).toFixed(0)}%`,
     confWarn: confidenceNeedsReview(conf),
   });
 }
@@ -745,8 +778,8 @@ async function analyzeWholePlate({ auto = false } = {}) {
   const btn = $('btn-whole-plate');
   btn.disabled = true;
   try {
-    setSpinner('Loading models…');
-    await Promise.all([ensureWorker(), dataReady]);
+    setSpinner('Getting ready…');
+    await Promise.all([ensureWorker(), allFoodsReady]);
     setSpinner('Scanning the whole plate…');
     const detectPlate = !state.imageEncoded;
     const m = await rpcImage({
@@ -780,7 +813,15 @@ async function analyzeWholePlate({ auto = false } = {}) {
       }
       return;
     }
+    const before = state.meal;
     state.meal = { items };
+    if (before) {
+      toast(`Scanned again: ${items.length} item${items.length > 1 ? 's' : ''}`, {
+        ms: 8000,
+        action: 'Undo',
+        onAction: () => { state.meal = before; showMealCard(); },
+      });
+    }
     // The rescan button now lives inside the plate card as a secondary action,
     // so it stays available: a bad scan is exactly when you want to retry.
     btn.disabled = false;
@@ -886,6 +927,7 @@ function renderMealNutrition() {
   // The summary carries the number people came for, above the detail. It
   // updates on every portion tap, so it has to be cheap to redraw.
   $('plate-kcal').textContent = fmt.kcal(v('kcal'));
+  $('save-kcal').textContent = fmt.energy(v('kcal'));
   document.querySelector('.plate-kcal-unit').textContent = EU();
   $('meal-count').textContent = `${meal.items.length} item${meal.items.length > 1 ? 's' : ''}`;
   const macros = [['Protein', 'protein'], ['Carbs', 'carbs'], ['Fat', 'fat']];
@@ -900,9 +942,17 @@ function renderMealNutrition() {
 // ---------------------------------------------------------------------------
 // Save the photo analysis into the diary
 // ---------------------------------------------------------------------------
-$('btn-save').onclick = async () => {
+$('btn-save').onclick = () => savePhoto().catch((err) => {
+  console.error(err);
+  $('btn-save').disabled = false;
+  toast(`Could not save: ${err.message}`, { ms: 6000 });
+});
+
+async function savePhoto() {
   // A side-dish check still in flight must not swap the card after this.
   analysisRun++;
+  $('btn-save').disabled = true; // a second tap would log it all again
+  const ids = [];
   const thumb = await makeThumb(state.raw);
   const slot = $('save-slot').value;
   const date = state.saveDate ?? diaryDate();
@@ -912,31 +962,34 @@ $('btn-save').onclick = async () => {
     for (const [i, it] of state.meal.items.entries()) {
       const f = foodById(it.id);
       const r = nutrientsFor(f, it.grams);
-      await saveMeal(makeEntry({
+      ids.push(await saveMeal(makeEntry({
         foodId: it.id, foodName: f.name, brand: f.brand, date, slot,
-        servingLabel: 'measured portion', servingGrams: it.grams, servings: 1,
+        servingLabel: 'estimated portion', servingGrams: it.grams, servings: 1,
         nutrients: r.nutrients, source: 'photo', thumb: i === 0 ? thumb : null, ts: Date.now() + i,
-      }));
+      })));
     }
-    toast(`${state.meal.items.length} items added to ${mealWord(slot)}`);
   } else {
     const id = state.selectedId;
     const grams = currentGrams();
     const f = foodById(id);
     const r = nutrientsFor(f, grams);
-    await saveMeal(makeEntry({
+    ids.push(await saveMeal(makeEntry({
       foodId: id, foodName: f.name, brand: f.brand, date, slot,
-      servingLabel: state.servingLabel ?? 'measured portion', servingGrams: grams, servings: 1,
+      servingLabel: state.servingLabel ?? (state.portion?.method === 'plate-scale' ? 'measured portion' : 'estimated portion'), servingGrams: grams, servings: 1,
       nutrients: r.nutrients, source: 'photo', thumb, ts: Date.now(),
-    }));
-    toast(`${f.name} added to ${mealWord(slot)}`);
+    })));
   }
-  state.saveDate = date;
+  const what = state.meal ? `${ids.length} items` : foodById(state.selectedId).name;
+  discardAnalysis();
+  setDiaryDate(date);
   emit('diary', { date });
-  $('btn-save').textContent = 'Added';
-  setTimeout(() => { $('btn-save').textContent = 'Add to diary'; }, 1600);
-  renderRecent();
-};
+  await goTo('diary', { history: 'replace' });
+  toast(`${what} added to ${mealWord(slot)}`, {
+    ms: 6000,
+    action: 'Undo',
+    onAction: async () => { await deleteMeals(ids); emit('diary', { date }); },
+  });
+}
 
 function makeThumb(raw) {
   const c = document.createElement('canvas');
@@ -1070,6 +1123,7 @@ function renderGoalSummary() {
 }
 
 function saveProfileForm() {
+  localStorage.setItem('profileSet', '1');
   const num = (id) => (($(id).value ?? '') === '' ? null : Number($(id).value));
   // Typed in the shown units; stored metric and in kcal.
   const kg = (id) => (num(id) == null ? null : Math.round(fromWeightUnit(num(id)) * 100) / 100);
@@ -1212,7 +1266,7 @@ async function exportDiary() {
 $('btn-export').onclick = exportDiary;
 $('more-export').onclick = exportDiary;
 
-const BACKUP_PREFS = ['theme', 'plateCm', 'profile', 'fasting', 'routines'];
+const BACKUP_PREFS = ['profileSet', 'theme', 'plateCm', 'profile', 'fasting', 'routines'];
 $('btn-backup').onclick = async () => {
   try {
     const preferences = Object.fromEntries(BACKUP_PREFS.map((key) => [key, localStorage.getItem(key)]));
@@ -1313,7 +1367,7 @@ const saveBarcodes = () => {
   warmBarcodeDb().catch(() => {});
   replaceRetiredModels().catch(() => {}); // the next visit tries again
 };
-dataReady.then(() => (globalThis.requestIdleCallback ?? setTimeout)(saveBarcodes));
+allFoodsReady.then(() => (globalThis.requestIdleCallback ?? setTimeout)(saveBarcodes));
 // An update has just taken over, and may have brought a new table.
 navigator.serviceWorker?.addEventListener('controllerchange', saveBarcodes);
 // Whatever the first visit could not download gets another chance.
@@ -1361,8 +1415,18 @@ const RENDERERS = {
 
 /** Start the models while the photo is being taken, if they are on this device already. */
 async function warmUp() {
-  if (await modelsSaved([MODELS.recognizer]).catch(() => false)) ensureWorker().catch(() => {});
+  if (await checkPhotosReady()) ensureWorker().catch(() => {});
 }
+
+/** Is the recognition model on this device? Kept as a plain flag because a camera
+ *  or file picker has to open within the tap that asked for it. */
+let photosReady = false;
+async function checkPhotosReady() {
+  photosReady = await modelsSaved([MODELS.recognizer]).catch(() => false);
+  $('first-photo-note').hidden = photosReady;
+  return photosReady;
+}
+checkPhotosReady();
 
 async function goTo(name, { history: historyMode = 'push' } = {}) {
   if (name === 'home' || name === 'camera') warmUp();
@@ -1375,11 +1439,17 @@ async function goTo(name, { history: historyMode = 'push' } = {}) {
 }
 
 for (const btn of document.querySelectorAll('.tab-btn')) {
-  btn.onclick = () => goTo(btn.dataset.view, { history: 'replace' });
+  // Leaving the diary adds a step back to it; moving between the others does not,
+  // so Android's Back button returns to the diary instead of leaving the app.
+  btn.onclick = () => goTo(btn.dataset.view, { history: view() === 'diary' && btn.dataset.view !== 'diary' ? 'push' : 'replace' });
 }
 initTodayActions({
   navigate: goTo,
   startPhoto: beginPhotoFlow,
+  startSettings: () => goTo('settings'),
+  // Straight to the camera or the gallery, once there is no download to explain first.
+  takePhoto: (context) => { if (photosReady) { pendingPhotoContext = context; openCamera(); } else beginPhotoFlow(context); },
+  choosePhoto: (context) => { if (photosReady) { pendingPhotoContext = context; $('file-input').click(); } else beginPhotoFlow(context); },
   startBarcode: openBarcodeScanner,
 });
 

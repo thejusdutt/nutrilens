@@ -12,12 +12,16 @@
  */
 import { makeEntry, rankRecent, rankFrequent, normalizeEntry, shiftDate, SLOTS } from '@nutrilens/diary';
 import { SLOT_LABEL, mealWord } from './goals.js';
-import { $, el, fill, fmt, EU, fromEnergyUnit, toEnergyUnit, openSheet, closeSheet, toast, emit, MACRO_COLORS } from './ui.js';
-import { food as foodById, search as searchFoods, servingsFor, nutrients, kcalFor, listMyFoods, listMyMeals, listMyRecipes, upsertCustomFood, upsertSavedMeal, per100gFromLabel, nutrientMeta } from './foods.js';
+import { $, el, fill, fmt, EU, fromEnergyUnit, toEnergyUnit, openSheet, closeSheet, toast, emit, on, MACRO_COLORS } from './ui.js';
+import { food as foodById, search as searchFoods, servingsFor, nutrients, kcalFor, listMyFoods, listMyMeals, listMyRecipes, upsertCustomFood, upsertSavedMeal, per100gFromLabel, nutrientMeta, allFoodsLoaded } from './foods.js';
 import { saveMeal, listMeals, dateKey, updateMeal } from './db.js';
 import { macroRow, macroSummary, microDetails } from './nutrients-ui.js';
 import { openBarcodeScanner } from './barcode-scan.js';
 import { iconEl } from './icons.js';
+
+/** "1 banana", "2 × 1 egg", "150 g". */
+const amountText = ({ label, servings = 1 }) => (label === '1 g' ? `${fmt.amount(servings)} g`
+  : servings === 1 ? label : `${fmt.servings(servings)} × ${label}`);
 
 /** Remembered serving choice per food, so repeat logging is one tap. */
 const lastServing = new Map();
@@ -40,9 +44,11 @@ export async function openLogFood({ date, slot, onPhoto }) {
   const history = (await listMeals(600)).map(normalizeEntry);
 
   const results = el('div.food-results');
+  let body = null;
   const searchInput = el('input', {
     type: 'search', placeholder: 'Search foods, brands, your recipes…',
     autocomplete: 'off', enterkeyhint: 'search',
+    'aria-label': 'Search foods',
     oninput: (e) => { state.query = e.target.value; render(); },
   });
 
@@ -62,6 +68,8 @@ export async function openLogFood({ date, slot, onPhoto }) {
       btn.setAttribute('aria-selected', on);
       btn.classList.toggle('active', on);
     }
+    // While searching, the results need the room the keyboard leaves.
+    body?.classList.toggle('searching', state.query.trim().length > 0);
     const rows = rowsFor(state, history);
     fill(results, rows.length ? rows : el('p.muted.empty', null, emptyText(state)));
   }
@@ -72,7 +80,7 @@ export async function openLogFood({ date, slot, onPhoto }) {
   function emptyText(s) {
     if (s.tab === 'all') {
       return s.query.trim().length >= 2
-        ? `No food matches “${s.query.trim()}”. Try fewer words, scan a barcode, or create the food.`
+        ? !allFoodsLoaded ? 'Still loading the full food list…' : `No food matches “${s.query.trim()}”. Try fewer words, scan a barcode, or create the food.`
         : 'Search the food database, or pick something you have logged before.';
     }
     return {
@@ -108,12 +116,14 @@ export async function openLogFood({ date, slot, onPhoto }) {
   function foodRow(hit, s) {
     const f = foodById(hit.id);
     if (!f) return null;
-    const choice = lastServing.get(hit.id) ?? servingsFor(f)[0];
+    const usual = lastServing.get(hit.id) ?? servingsFor(f)[0];
+    const choice = hit.grams ? { label: '1 g', grams: 1, servings: hit.grams } : hit.count ? { ...usual, servings: hit.count } : usual;
     const kcal = kcalFor(f, choice.grams * (choice.servings ?? 1));
     return el('div.food-row', null,
-      el('button.fr-main', { onclick: () => log(hit.id, { slot: s.slot }) },
+      el('button.fr-main', { onclick: () => log(hit.id, hit.grams || hit.count
+        ? { slot: s.slot, servingLabel: choice.label, servingGrams: choice.grams, servings: choice.servings } : { slot: s.slot }) },
         el('b', null, f.name),
-        el('span.muted', null, [f.brand, `${fmt.servings(choice.servings ?? 1)} × ${choice.label}`].filter(Boolean).join(' · '))),
+        el('span.muted', null, [f.brand, amountText(choice)].filter(Boolean).join(' · '))),
       el('span.fr-kcal', null, `${fmt.energy(kcal)}`),
       el('button.fr-add', {
         title: 'Log this serving', 'aria-label': `Quick log ${f.name}`,
@@ -165,10 +175,13 @@ export async function openLogFood({ date, slot, onPhoto }) {
   });
 
   render();
+  // The full food list may arrive while someone is already typing.
+  const stop = on('foods', () => { if (results.isConnected) render(); else stop(); });
 
   openSheet({
     title: 'Add food',
-    body: el('div.logfood', null,
+    focus: searchInput,
+    body: body = el('div.logfood', null,
       el('div.logfood-head', null,
         slotSelect,
         el('input', { type: 'date', value: state.date, 'aria-label': 'Date', onchange: (e) => { state.date = e.target.value || state.date; } })),
@@ -283,14 +296,14 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
         f.source && el('span.muted.tiny', null, f.source)),
       el('label', { for: 'detail-serving' }, 'Serving size'), servingSelect,
       el('label', { for: 'detail-servings' }, 'Number of servings'), servingsInput,
-      el('div.row2', null,
+      el('div.fields2', null,
         el('label', null, 'Meal', el('select', {
           onchange: (e) => { state.slot = e.target.value; },
         }, SLOTS.map((s) => el('option', { value: s, selected: s === state.slot }, SLOT_LABEL[s])))),
         el('label', null, 'Date', el('input', {
           type: 'date', value: state.date, onchange: (e) => { state.date = e.target.value || state.date; },
         }))),
-      el('div.row2', null,
+      el('div.fields2', null,
         el('label', null, 'Time', el('input', {
           type: 'time', id: 'detail-time', value: state.time, onchange: (e) => { state.time = e.target.value || state.time; },
         })),

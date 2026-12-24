@@ -20,8 +20,9 @@
  * a name clash, and the library never shadows a measured food.
  */
 import { perServing } from '@nutrilens/diary';
-import { visibleLibrary } from '@nutrilens/nutrition-engine';
-import { readUsdaTable, scoreName } from './usda-table.js';
+import { singular, visibleLibrary } from '@nutrilens/nutrition-engine';
+import { readUsdaTable, scoreName, SYNONYMS } from './usda-table.js';
+import { orderServings, parseQuantity } from './quantity.js';
 import {
   listCustomFoods, listProducts, listSavedMeals, saveCustomFood, deleteCustomFood,
   saveSavedMeal, deleteSavedMeal, putProduct, getProduct,
@@ -34,7 +35,7 @@ const saved = new Map();     // "meal:<n>" | "recipe:<n>" → saved meal
 const library = new Map();   // "lib:<slug>" → food
 /** Search index over the library: one entry per food, tokens precomputed. */
 let libIndex = [];
-let usdaTable = { foods: new Map(), index: [] };
+let usdaTable = { get: () => null, index: [] };
 
 export const customId = (id) => `my:${id}`;
 export const productId = (barcode) => `off:${barcode}`;
@@ -43,26 +44,36 @@ export const libraryId = (slug) => `lib:${slug}`;
 
 /**
  * @param {import('@nutrilens/nutrition-engine').NutritionEngine} nutritionEngine
- * @param {{foods:Record<string,object>}} [lib] parsed nutrition-library.json
- * @param {{nutrients:string[], foods:Array}} [usda] parsed usda-foods.json
  */
-export async function initFoods(nutritionEngine, lib, usda) {
+export async function initFoods(nutritionEngine) {
   engine = nutritionEngine;
+  await reloadAll();
+}
+
+/** False until addWideFoods has run: a search that finds nothing yet may still. */
+export let allFoodsLoaded = false;
+
+/**
+ * Everything beyond the camera's first dishes, loaded after the diary is on screen.
+ * @param {{foods:Record<string,object>}|null} lib parsed nutrition-library.json
+ * @param {{nutrients:string[], foods:Array}|null} usda parsed usda-foods.json
+ */
+export function addWideFoods(lib, usda) {
   if (usda?.foods) usdaTable = readUsdaTable(usda);
   if (lib?.foods) loadLibrary(lib);
-  await reloadAll();
+  allFoodsLoaded = true;
 }
 
 /** Index the shipped dish library. Names already in the USDA set are skipped. */
 function loadLibrary(lib) {
-  const words = (s) => (s ?? '').toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean);
+  const words = (s) => (s ?? '').toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean).map(singular);
   library.clear();
   libIndex = [];
   // Never shadow a database food, nor list a camera dish twice (visibleLibrary).
   for (const [slug, f] of (engine ? visibleLibrary(engine, lib.foods) : Object.entries(lib.foods))) {
     const id = libraryId(slug);
     library.set(id, { ...f, id, kind: 'library', brand: 'Estimate' });
-    libIndex.push({ id, name: f.name, lower: f.name.toLowerCase(), words: words(f.name) });
+    libIndex.push({ id, name: f.name, brand: 'Estimate', words: words(f.name) });
   }
 }
 
@@ -90,7 +101,7 @@ export function food(id) {
   if (custom.has(id)) return custom.get(id);
   if (products.has(id)) return products.get(id);
   if (library.has(id)) return library.get(id);
-  if (usdaTable.foods.has(id)) return usdaTable.foods.get(id);
+  if (String(id).startsWith('usda:')) return usdaTable.get(id);
   if (saved.has(id)) return mealAsFood(saved.get(id));
   return engine?.food(id) ? { ...engine.food(id), id, kind: 'usda' } : null;
 }
@@ -133,7 +144,11 @@ export function servingsFor(foodRecord) {
     seen.add(label);
     out.push({ label, grams: g });
   };
-  for (const [label, grams] of foodRecord?.portions ?? []) add(label, grams);
+  const own = foodRecord?.portions ?? [];
+  // Your own foods and products state one serving; USDA lists many, in no useful order.
+  const listed = ['custom', 'product', 'meal', 'recipe'].includes(foodRecord?.kind) ? own
+    : orderServings(own, { servingG: foodRecord?.kind === 'usda' && String(foodRecord.id).startsWith('usda:') ? null : foodRecord?.prior?.servingG, name: foodRecord?.name });
+  for (const [label, grams] of listed) add(label, grams);
   add('100 g', 100);
   add('1 g', 1);
   return out;
@@ -153,32 +168,44 @@ export const kcalFor = (foodRecord, grams) => Math.round((foodRecord?.per100g?.k
  * items (your own foods, your scans, your meals) are boosted, because a food you
  * created is almost always the one you meant. The camera's dishes come next, then
  * the wider USDA table and the dish library together (searchWide).
+ *
+ * A quantity is understood and handed back with every hit: "2 eggs" is a search for
+ * egg and two servings, "150 g rice" a search for rice and 150 grams.
  * @param {string} query
  * @param {{limit?:number}} [opts]
- * @returns {{id:string, name:string, brand?:string, kind:string, score:number}[]}
+ * @returns {{id:string, name:string, brand?:string, kind:string, score:number, count:number|null, grams:number|null}[]}
  */
 export function search(query, { limit = 40 } = {}) {
-  const q = query.trim().toLowerCase();
+  const { food: q, count, grams } = parseQuantity(query);
   if (q.length < 1) return [];
-  const tokens = q.split(/\s+/).filter(Boolean);
+  const typed = q.split(/\s+/).filter(Boolean);
+  const tokens = typed.map(singular);
   const local = [];
   for (const rec of [...custom.values(), ...products.values(), ...saved.values()]) {
     const hay = `${rec.name} ${rec.brand ?? ''}`.toLowerCase();
-    if (!tokens.every((t) => hay.includes(t))) continue;
+    if (!typed.every((t) => hay.includes(t)) && !tokens.every((t) => hay.includes(t))) continue;
     const f = rec.kind === 'meal' || rec.kind === 'recipe' ? mealAsFood(rec) : rec;
     local.push({
       id: f.id, name: f.name, brand: f.brand, kind: f.kind,
       score: 100 + (hay.startsWith(q) ? 10 : 0),
     });
   }
-  const usda = (engine?.search(query, limit) ?? []).map((h) => ({
-    id: h.id, name: h.name, kind: 'usda', score: h.score,
-  }));
+  const core = new Map();
+  const ask = (words) => {
+    for (const h of engine?.search(words.join(' '), limit) ?? []) {
+      if (!(core.get(h.id)?.score >= h.score)) core.set(h.id, { id: h.id, name: h.name, kind: 'usda', score: h.score });
+    }
+  };
+  ask(tokens);
+  // "anda" is an egg and "dahi" a yogurt to the camera's dishes too.
+  tokens.forEach((t, i) => { for (const alt of SYNONYMS[t] ?? []) if (alt !== t) ask([...tokens.slice(0, i), alt, ...tokens.slice(i + 1)]); });
+  const usda = [...core.values()].sort((a, b) => b.score - a.score || a.name.length - b.name.length || a.name.localeCompare(b.name));
   // A camera dish leads when its name matches. When only its ingredients or an
   // alias do ("milk" is in breakfast cereal), the real thing goes first.
   const named = usda.filter((h) => h.score >= 4 * tokens.length);
   const mentioned = usda.filter((h) => h.score < 4 * tokens.length);
-  return [...local, ...named, ...searchWide(tokens, q, limit - mentioned.length), ...mentioned].slice(0, limit);
+  return [...local, ...named, ...searchWide(tokens, limit - mentioned.length), ...mentioned]
+    .slice(0, limit).map((h) => ({ ...h, count, grams }));
 }
 
 /**
@@ -186,17 +213,17 @@ export function search(query, { limit = 40 } = {}) {
  * library, ranked together. An equal match goes to USDA, because its numbers are
  * measured and the library's are estimated.
  */
-function searchWide(tokens, q, limit) {
+function searchWide(tokens, limit) {
   const hits = [];
   const seen = new Set();
-  const scan = (index, bonus, get) => {
+  const scan = (index, bonus, kind) => {
     for (const e of index) {
-      const score = scoreName(e, tokens, q);
-      if (score != null) hits.push({ id: e.id, name: e.name, brand: get(e.id).brand, kind: get(e.id).kind, score: score + bonus });
+      const score = scoreName(e, tokens);
+      if (score != null) hits.push({ id: e.id, name: e.name, brand: e.brand, kind, score: score + bonus });
     }
   };
-  scan(usdaTable.index, 1, (id) => usdaTable.foods.get(id));
-  scan(libIndex, 0, (id) => library.get(id));
+  scan(usdaTable.index, 1, 'usda');
+  scan(libIndex, 0, 'library');
   return hits
     .sort((a, b) => b.score - a.score || a.name.length - b.name.length || a.name.localeCompare(b.name))
     .filter((h) => !seen.has(h.name.toLowerCase()) && seen.add(h.name.toLowerCase()))

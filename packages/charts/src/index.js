@@ -151,7 +151,9 @@ export function lineChart({ points, width = 340, height = 150, color = '#4f8ef7'
   let hi = Math.max(...values, goal ?? -Infinity);
   if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
   const pad = (hi - lo) * 0.12;
-  lo -= pad; hi += pad;
+  // Room around the line, but nothing here can be negative, so neither can its axis.
+  lo = lo >= 0 ? Math.max(0, lo - pad) : lo - pad; hi += pad;
+  const tick = (v) => (hi - lo >= 20 ? Math.round(v) : Math.round(v * 10) / 10);
   const x = (i) => padL + (points.length === 1 ? plotW / 2 : i / (points.length - 1) * plotW);
   const y = (v) => padT + plotH - (v - lo) / (hi - lo) * plotH;
 
@@ -164,8 +166,8 @@ export function lineChart({ points, width = 340, height = 150, color = '#4f8ef7'
   if (cur.length) segments.push(cur);
 
   const parts = [
-    `<text x="0" y="${padT + 8}" class="ch-axis">${n(hi)}</text>`,
-    `<text x="0" y="${padT + plotH}" class="ch-axis">${n(lo)}</text>`,
+    `<text x="0" y="${padT + 8}" class="ch-axis">${tick(hi)}</text>`,
+    `<text x="0" y="${padT + plotH}" class="ch-axis">${tick(lo)}</text>`,
   ];
   if (goal > 0) {
     parts.push(`<line x1="${padL}" y1="${n(y(goal))}" x2="${width - padR}" y2="${n(y(goal))}" class="ch-goal-line"/>`);

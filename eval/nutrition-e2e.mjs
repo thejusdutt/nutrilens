@@ -58,7 +58,7 @@ function expected(foodId, grams) {
     kcal: byKey.kcal ? String(Math.round(byKey.kcal.value)) : '–',
     macros: MACRO_ORDER.filter((k) => byKey[k]).map((k) => ({
       name: byKey[k].name,
-      val: `${byKey[k].value.toFixed(1)} ${byKey[k].unit}${dv(byKey[k], '')}`,
+      val: `${byKey[k].value.toFixed(1)} ${byKey[k].unit}${dv(byKey[k], ' DV')}`,
     })),
     micros: rows.filter((r) => !MACRO_KEYS.has(r.key)).map((r) => ({
       name: r.name,
@@ -88,7 +88,7 @@ function expectedPlate(items) {
     kcal: String(Math.round(acc.kcal ?? 0)),
     macros: MACRO_ORDER.filter((k) => acc[k] != null).map((k) => ({
       name: db.nutrients[k].name,
-      val: `${acc[k].toFixed(1)} ${db.nutrients[k].unit}${dv(k, acc[k], '')}`,
+      val: `${acc[k].toFixed(1)} ${db.nutrients[k].unit}${dv(k, acc[k], ' DV')}`,
     })),
     micros: order.filter((k) => !MACRO_KEYS.has(k)).map((k) => ({
       name: db.nutrients[k].name,
@@ -338,10 +338,12 @@ try {
   if (!offered) throw new Error('the add-food sheet did not offer Banana');
   await new Promise((r) => setTimeout(r, 1200));
 
-  // The offered serving is the food's own first household measure.
-  const [bananaLabel, bananaG] = db.foods.banana.portions[0] ?? ['100 g', 100];
+  // One tap logs a banana. This used to expect USDA's first measure, "1 linear
+  // inch", and so held a 15 kcal banana to be right.
+  const bananaLabel = '1 banana';
+  const [, bananaG] = db.foods.banana.portions.find(([label]) => label === bananaLabel);
   const bananaKcal = Math.round((db.foods.banana.per100g.kcal ?? 0) * bananaG / 100);
-  check('offered serving', offered.serving, `1 × ${bananaLabel}`);
+  check('offered serving', offered.serving, bananaLabel);
   check('offered calories', offered.kcal, `${bananaKcal.toLocaleString()} kcal`);
 
   const diary = await page.evaluate(() => ({

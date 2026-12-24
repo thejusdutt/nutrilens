@@ -135,7 +135,7 @@ p { margin: 0; }
 /* The eyebrow: a graduated label, in the instrument's own voice. */
 .eyebrow, .tag, .badge, .plate-count, .meta {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--ink-2);
@@ -275,11 +275,11 @@ main {
 .readout-figure.over { color: var(--alert); }
 .readout-unit {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
 }
 .readout-band {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 10.5px; color: var(--ink-3); margin-left: auto;
+  font-size: 11px; color: var(--ink-3); margin-left: auto;
   font-variant-numeric: tabular-nums slashed-zero;
 }
 .readout-scale { display: block; }
@@ -290,7 +290,7 @@ main {
 .readout-foot {
   display: flex; gap: 16px; flex-wrap: wrap;
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2);
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2);
   font-variant-numeric: tabular-nums slashed-zero;
 }
 .readout-foot span { display: flex; align-items: center; gap: 6px; }
@@ -309,7 +309,7 @@ main {
 
 .streak-chip {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 10px; letter-spacing: .11em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: .11em; text-transform: uppercase;
   color: var(--ink-2); display: flex; align-items: center; gap: 8px;
 }
 .streak-chip::before {
@@ -327,7 +327,7 @@ main {
 .cal-math b { font-size: 14px; font-weight: 600; color: var(--ink); }
 .cal-math span {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
 }
 .cal-math .op {
   font-family: 'Martian Mono', ui-monospace, monospace;
@@ -351,7 +351,7 @@ main {
 .meal-section-head h3 {
   flex: 1;
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
   color: var(--ink-2); font-weight: 500;
 }
 .meal-section-head .kcal { font-size: 13px; font-weight: 600; }
@@ -472,8 +472,8 @@ main {
   border-radius: 0; background: none;
 }
 .candidate:first-child { border-top: none; }
-.candidate .conf-track { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; }
-.candidate .conf-fill { height: 100%; background: var(--accent); }
+.candidate .conf-track { display: block; grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+.candidate .conf-fill { display: block; height: 100%; background: var(--accent); }
 .candidate.selected { background: var(--accent-soft); }
 .candidate .pct { color: var(--ink-2); font-size: 11px; }
 .candidate b { font-weight: 600; }
@@ -484,14 +484,14 @@ main {
 .plate-kcal { font-size: 30px; font-weight: 600; line-height: 1; }
 .plate-kcal-unit {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-left: 6px;
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-left: 6px;
 }
 .plate-count { margin-left: 10px; }
 .plate-macros { display: flex; gap: 18px; margin-top: 13px; }
 .plate-macro {
   display: flex; flex-direction: column; gap: 3px; line-height: 1.25;
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 9px; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-2);
+  font-size: 11px; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-2);
 }
 .plate-macro b { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
 .plate-macro::before { content: ""; display: block; width: 26px; height: 3px; background: var(--macro); }
@@ -506,7 +506,7 @@ main {
 .dish-pin {
   width: 20px; height: 20px; border-radius: 4px; background: var(--dish); color: #fff;
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 9.5px; font-weight: 600;
+  font-size: 11px; font-weight: 600;
   display: flex; align-items: center; justify-content: center; margin-top: 2px;
 }
 .dish-main { min-width: 0; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
@@ -523,7 +523,7 @@ main {
 .dish-flag {
   border: none; background: var(--alert-soft); color: var(--alert);
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
   padding: 4px 9px; border-radius: 5px;
 }
 .dish-right { display: flex; align-items: center; gap: 2px; }
@@ -541,7 +541,7 @@ main {
   display: flex; flex-direction: column; line-height: 1.3; min-width: 0;
 }
 .portion-read b { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 17ch; }
-.portion-g { font-size: 10px; color: var(--ink-2); }
+.portion-g { font-size: 11px; color: var(--ink-2); }
 .portion-read:hover { background: var(--surface-2); }
 
 .plate-hint { color: var(--ink-2); font-size: 12px; padding: 12px var(--pad) 0; }
@@ -564,7 +564,7 @@ main {
 
 .kcal-hero { display: flex; align-items: baseline; gap: 8px; margin-bottom: 14px; }
 #kcal-value { font-size: 36px; font-weight: 600; letter-spacing: -.05em; }
-.kcal-unit { font-family: 'Martian Mono', ui-monospace, monospace; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.kcal-unit { font-family: 'Martian Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
 .kcal-range { font-size: 11px; color: var(--ink-3); }
 
 .macro-bars { display: flex; flex-direction: column; }
@@ -588,15 +588,33 @@ main {
 .micro-row .dv { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
 
 .save-row { display: flex; gap: 8px; margin-top: 16px; }
-.save-row select { flex: 1; }
+.save-row select { flex: 1; min-width: 0; }
+.save-bar {
+  position: sticky; bottom: calc(64px + env(safe-area-inset-bottom)); z-index: 6; align-items: center;
+  margin: 12px -4px 0; padding: 10px; border: 1px solid var(--rule-strong); border-radius: var(--radius); background: var(--surface);
+  box-shadow: 0 6px 20px rgb(10 12 15 / .16);
+}
+.result-pane:has(#nutrition-card[hidden]) .save-bar { display: none; }
+.save-kcal { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sides-status { margin: 8px 0 0; padding: 7px 12px; border-radius: 999px; background: var(--accent-soft); font-size: 12.5px; }
+.spinner-overlay p { margin: 0; padding: 0 18px; text-align: center; }
+.spinner-overlay progress { width: min(70%, 240px); }
+.warning button { margin-top: 10px; }
+#first-photo-note { margin: 14px auto 0; max-width: 40ch; }
+.example-goal { display: flex; align-items: center; gap: 12px; }
+.example-goal p { margin: 0; font-size: 13px; line-height: 1.45; flex: 1; }
+.example-goal button { flex: none; }
+/* Typing leaves half a screen on a phone; the results get it. */
+.logfood.searching .logfood-head, .logfood.searching .log-actions { display: none; }
 
 /* ---------------------------------------------------------------------------
    Dashboards, charts, tables
    --------------------------------------------------------------------------- */
-.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--rule); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--rule); }
 .tab {
   border: none; border-radius: 0; background: none; color: var(--ink-2);
   padding: 9px 12px; font-size: 13px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  white-space: nowrap; flex: none;
 }
 .tab.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
 .seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 7px; overflow: hidden; }
@@ -621,9 +639,9 @@ main {
   letter-spacing: -.03em;
 }
 .chart .ch-value { font-size: 11px; font-weight: 500; fill: var(--ink-2); }
-.chart .ch-axis { font-size: 9px; font-weight: 500; fill: var(--ink-3); letter-spacing: .06em; }
+.chart .ch-axis { font-size: 10px; font-weight: 500; fill: var(--ink-3); letter-spacing: .06em; }
 .chart .ch-center { font-size: 19px; font-weight: 600; fill: var(--ink); }
-.chart .ch-sub { font-size: 9px; font-weight: 500; fill: var(--ink-2); letter-spacing: .1em; }
+.chart .ch-sub { font-size: 11px; font-weight: 500; fill: var(--ink-2); letter-spacing: .1em; }
 .chart .ch-track { fill: var(--rule); }
 .chart .ch-over { fill: var(--alert); }
 .chart .ch-goal-line { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .8; }
@@ -643,7 +661,7 @@ main {
 .nutrient-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .nutrient-table thead th {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 9px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
   color: var(--ink-2); text-align: right; padding: 0 0 9px 12px; white-space: nowrap;
 }
 .nutrient-table thead th:first-child { text-align: left; padding-left: 0; }
@@ -668,7 +686,7 @@ main {
 .stat b { font-size: 18px; font-weight: 600; }
 .stat span {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2);
 }
 /* Meters are <span> inside <span>, so both halves need `display: block` — an
    inline element ignores width and height, which is why these tracks rendered
@@ -756,10 +774,14 @@ body.sheet-open { overflow: hidden; }
 .macro-mode { border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px; margin-top: 14px; }
 .macro-mode legend {
   font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); padding: 0 6px;
+  font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); padding: 0 6px;
 }
 .macro-mode .seg { margin-bottom: 12px; }
 .row2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+/* Two labelled fields side by side, or one above the other where that is too tight. */
+.fields2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px 10px; align-items: end; }
+.fields2 label { display: grid; gap: 5px; min-width: 0; }
+.fields2 input, .fields2 select { width: 100%; min-width: 0; }
 .row3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; }
 .strength-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .picked-activity { font-size: 13px; color: var(--ink-2); }
@@ -796,8 +818,7 @@ details.card > *:last-child { padding-bottom: 15px; }
   border: none; border-radius: 0; background: none; color: var(--ink-2);
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   padding: 9px 4px 10px;
-  font-family: 'Martian Mono', ui-monospace, monospace;
-  font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase;
+    font-size: 11px; font-weight: 500;
 }
 .tab-btn svg { display: block; }
 .tab-btn.active { color: var(--accent); }
@@ -845,6 +866,12 @@ details.card > *:last-child { padding-bottom: 15px; }
   input, select, textarea, input[type="number"], input[type="date"] { font-size: 16px; }
 }
 
+/* The smallest phones: the figure is on the card just above, the meal's name is not. */
+@media (max-width: 360px) {
+  .save-kcal { display: none; }
+  .drop-actions { flex-direction: column; }
+  .example-goal { flex-direction: column; align-items: stretch; }
+}
 @media (max-width: 480px) {
   .readout-figure { font-size: 38px; }
   .macro-split { grid-template-columns: 1fr; justify-items: center; }
