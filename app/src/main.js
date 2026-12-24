@@ -74,9 +74,9 @@ const dataReady = (async () => {
  * unreadable is survivable: the app falls back to the core set.
  */
 const allFoodsReady = dataReady.then(async () => {
-  const [lib, usda] = await Promise.all(['/data/nutrition-library.json', '/data/usda-foods.json']
+  const [lib, usda, plate] = await Promise.all(['/data/nutrition-library.json', '/data/usda-foods.json', '/data/plate-foods.json']
     .map((url) => json(url, { priority: 'low' }).catch(() => null)));
-  addWideFoods(lib, usda);
+  addWideFoods(lib, usda, plate);
   emit('foods');
 });
 // The diary on screen comes from the database, which is quick; then the file has its say.

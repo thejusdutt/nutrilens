@@ -1,8 +1,10 @@
 /**
- * One food lookup for the whole app, over six sources:
+ * One food lookup for the whole app, over seven sources:
  *
  *   USDA database   plain ids, e.g. "pizza"      — the dishes the camera can name
  *   USDA table      "usda:<fdcId>"               — every other USDA food and ingredient
+ *   Plate foods     "cam:<slug>"                 — toast, water, butter: the everyday things the camera
+ *                                                 finds, a USDA record under a plain name and amount
  *   Food library    "lib:<slug>"                 — the wider offline dish library
  *   My Foods        "my:<n>"                     — user-created, from a label
  *   Products        "off:<barcode>"              — scanned, cached forever
@@ -36,6 +38,7 @@ const library = new Map();   // "lib:<slug>" → food
 /** Search index over the library: one entry per food, tokens precomputed. */
 let libIndex = [];
 let usdaTable = { get: () => null, index: [] };
+const plateFoods = new Map(); // "cam:<slug>" → { name, of, grams, unit, each }
 
 export const customId = (id) => `my:${id}`;
 export const productId = (barcode) => `off:${barcode}`;
@@ -57,8 +60,10 @@ export let allFoodsLoaded = false;
  * Everything beyond the camera's first dishes, loaded after the diary is on screen.
  * @param {{foods:Record<string,object>}|null} lib parsed nutrition-library.json
  * @param {{nutrients:string[], foods:Array}|null} usda parsed usda-foods.json
+ * @param {object[]|null} plate parsed plate-foods.json
  */
-export function addWideFoods(lib, usda) {
+export function addWideFoods(lib, usda, plate) {
+  for (const f of plate ?? []) plateFoods.set(f.id, f);
   if (usda?.foods) usdaTable = readUsdaTable(usda);
   if (lib?.foods) loadLibrary(lib);
   allFoodsLoaded = true;
@@ -100,10 +105,22 @@ export function food(id) {
   if (id == null) return null;
   if (custom.has(id)) return custom.get(id);
   if (products.has(id)) return products.get(id);
+  if (plateFoods.has(id)) return plateFood(plateFoods.get(id));
   if (library.has(id)) return library.get(id);
   if (String(id).startsWith('usda:')) return usdaTable.get(id);
   if (saved.has(id)) return mealAsFood(saved.get(id));
   return engine?.food(id) ? { ...engine.food(id), id, kind: 'usda' } : null;
+}
+
+/** The record behind an everyday food, under the name and amount people use for it. */
+export function plateFood({ id, name, of, grams, unit, each = grams }) {
+  const f = food(of);
+  if (!f) return null;
+  return {
+    ...f, id, name, kind: 'plate', brand: undefined,
+    portions: [[`1 ${unit}`, each], ...(each === grams ? [] : [['1 serving', grams]])],
+    prior: { ...f.prior, servingG: grams, minG: undefined, maxG: undefined },
+  };
 }
 
 /** Saved meals and recipes presented as a food, so one code path logs everything. */
@@ -146,7 +163,7 @@ export function servingsFor(foodRecord) {
   };
   const own = foodRecord?.portions ?? [];
   // Your own foods and products state one serving; USDA lists many, in no useful order.
-  const listed = ['custom', 'product', 'meal', 'recipe'].includes(foodRecord?.kind) ? own
+  const listed = ['custom', 'product', 'meal', 'recipe', 'plate'].includes(foodRecord?.kind) ? own
     : orderServings(own, { servingG: foodRecord?.kind === 'usda' && String(foodRecord.id).startsWith('usda:') ? null : foodRecord?.prior?.servingG, name: foodRecord?.name });
   for (const [label, grams] of listed) add(label, grams);
   add('100 g', 100);

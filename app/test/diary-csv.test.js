@@ -10,11 +10,11 @@ const food = (over = {}) => ({
 });
 const state = () => ({
   stores: {
-    history: [food(), food({ foodName: 'Café Crème, “ಕಾಫಿ”\nlarge', foodId: 'custom:7', brand: 'A "good" one; really', slot: 'snacks', ts: at(24, 17, 0) }),
+    history: [food(), food({ foodName: 'Café Crème, “ಕಾಫಿ”\nlarge', foodId: 'my:7', brand: 'A "good" one; really', slot: 'snacks', ts: at(24, 17, 0) }),
       food({ foodName: '=HYPERLINK("x")', foodId: undefined, servingLabel: 'quick add', servingGrams: 0, servings: 1, grams: 0, nutrients: { kcal: 320 }, kcal: 320, source: 'quick', date: '2026-12-23', ts: at(23, 21, 30) })],
     day: [{ date: '2026-12-24', water: 5, exerciseKcal: 0, weightKg: 71.4, note: 'Tired, but fine.', completed: true, steps: 8421 }],
     foods: [{ id: 7, name: 'Café Crème', brand: null, per100g: { kcal: 45.123456, protein: 1.98765 }, portions: [['1 cup', 200], ['100 g', 100]], prior: { servingG: 200 } }],
-    meals: [{ id: 2, kind: 'recipe', name: 'Dal', servings: 4, items: [{ id: 'custom:7', name: 'Café Crème', grams: 50, nutrients: { kcal: 22.5 } }] }],
+    meals: [{ id: 2, kind: 'recipe', name: 'Dal', servings: 4, items: [{ id: 'my:7', name: 'Café Crème', grams: 50, nutrients: { kcal: 22.5 } }] }],
     exercise: [{ date: '2026-12-24', activityId: 'run-10', name: 'Running', type: 'cardio', met: 9.8, minutes: 30, kcalGross: 343, kcal: 308, kcalSource: 'met', ts: at(24, 6, 30) }],
     measurements: [{ date: '2026-12-24', weightKg: 71.4, waistCm: 82 }],
     products: [],
@@ -99,8 +99,8 @@ describe('putting two diaries together', () => {
     const mine = { history: [], day: [{ date: '2026-12-24', water: 2, steps: 0, note: '' }], foods: [{ id: 7, name: 'My soup', per100g: { kcal: 30 } }], meals: [], exercise: [], measurements: [], products: [] };
     const merged = mergeDiaries(mine, state().stores);
     expect(merged.foods.map((f) => [f.id, f.name])).toEqual([[7, 'My soup'], [8, 'Café Crème']]);
-    expect(merged.history.find((e) => e.foodName.startsWith('Café')).foodId).toBe('custom:8');
-    expect(merged.meals[0].items[0].id).toBe('custom:8');
+    expect(merged.history.find((e) => e.foodName.startsWith('Café')).foodId).toBe('my:8');
+    expect(merged.meals[0].items[0].id).toBe('my:8');
     expect(merged.day[0]).toMatchObject({ water: 2, steps: 8421, note: 'Tired, but fine.' });
   });
 });

@@ -81,7 +81,7 @@ export function toDiaryCSV({ stores, preferences = {} }, meta) {
   const own = (kind, f, id) => add(kind, {
     Name: f.name, Brand: f.brand, Serving: f.portions?.[0]?.[0], 'Serving (g)': f.portions?.[0]?.[1], 'Total (g)': 100, 'Food ID': id, More: JSON.stringify(f),
   }, f.per100g);
-  for (const f of stores.foods ?? []) own('My food', f, `custom:${f.id}`);
+  for (const f of stores.foods ?? []) own('My food', f, `my:${f.id}`);
   for (const p of stores.products ?? []) own('Product', p.food ?? {}, p.barcode);
   for (const m of stores.meals ?? []) add(m.kind === 'recipe' ? 'Recipe' : 'Saved meal', { Name: m.name, Amount: m.servings, 'Food ID': `${m.kind}:${m.id}`, More: rest(m, new Set(['id', 'name', 'servings', 'kind'])) });
   for (const key of PREFS) if (preferences[key] != null) add('Setting', { Name: key, More: preferences[key] });
@@ -254,7 +254,7 @@ export function mergeDiaries(mine, theirs) {
       if (!twin) out[store].push({ ...rec, id });
     }
   };
-  adopt('foods', () => 'custom', (a, b) => a.name === b.name && Math.round(a.per100g?.kcal ?? 0) === Math.round(b.per100g?.kcal ?? 0));
+  adopt('foods', () => 'my', (a, b) => a.name === b.name && Math.round(a.per100g?.kcal ?? 0) === Math.round(b.per100g?.kcal ?? 0));
   for (const m of theirs.meals ?? []) m.items = m.items.map((it) => ({ ...it, id: renamed.get(it.id) ?? it.id }));
   adopt('meals', (m) => m.kind, (a, b) => a.kind === b.kind && a.name === b.name && a.items.length === b.items.length);
   const addNew = (store, key, shape = (x) => x) => {

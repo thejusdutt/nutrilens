@@ -47,6 +47,7 @@ const SHELL_ASSETS = [
   '/data/nutrition-db.json',
   '/data/nutrition-library.json',
   '/data/usda-foods.json',
+  '/data/plate-foods.json',
   '/data/vocabulary.json',
   '/data/label-embeddings.json',
   '/data/label-embeddings.bin',

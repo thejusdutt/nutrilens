@@ -79,6 +79,7 @@ export function loadFoods() {
     const per100g = Object.fromEntries(usda.nutrients.map((k, i) => [k, values[i]]).filter(([, v]) => v != null));
     db.foods[`usda:${id}`] = { name, per100g, portions, prior: { servingG: portions[0]?.[1] ?? 100 } };
   }
+  for (const f of json('plate-foods.json')) db.foods[f.id] = { ...db.foods[f.of], name: f.name, prior: { servingG: f.grams } };
   return new NutritionEngine(db);
 }
 

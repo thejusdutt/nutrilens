@@ -1,0 +1,286 @@
+# What the camera can find on an everyday plate, one line each:
+#   name | nutrition record to use (exact name in the app's tables) | grams as usually served | labels in the photo sets that mean it | what one is called, and its grams when that is not the usual amount
+# Grams are ordinary amounts: a slice, a cup, a knob. Written by hand.
+Water|Water, tap|250|water water-mineral ice-cubes|glass
+Water with lemon|Water, tap|250|water-with-lemon-juice|glass
+Coffee|Coffee, brewed|180|coffee-with-caffeine coffee-decaffeinated|cup
+Espresso|Coffee, espresso|40|espresso-with-caffeine ristretto-with-caffeine|cup
+Coffee with milk|Coffee, latte|200|white-coffee-with-caffeine latte-macchiato-with-caffeine|cup
+Cappuccino|Coffee, cappuccino|180|cappuccino|cup
+Tea|Tea, hot, leaf, black|240|tea tea-black tea-green tea-spice|cup
+Herbal tea|Tea, hot, herbal|240|herbal-tea tea-peppermint tea-verveine tea-fruit tea-ginger tea-rooibos|cup
+Milk|Milk, reduced fat (2%)|200|milk|glass
+Soy milk|Soy milk|200|soya-drink-soy-milk oat-milk|glass
+Hot chocolate|Hot chocolate / cocoa|240|chocolate-milk-chocolate-drink cocoa-powder|cup
+Orange juice|Orange juice, 100%, canned, bottled or in a carton|200|juice-orange juice-multifruit|glass
+Apple juice|Apple juice, 100%|200|juice-apple|glass
+Cola|Soft drink, cola|330|coca-cola|can
+Zero-sugar cola|Soft drink, cola, diet|330|coca-cola-zero|can
+Iced tea|Tea, iced, instant, black, pre-sweetened with sugar|250|ice-tea|glass
+Squash|Fruit flavored drink|250|syrup-diluted-ready-to-drink glucose-drink-50g|glass
+Smoothie|Fruit smoothie, bottled|250|smoothie|glass
+Kefir|Kefir|200|kefir-drink|glass
+Red wine|Alcoholic beverage, wine, table, red|125|wine-red|glass
+White wine|Alcoholic beverage, wine, table, white|125|wine-white|glass
+Rosé wine|Alcoholic beverages, wine, rose|125|wine-rose|glass
+Sparkling wine|Alcoholic beverage, wine, table, white|110|prosecco champagne sekt|glass
+Beer|Alcoholic beverage, beer, regular, all|330|beer light-beer|glass
+Cocktail|Wine spritzer|200|cocktail aperitif-with-alcohol-aperol-spritz|glass
+White bread|Bread, white|45|bread-white bread bread-french-white-flour bread-half-white bread-ticino dough-puff-pastry-shortcrust-bread-pizza-dough gluten-free-bread|slice
+Bread roll|Roll, white, soft|55|roll-of-half-white-or-white-flour-with-large-void hamburger-bun|roll
+Braided loaf|Bread, egg, Challah|45|braided-white-loaf brioche white-bread-with-butter-eggs-and-milk|slice
+Wholemeal bread|Bread, whole wheat|45|bread-wholemeal bread-whole-wheat bread-grain bread-5-grain bread-spelt bread-nut bread-black|slice
+Rye bread|Bread, rye|40|bread-rye|slice
+Sourdough bread|Bread, sour dough|45|bread-sourdough|slice
+Fruit bread|Bread, fruit|50|bread-fruit|slice
+Toast|Bread, white, toasted|30|bread-toast|slice
+Wholemeal toast|Bread, whole wheat, toasted|30|bread-wholemeal-toast|slice
+Olive bread|Focaccia, Italian flatbread, plain|60|bread-olive focaccia|slice
+Pretzel bread|Pretzels, soft, ready-to-eat|80|lye-pretzel-soft|pretzel
+Pita bread|Pita bread|60|bread-pita|pita
+Naan|Bread, naan, plain, commercially prepared, refrigerated|90|naan-indien-bread|naan
+Tortilla|Tortilla, flour|45|fajita-bread-only|tortilla
+Bagel|Bagel|95|bagel-without-filling|bagel
+Crispbread|Crackers, crispbread|22|crisp-bread-wasa|crispbread 11
+Rusks|Melba toast|20|rusk-wholemeal|rusk 10
+Rice cakes|Rice cake|18|rice-waffels|rice cake 9
+Crackers|Crackers|20|crackers grissini savoury-puff-pastry-stick biscuit-with-butter|cracker 4
+Croutons|Croutons|15|croutons breadcrumbs-unspiced|serving
+Croissant|Croissant|55|croissant croissant-wholegrain|croissant
+Chocolate croissant|Croissant, chocolate|65|croissant-with-chocolate-filling roll-with-pieces-of-chocolate|croissant
+Ham croissant|Ham And Cheese Sandwich|110|ham-croissant|croissant
+Puff pastry|Puff pastry|50|savoury-puff-pastry pastry-flaky|piece
+Butter|Butter, stick|8|butter butter-herb margarine|knob
+Jam|Jam|18|jam|spoonful
+Honey|Honey|15|honey|spoonful
+Maple syrup|Syrups, maple|20|maple-syrup-concentrate|spoonful
+Chocolate spread|Chocolate hazelnut spread|18|hazelnut-chocolate-spread-nutella-ovomaltine-caotina|spoonful
+Peanut butter|Peanut butter|18|peanut-butter|spoonful
+Almond butter|Almond butter|18|butter-spread-puree-almond|spoonful
+Yeast spread|Yeast extract spread|5|cenovis-yeast-spread|spoonful
+Cream cheese|Cheese, cream|20|cream-cheese philadelphia fresh-cheese|spoonful
+Hard cheese|Cheese, Gruyere|30|cheese hard-cheese gruyere semi-hard-cheese tomme emmental-cheese tete-de-moine cheese-for-raclette|slice
+Cheddar|Cheese, Cheddar|30|cheddar processed-cheese|slice
+Soft cheese|Cheese, Brie|30|soft-cheese brie|piece
+Goat cheese|Cheese, goat, soft type|30|goat-cheese-soft goat-average-raw|piece
+Blue cheese|Cheese, blue or roquefort|25|blue-mould-cheese|piece
+Mozzarella|Cheese, Mozzarella|60|mozzarella|serving
+Feta|Cheese, feta|40|feta|serving
+Parmesan|Cheese, Parmesan, hard|10|parmesan|spoonful
+Halloumi|Halloumi Cheese|60|halloumi|piece
+Cottage cheese|Cheese, cottage|100|cottage-cheese curds-natural-with-at-most-10-fidm curd|serving
+Yogurt|Yogurt, whole milk, plain|150|yaourt-yahourt-yogourt-ou-yoghourt-natural soya-yaourt-yahourt-yogourt-ou-yoghourt|pot 125
+Greek yogurt|Yogurt, Greek, whole milk, plain|150|greek-yaourt-yahourt-yogourt-ou-yoghourt|pot 125
+Sour cream|Sour cream, regular|30|sour-cream|spoonful
+Whipped cream|Cream, whipped|25|cream thickened-cream-35|spoonful
+Boiled egg|Egg, whole, cooked, hard-boiled|50|egg|egg
+Scrambled eggs|Egg omelet or scrambled egg, no added fat|110|egg-scrambled-prepared|serving
+Omelette|Egg omelet or scrambled egg, no added fat|120|omelette-plain|serving
+Cooked ham|Ham, prepackaged or deli, luncheon meat|40|ham-cooked ham ham-turkey|slice 20
+Cured ham|Ham, prosciutto|30|ham-raw dried-meat|slice 15
+Salami|Salami|25|salami chorizo processed-meat-charcuterie|slice 8
+Bacon|Bacon|20|bacon-frying bacon bacon-cooking bacon-raw|rasher 10
+Sausage|Sausage|100|sausage veal-sausage frying-sausage wienerli-swiss-sausage cervelat cooked-sausage smoked-cooked-sausage-of-pork-and-beef-meat-sausag|sausage
+Pâté|Liver, paste or pate|40|meat-terrine-pate|slice
+Meatloaf|Meat loaf made with beef|120|meatloaf|slice
+Chicken breast|Chicken breast, baked, broiled, or roasted, skin not eaten, from raw|130|chicken-breast chicken chicken-cut-into-stripes-only-meat|piece
+Chicken leg|Chicken leg, drumstick and thigh, baked or broiled, skin eaten|150|chicken-leg|piece
+Chicken wings|Chicken thigh, baked, broiled, or roasted, skin eaten, from raw|120|chicken-wing|wing 30
+Chicken nuggets|Chicken nuggets|100|chicken-nuggets|nugget 17
+Chicken curry|Chicken curry|250|chicken-curry-cream-coconut-milk-curry-spices-paste|bowl
+Beef|Beef|130|beef beef-filet beef-sirloin-steak beef-roast beef-cut-into-stripes-only-meat meat|piece
+Minced beef|Beef, ground|110|beef-minced-only-meat minced-meat|serving
+Beef tartare|Beef tartare|130|tartar-meat|serving
+Pork|Pork|130|pork pork-escalope pork-roast pork-chop|piece
+Cordon bleu|Chicken or turkey cordon bleu|180|cordon-bleu-from-pork-schnitzel-fried|piece
+Lamb|Lamb, chop|130|lamb lamb-chop|piece
+Meatballs|Meatballs|110|meat-balls|meatball 28
+Salmon|Fish, salmon, baked or broiled|130|salmon|piece
+Smoked salmon|Fish, salmon, smoked|45|salmon-smoked|serving
+White fish|Fish, cod, baked or broiled|140|fish cod perch-fillets-lake|piece
+Fried fish|Fish, cod, fried|130|fish-crunchies-battered fish-fingers-breaded|piece
+Tuna|Fish, tuna, canned|80|tuna tuna-in-oil-drained|serving
+Anchovies|Fish, anchovy|15|anchovies|serving
+Shrimp|Shrimp, baked or broiled|90|shrimp-prawn-large shrimp-prawn-small shrimp-boiled|serving
+Sushi|Sushi|200|sushi|piece 25
+Tofu|Soybean curd|100|tofu|piece
+Meat substitute|Veggie burger patty, no bun|90|veggie-burger|piece
+Falafel|Falafel|90|falafel-balls|falafel 18
+Hamburger|Hamburger|220|hamburger-bread-meat-ketchup hamburger|burger
+Kebab|Doner Kebab In Pita Bread|300|kebab-in-pita-bread bread-meat-substitute-lettuce-sauce|kebab
+Ham and cheese sandwich|Ham And Cheese Sandwich|140|sandwich-ham-cheese-and-butter|sandwich
+Croque-monsieur|Croque madame|160|croque-monsieur|sandwich
+Spring roll|Egg Roll, Fried|80|spring-roll-fried|spring roll
+Dumplings|Dumplings|150|dumplings|dumpling 25
+Meat pasty|Pastry, meat / poultry-filled|110|turnover-with-meat-small-meat-pie-empanadas|piece
+White rice|Rice, white, cooked, no added fat|160|rice rice-basmati rice-jasmin|serving
+Brown rice|Rice, brown, cooked, no added fat|160|rice-whole-grain rice-wild|serving
+Fried rice|Fried rice|250|cantonese-fried-rice|serving
+Risotto|Risotto|250|risotto-without-cheese-cooked risotto-with-mushrooms-cooked|serving
+Spaghetti|Pasta, cooked|180|pasta-spaghetti pasta-linguini-parpadelle-tagliatelle|serving
+Pasta|Pasta, cooked|180|pasta pasta-penne pasta-twist pasta-hornli pasta-in-butterfly-form-farfalle pasta-in-conch-form|serving
+Wholemeal pasta|Pasta, whole grain, cooked|180|pasta-wholemeal high-protein-pasta-made-of-lentils-peas|serving
+Filled pasta|Ravioli, cheese-filled, no sauce|220|pasta-ravioli-stuffing pasta-tortelloni-stuffing|serving
+Noodles|Egg Noodles, Cooked|180|pasta-noodles spaetzle|serving
+Rice noodles|Rice noodles, cooked|180|rice-noodles-vermicelli|serving
+Gnocchi|Gnocchi, potato|200|potato-gnocchi|serving
+Lasagne|Lasagna with meat, from restaurant|280|lasagne-meat-prepared lasagne-vegetable-prepared|serving
+Couscous|Couscous, plain, cooked|150|couscous ebly bulgur|serving
+Tabbouleh|Tabbouleh|150|taboule-prepared-with-couscous|serving
+Quinoa|Quinoa, no added fat|140|quinoa buckwheat-grain-peeled|serving
+Polenta|Cornmeal mush, no added fat|180|grits-polenta-maize-flour|serving
+Boiled potatoes|Potato, boiled, from fresh, peel not eaten, no added fat|170|potatoes-steamed|serving
+Baked potato|Potato, baked, peel eaten|170|baked-potato country-fries|potato
+Mashed potatoes|Potato, mashed, from fresh|170|mashed-potatoes-prepared-with-full-fat-milk-with-butter|serving
+Chips|Potato, french fries, restaurant|130|chips-french-fries|serving
+Rösti|Potato, hash brown, from fresh|160|rosti|serving
+Potato gratin|Potato, scalloped, from fresh|200|potatoes-au-gratin-dauphinois-prepared|serving
+Potato salad|Potato salad|150|potato-salad-with-mayonnaise-yogurt-dressing|serving
+Sweet potato|Sweet potato, baked, no added fat|140|sweet-potato|serving
+Green salad|Lettuce, raw|50|salad-leaf-salad-green salad-lambs-ear salad-rocket witloof-chicory|serving
+Mixed salad|Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing|120|mixed-salad-chopped-without-sauce|serving
+Greek salad|Greek salad|200|greek-salad|serving
+Caprese salad|Caprese salad|180|caprese-salad-tomato-mozzarella|serving
+Tomato|Raw Tomato|80|tomato-raw|tomato
+Cooked tomato|Tomatoes, fresh, cooked|90|tomato-stewed-without-addition-of-fat-without-addition-of-salt|serving
+Sun-dried tomatoes|Tomatoes, sun-dried|15|sun-dried-tomatoe|serving
+Cucumber|Cucumber, with peel, raw|60|cucumber|serving
+Pickles|Pickles|25|cucumber-pickled pearl-onions capers|serving
+Carrot|Carrots, raw|60|carrot-raw|carrot
+Cooked carrots|Carrots, fresh, cooked, no added fat|90|carrot-steamed-without-addition-of-salt vegetable-mix-peas-and-carrots|serving
+Bell pepper|Peppers, raw|50|bell-pepper-red-raw|serving
+Cooked peppers|Peppers, red, cooked|70|bell-pepper-red-stewed-without-addition-of-fat-without-addition-of-salt|serving
+Onion|Onions, raw|25|onion spring-onion-scallion garlic|serving
+Radish|Radishes, raw|40|red-radish white-radish|serving
+Kohlrabi|Kohlrabi, raw|80|kolhrabi|serving
+Celery|Celery, raw|50|celery celeriac|serving
+Fennel|Fennel, bulb, raw|80|fennel|serving
+Beetroot|Beets, fresh, cooked, no added fat|80|beetroot-steamed-without-addition-of-salt beetroot-raw|serving
+Red cabbage|Cabbage, red, cooked|90|red-cabbage|serving
+Cabbage|Cabbage, green, cooked, no added fat|90|white-cabbage chinese-cabbage savoy-cabbage-steamed-without-addition-of-salt|serving
+Coleslaw|Coleslaw|90|coleslaw-chopped-without-sauce|serving
+Sauerkraut|Sauerkraut|120|sauerkraut|serving
+Broccoli|Broccoli, fresh, cooked, no added fat|110|broccoli|serving
+Cauliflower|Cauliflower, fresh, cooked, no added fat|110|cauliflower romanesco|serving
+Brussels sprouts|Brussels sprouts, fresh, cooked, no added fat|100|brussel-sprouts|serving
+Courgette|Summer squash, yellow or green, fresh, cooked, no added fat|100|zucchini zucchini-stewed-without-addition-of-fat-without-addition-of-salt|serving
+Aubergine|Eggplant, cooked, no added fat|100|eggplant eggplant-caviar|serving
+Mixed vegetables|Classic mixed vegetables, frozen, cooked, no added fat|130|mixed-vegetables vegetables|serving
+Ratatouille|Ratatouille|180|ratatouille|serving
+Green beans|Green beans, fresh, cooked, no added fat|100|french-beans green-bean-steamed-without-addition-of-salt bean-seeds|serving
+Peas|Green peas, fresh, cooked, no added fat|80|peas|serving
+Spinach|Spinach, fresh, cooked, no added fat|100|leaf-spinach spinach-steamed-without-addition-of-salt spinach-raw swiss-chard|serving
+Creamed spinach|Spinach, creamed|130|cream-spinach|serving
+Asparagus|Asparagus, fresh, cooked, no added fat|110|green-asparagus white-asparagus|serving
+Leek|Leeks, (bulb and lower leaf-portion), cooked, boiled, drained, with salt|90|leek|serving
+Mushrooms|Mushrooms, fresh, cooked, no added fat|70|mushrooms mushroom mushroom-average-stewed-without-addition-of-fat-without-addition-of-salt|serving
+Sweetcorn|Corn, fresh, cooked, no added fat|80|corn sweet-corn-canned|serving
+Pumpkin|Pumpkin, cooked|120|pumpkin|serving
+Artichoke|Artichoke|90|artichoke|serving
+Bean sprouts|Bean sprouts, raw|40|mungbean-sprouts shoots alfa-sprouts|serving
+Fresh herbs|Parsley, raw|4|parsley basil chives coriander bouquet-garni|serving
+Vegetable gratin|Potato, scalloped, from fresh|180|vegetable-au-gratin-baked|serving
+Avocado|Avocado|70|avocado|half
+Guacamole|Guacamole|45|guacamole|spoonful
+Hummus|Hummus|45|hummus|spoonful
+Tzatziki|Tzatziki dip|45|tzatziki dips|spoonful
+Black olives|Olives, black|20|black-olives|serving
+Green olives|Olives, green|20|green-olives|serving
+Chickpeas|Chickpeas, from dried, no added fat|100|chickpeas|serving
+Lentils|Lentils|130|lentils lentils-green-du-puy-du-berry|serving
+Dal|Dal|200|soup-of-lentils-dahl-dhal|bowl
+Beans|Beans|100|beans-kidney beans-white|serving
+Chilli con carne|Chili with meat and beans|250|chili-con-carne-prepared|bowl
+Vegetable curry|Vegetable curry|250|curry-vegetarian|bowl
+Vegetable soup|Soup, vegetable|280|soup-vegetable soup-cream-of-vegetables soup-potato|bowl
+Pumpkin soup|Soup, pumpkin|280|soup-pumpkin|bowl
+Tomato soup|Tomato soup|280|soup-tomato|bowl
+Miso soup|Miso soup|220|soup-miso|bowl
+Broth|Soup, broth|240|bouillon bouillon-vegetable|bowl
+Pizza|Pizza, cheese, from restaurant or fast food, thin crust|250|pizza-margherita-baked|slice 110
+Pizza with vegetables|Pizza, cheese, with vegetables, from restaurant or fast food, thin crust|260|pizza-with-vegetables-baked|slice 110
+Pizza with ham|Pizza with meat other than pepperoni, from restaurant or fast food, thin crust|260|pizza-with-ham-baked pizza-with-ham-with-mushrooms-baked|slice 110
+Flammkuchen|Pizza with meat other than pepperoni, from restaurant or fast food, thin crust|220|french-pizza-from-alsace-baked|slice 110
+Quiche|Cheese quiche, meatless|150|quiche-with-cheese-baked-with-puff-pastry quiche-with-spinach-baked-with-cake-dough salt-cake-vegetables-filled cake-salted|slice
+Cheese fondue|Cheese fondue|200|fondue|serving
+Tomato sauce|Tomato sauce|80|tomato-sauce|serving
+Bolognese sauce|Spaghetti sauce with meat|120|bolognaise-sauce|serving
+Carbonara sauce|Alfredo sauce|80|sauce-carbonara sauce-cream sauce-mushroom|serving
+Pesto|Pesto sauce|25|sauce-pesto|spoonful
+Gravy|Gravy|50|sauce-roast sauce-savoury|spoonful
+Curry sauce|Curry sauce|70|sauce-curry|spoonful
+Soy sauce|Soy sauce|12|sauce-soya|spoonful
+Sweet and sour sauce|Sweet and sour sauce|35|sauce-sweet-sour sauce-sweet-salted-asian|spoonful
+Ketchup|Ketchup|18|ketchup|spoonful
+Mayonnaise|Mayonnaise, regular|15|mayonnaise tartar-sauce sauce-cocktail|spoonful
+Mustard|Mustard|8|mustard mustard-dijon|spoonful
+Salad dressing|Salad dressing, for salads|18|salad-dressing french-salad-dressing italian-salad-dressing|spoonful
+Vinaigrette|Salad dressing, home recipe, vinegar and oil|15|balsamic-salad-dressing oil-vinegar-salad-dressing balsamic-vinegar oil|spoonful
+Muesli|Muesli|60|muesli crunch-muesli flakes-oat|bowl
+Bircher muesli|Muesli With Milk|220|birchermuesli-prepared-no-sugar-added|bowl
+Porridge|Oatmeal, regular or quick, made with milk, no added fat|250|porridge-prepared-with-partially-skimmed-milk|bowl
+Corn flakes|Cereal, corn flakes, plain|35|corn-flakes|bowl
+Pancakes|Pancakes, plain, prepared from recipe|110|pancakes|pancake 40
+Crêpe|Crepe, plain|80|crepe-plain buckwheat-pancake|crêpe
+Waffle|Waffles, plain, prepared from recipe|80|waffle|waffle
+Apple|Apple|150|apple|apple
+Pear|Pear, raw|160|pear|pear
+Banana|Banana|115|banana|banana
+Orange|Orange|140|orange|orange
+Mandarin|Tangerine, raw|85|mandarine|mandarin
+Grapefruit|Grapefruit, raw|150|grapefruit-pomelo|grapefruit
+Lemon|Lemon, raw|20|lemon|slice 10
+Strawberries|Strawberries, raw|110|strawberries|strawberry 12
+Blueberries|Blueberries, raw|60|blueberries|handful
+Raspberries|Raspberries, raw|60|raspberries blackberry berries|handful
+Grapes|Grapes|110|grapes|handful
+Kiwi|Kiwi Fruit|75|kiwi|kiwi
+Peach|Peach, raw|140|peach nectarine|peach
+Apricots|Apricot, raw|80|apricots|apricot 35
+Plums|Plum, raw|90|plums damson-plum|plum 45
+Cherries|Cherries, raw|100|cherries|handful
+Melon|Cantaloupe, raw|180|sugar-melon|slice
+Watermelon|Watermelon, raw|250|watermelon-fresh|slice
+Pineapple|Pineapple|130|pineapple|slice
+Mango|Mango|140|mango|mango
+Pomegranate|Pomegranates, raw|80|pomegranate|serving
+Persimmon|Persimmon, raw|160|kaki|persimmon
+Figs|Fig, raw|80|figs|fig 40
+Fruit salad|Fruit salad|150|fruit-salad|serving
+Fruit compote|Applesauce, unsweetened|120|applesauce-unsweetened-canned fruit-compotes fruit-coulis|serving
+Dates|Date|25|dates|date 8
+Dried fruit|Raisins|25|dried-raisins apricot-dried fig-dried mango-dried|handful
+Coconut|Coconut, fresh|25|coconut|serving
+Mixed nuts|Mixed nuts, unroasted|25|mixed-nuts nuts mix-of-dried-fruits-and-nuts brazil-nut pecan-nut|handful
+Almonds|Almonds|20|almonds|handful
+Walnuts|Walnuts, excluding honey roasted|18|walnut|handful
+Cashews|Cashews|20|cashew-nut|handful
+Hazelnuts|Hazelnuts|18|hazelnut|handful
+Peanuts|Peanuts|25|peanut|handful
+Pistachios|Pistachio nuts|20|pistachio|handful
+Seeds|Mixed seeds|12|mixed-seeds pumpkin-seeds sunflower-seeds sesame-seeds pine-nuts seeds chia-grains linseeds|spoonful
+Chestnuts|Chestnuts|70|chestnuts|serving
+Dark chocolate|Dark chocolate candy|15|dark-chocolate|square 6
+Milk chocolate|Candies, milk chocolate|18|milk-chocolate chocolate chocolate-filled chocolate-egg-small milk-chocolate-with-hazelnuts white-chocolate|square 6
+Praline|Chocolate candy with nuts|14|praline|piece
+Sweets|Candy|20|sweets-candies gummi-bears-fruit-jellies-jelly-babies-with-fruit-essence m-m-s|handful
+Biscuits|Cookies|25|biscuits cookies|biscuit 12
+Chocolate biscuits|Cookie, chocolate, made with rice cereal|28|chocolate-cookies|biscuit 12
+Macaroons|Cookies, coconut macaroon|25|macaroon|macaroon
+Meringue|Meringues|20|meringue sugar-glazing|meringue
+Crisps|Potato chips|30|crisps paprika-chips|handful
+Corn crisps|Tortilla chips|30|corn-crisps|handful
+Popcorn|Popcorn|15|popcorn-salted|handful
+Chocolate cake|Cake or cupcake, chocolate with chocolate icing, bakery|85|cake-chocolate black-forest-tart|slice
+Brownie|Cookie, brownie, without icing|55|brownie|piece
+Muffin|Muffin|80|muffin|muffin
+Loaf cake|Cake, pound|65|cake-oblong lemon-cake cake-marble banana-cake|slice
+Carrot cake|Carrot cake|90|carrot-cake|slice
+Cheesecake|Cheesecake|110|cheesecake|slice
+Tiramisu|Tiramisu|120|tiramisu|serving
+Apple pie|Apple pie|120|apple-pie apple-crumble|slice
+Fruit tart|Fruit tart|110|fruit-tart tart pie-plum-baked-with-cake-dough pie-apricot-baked-with-cake-dough pie-rhubarb-baked-with-cake-dough lemon-pie|slice
+Ice cream|Ice cream|90|dairy-ice-cream|scoop 50
+Sorbet|Sorbet|80|sorbet|scoop 50
+Chocolate mousse|Chocolate mousse|90|chocolate-mousse mousse|serving
+Custard|Custard|120|vanille-cream-cooked-custard-creme-dessert panna-cotta|serving
