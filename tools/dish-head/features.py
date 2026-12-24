@@ -58,8 +58,9 @@ def session(path):
     return ort.InferenceSession(os.path.join(MODELS, path), o)
 
 
-def work(k, todo, out):
-    clip, swin = session('mobileclip-s2/onnx/vision_model_fp16.onnx'), session('swin-food101/onnx/model_int8.onnx')
+def work(k, todo, out, swin=True):
+    clip = session('mobileclip-s2/onnx/vision_model_slim.onnx')
+    swin = session('../../../tools/data/swin-food101/onnx/model_int8.onnx') if swin else None
     e, s, info = [], [], []; at = table = None; start = time.time()
     for n, (file, group, row, label, split) in enumerate(todo, 1):
         if at != (file, group):
@@ -70,7 +71,7 @@ def work(k, todo, out):
         except Exception as err:  # a handful of files are not images
             print('skip', file, row, err); continue
         v = clip.run(None, {'pixel_values': a})[0][0]
-        e.append((v / np.linalg.norm(v)).astype(np.float32)); s.append(swin.run(None, {'pixel_values': b})[0][0].astype(np.float32))
+        e.append((v / np.linalg.norm(v)).astype(np.float32)); s.append(swin.run(None, {'pixel_values': b})[0][0].astype(np.float32) if swin else np.zeros(101, np.float32))
         info.append(f'{label}\t{split}\t{os.path.basename(file)}:{group}:{row}')
         if n % 200 == 0 or n == len(todo):
             np.savez(os.path.join(out, f'{k}.npz'), e=np.array(e), s=np.array(s), i=np.array(info))
@@ -138,10 +139,34 @@ def plan_everyday(workdir):
     return [todo[k::WORKERS] for k in range(WORKERS)]
 
 
+def plan_more(workdir):
+    """The photos plan() left out, up to 350 a class: more of the sets that have them."""
+    done = set()
+    for f in glob.glob(os.path.join(workdir, 'feats/[0-9e]*.npz')):
+        done |= {i.split('\t')[2] for i in np.load(f)['i']}
+    by = {}
+    for file in sorted(glob.glob(os.path.join(workdir, 'ds/*.parquet'))):
+        source = os.path.basename(file).split('_')[0]
+        if source == 'advancedcv' or '_test-' in file:
+            continue
+        p = pq.ParquetFile(file)
+        feature = json.loads((p.schema_arrow.metadata or {}).get(b'huggingface', b'{}')).get('info', {}).get('features', {}).get('label', {})
+        names = feature.get('names') if isinstance(feature, dict) else None
+        for g in range(p.num_row_groups):
+            for i, v in enumerate(p.read_row_group(g, columns=['label'])['label'].to_pylist()):
+                if f'{os.path.basename(file)}:{g}:{i}' not in done:
+                    by.setdefault((source, names[v] if names else v), []).append((file, g, i))
+    todo = []
+    for (source, label), rows in by.items():
+        random.shuffle(rows); todo += [(*r, f'{source}/{label}', 'more') for r in rows[:250]]
+    todo.sort(key=lambda t: t[:3]); print(len(todo), 'more photos', flush=True)
+    size = -(-len(todo) // 64); blocks = [todo[i:i + size] for i in range(0, len(todo), size)]; random.shuffle(blocks)
+    return [[t for b in blocks[k::WORKERS] for t in b] for k in range(WORKERS)]
+
+
 if __name__ == '__main__':
     random.seed(1); out = os.path.join(sys.argv[1], 'feats'); os.makedirs(out, exist_ok=True)
-    everyday = '--everyday' in sys.argv
-    shares = plan_everyday(sys.argv[1]) if everyday else plan(sys.argv[1])
-    procs = [Process(target=work, args=(f'e{k}' if everyday else k, share, out)) for k, share in enumerate(shares)]
+    make, name = (plan_everyday, 'e') if '--everyday' in sys.argv else (plan_more, 'm') if '--more' in sys.argv else (plan, '')
+    procs = [Process(target=work, args=(f'{name}{k}', share, out, name != 'm')) for k, share in enumerate(make(sys.argv[1]))]
     for p in procs: p.start()
     for p in procs: p.join()

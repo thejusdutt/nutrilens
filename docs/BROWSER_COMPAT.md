@@ -12,13 +12,13 @@ Firefox and Safari have not been: check a real iPhone before relying on it.
 | Multi-threaded WASM (needs COOP/COEP) | ✅ | ✅ | ✅ (16.4+) |
 | PWA install prompt | ✅ | ➖ (manual) | ✅ (Add to Home Screen) |
 | Camera (getUserMedia) | ✅ | ✅ | ✅ |
-| Service worker + Cache Storage (180 MB) | ✅ | ✅ | ✅ (quota prompts possible) |
+| Service worker + Cache Storage (90 MB) | ✅ | ✅ | ✅ (quota prompts possible) |
 | IndexedDB history | ✅ | ✅ | ✅ |
 | `createImageBitmap` EXIF orientation | ✅ | ✅ | ✅ 17+ |
 
 Notes:
 
-- **Storage quota**: models occupy ~180 MB of Cache Storage. Chromium grants
+- **Storage quota**: models occupy ~90 MB of Cache Storage. Chromium grants
   this silently; Safari may evict under pressure — the app re-downloads
   transparently (cache-first with network fallback).
 - **No COOP/COEP**: everything still works; WASM runs single-threaded

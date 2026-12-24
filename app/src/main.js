@@ -32,7 +32,7 @@ import { openExerciseSheet } from './exercise-view.js';
 import {
   initBarcodeView, openBarcodeScanner, closeBarcodeScanner,
 } from './barcode-scan.js';
-import { saveModel, modelsSaved, MODELS } from './model-cache.js';
+import { saveModel, modelsSaved, replaceRetiredModels, MODELS } from './model-cache.js';
 import { openBarcodeDb, warmBarcodeDb } from './barcode-db.js';
 import { hydrateIcons } from './icons.js';
 import { confidenceLevel, confidenceNeedsReview } from './confidence.js';
@@ -1291,7 +1291,7 @@ function swPrefetch(onProgress) {
 }
 
 /**
- * The barcode table is small next to the models (~4 MB against ~180 MB), so it
+ * The barcode table is small next to the models (~4 MB against ~90 MB), so it
  * is fetched in the background on the first online visit rather than behind a
  * button: the first scan should work even if that scan happens offline.
  */
@@ -1308,7 +1308,11 @@ async function refreshBarcodeDbStatus() {
       : 'Barcodes: the offline table downloads the next time you are online.';
   }
 }
-const saveBarcodes = () => { if (navigator.onLine) warmBarcodeDb().catch(() => {}); };
+const saveBarcodes = () => {
+  if (!navigator.onLine) return;
+  warmBarcodeDb().catch(() => {});
+  replaceRetiredModels().catch(() => {}); // the next visit tries again
+};
 dataReady.then(() => (globalThis.requestIdleCallback ?? setTimeout)(saveBarcodes));
 // An update has just taken over, and may have brought a new table.
 navigator.serviceWorker?.addEventListener('controllerchange', saveBarcodes);
@@ -1355,7 +1359,13 @@ const RENDERERS = {
   settings: () => { loadProfileForm(); refreshStorageStatus(); refreshBarcodeDbStatus(); refreshPrefetchButton(); },
 };
 
+/** Start the models while the photo is being taken, if they are on this device already. */
+async function warmUp() {
+  if (await modelsSaved([MODELS.recognizer]).catch(() => false)) ensureWorker().catch(() => {});
+}
+
 async function goTo(name, { history: historyMode = 'push' } = {}) {
+  if (name === 'home' || name === 'camera') warmUp();
   if (name !== 'barcode') closeBarcodeScanner();
   if (name !== 'camera') closeCamera();
   show(name, { history: historyMode });

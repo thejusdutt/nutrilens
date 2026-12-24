@@ -44,6 +44,14 @@ describe('FusionScorer', () => {
     expect(r.top[0].id).toBe('biryani');
   });
 
+  it('does without the closed-set classifier', () => {
+    const zs = probs([0.1, 0.6, 0.3, ...new Array(vocab.length - 3).fill(1e-6)]);
+    const r = new FusionScorer(vocab).fuse(null, zs);
+    const best = vocab.map((v, i) => [v, zs[i]]).filter(([v]) => !v.nonFood).sort((a, b) => b[1] - a[1])[0][0];
+    expect(r.top[0].id).toBe(best.id);
+    expect(r.top[0].sources.swin).toBeNull();
+  });
+
   it('flags non-food when probe mass is high', () => {
     const scorer = new FusionScorer(vocab);
     const swin = probs([0.4, 0.3, 0.3]);

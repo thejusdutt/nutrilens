@@ -14,18 +14,25 @@ get () { # get <dest> <url>
   curl -fsSL --retry 3 -o "$dest.part" "$url" && mv "$dest.part" "$dest"
 }
 
-# --- Swin-Food101 classifier (primary, 92.1% top-1 on Food-101) ---
+# --- Swin-Food101 classifier: build time and evaluation only since December 2026 ---
+# The database build reads its label list; tools/dish-head uses it as the "before".
 SWIN=$HF/onnx-community/swin-finetuned-food101-ONNX/resolve/main
-get app/public/models/swin-food101/onnx/model_int8.onnx   "$SWIN/onnx/model_int8.onnx"
-get app/public/models/swin-food101/config.json            "$SWIN/config.json"
-get app/public/models/swin-food101/preprocessor_config.json "$SWIN/preprocessor_config.json"
+get tools/data/swin-food101/onnx/model_int8.onnx   "$SWIN/onnx/model_int8.onnx"
+get tools/data/swin-food101/config.json            "$SWIN/config.json"
+get tools/data/swin-food101/preprocessor_config.json "$SWIN/preprocessor_config.json"
 
 # --- MobileCLIP-S2 (zero-shot open-vocabulary head) ---
-# fp16 vision tower: int8 CLIP vision towers are destroyed by quantization
-# (measured: cosine sims collapse to noise); fp16 matches fp32 quality.
+# Stored in 16 bits, computed in 32 (tools/slim-model.mjs): the fp16 export gives the
+# same answers a quarter slower. The int8 export is unusable: quantised arithmetic
+# destroys CLIP vision towers (measured: cosine sims collapse to noise).
 # S2 over S0: +25-60pt zero-shot top-1 on out-of-Food-101 foods (see eval).
 MC=$HF/Xenova/mobileclip_s2/resolve/main
-get app/public/models/mobileclip-s2/onnx/vision_model_fp16.onnx "$MC/onnx/vision_model_fp16.onnx"
+get tools/data/mobileclip-s2/onnx/vision_model.onnx "$MC/onnx/vision_model.onnx"
+[ -s app/public/models/mobileclip-s2/onnx/vision_model_slim.onnx ] || {
+  mkdir -p app/public/models/mobileclip-s2/onnx
+  node tools/slim-model.mjs tools/data/mobileclip-s2/onnx/vision_model.onnx app/public/models/mobileclip-s2/onnx/vision_model_slim.onnx
+}
+rm -rf app/public/models/swin-food101 app/public/models/mobileclip-s2/onnx/vision_model_fp16.onnx # earlier versions'
 get app/public/models/mobileclip-s2/config.json                 "$MC/config.json"
 get app/public/models/mobileclip-s2/preprocessor_config.json    "$MC/preprocessor_config.json"
 # Text tower + tokenizer are BUILD-TIME ONLY (embedding precomputation in Node).

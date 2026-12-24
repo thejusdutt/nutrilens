@@ -9,8 +9,8 @@
 │  ┌───────────────────────────┐   postMessage  ┌───────────────────────────────┐  │
 │  │ capture: camera/file/drop │◄──────────────►│ ONNX Runtime Web (WASM)       │  │
 │  │ toRawImage (EXIF, resize) │  RawImage /    │ ┌──────────┐  ┌─────────────┐ │  │
-│  │ candidates + confidence UI│  probs / masks │ │Swin-F101 │  │MobileCLIP-S2│ │  │
-│  │ portion slider + measures │                │ │ int8 93MB│  │vision fp16  │ │  │
+│  │ candidates + confidence UI│  probs / masks │ │dish head │  │MobileCLIP-S2│ │  │
+│  │ portion slider + measures │                │ │ int8  2MB│  │vision fp16  │ │  │
 │  │ NutritionEngine (%DV,     │                │ └────┬─────┘  └──────┬──────┘ │  │
 │  │  ranges, search)          │                │      └─── FusionScorer ──────┐│  │
 │  │ IndexedDB history         │                │ ┌──────────────┐ ┌──────────┐││  │
@@ -49,6 +49,11 @@ Segmentation → Portion**, because:
    embeddings are computed once per image, so each tap costs only ~90 ms.
 
 ### Fusion (packages/food-recognition/src/fusion.js)
+
+*Since December 2026 a whole photo is named by the dish head
+(`packages/food-recognition/src/dish-head.js`), a small network on the zero-shot
+head's image embedding, and the closed-set classifier below is no longer shipped.
+Region crops use the zero-shot head alone. `FusionScorer` still accepts both heads.*
 
 - Closed-set head: `p_swin` over 101 dishes (calibrated by temperature).
 - Open-vocab head: cosine(image embed, precomputed label embeds) → softmax at
@@ -168,7 +173,7 @@ give the same calories twice.
 - **All ONNX sessions live in one Web Worker** — the UI thread never runs
   inference; progress/results stream via postMessage (transferables for
   pixel buffers and masks).
-- **The plain WASM runtime, no WebGPU**: the Swin/SlimSAM models are int8-quantized;
+- **The plain WASM runtime, no WebGPU**: the segmentation model is int8-quantized;
   quantized ops are not WebGPU-resident in ORT, causing per-node CPU fallback
   with synchronous readbacks (measured: hangs/minutes vs seconds). WASM
   SIMD+threads executes them efficiently. The ONNX Runtime builds that include
@@ -194,7 +199,7 @@ give the same calories twice.
   (`cache: 'no-store'` fetches to bypass the HTTP cache), cache-first on read —
   both through the one shared loader in `app/src/model-cache.js`.
   The model cache carries its own name, `MODEL_CACHE`, so shipping a shell update
-  never evicts ~180 MB of already-downloaded models. The build fails if a model
+  never evicts ~90 MB of already-downloaded models. The build fails if a model
   changes and that name does not, because devices would keep the old file.
 - **Updates**: a new version is saved in full or not used at all. If one file
   fails to download, the install fails, the running version and its files stay,

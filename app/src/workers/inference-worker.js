@@ -18,7 +18,7 @@
 // to download. tools/postbuild.mjs fails a build that names another variant.
 import * as ort from 'onnxruntime-web/wasm';
 import {
-  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead,
+  ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead,
 } from '@nutrilens/food-recognition';
 import { SlimSamSegmenter } from '@nutrilens/food-segmentation';
 import { detectPlateEllipse } from '@nutrilens/portion-estimator';
@@ -62,9 +62,6 @@ const ortLike = {
   InferenceSession: { create: (bytes) => ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] }) },
 };
 
-/** JSON that ships with a model, through the same model cache (offline safety). */
-const cachedJson = async (url) => JSON.parse(new TextDecoder().decode(await loadModelBytes(url)));
-
 /**
  * The trained linear probe, blended into region naming beside the text
  * embeddings. Two small files, no extra model: it reads the same MobileCLIP
@@ -93,7 +90,7 @@ async function loadProbe() {
   }
 }
 
-/** The head that names whole dishes. Without its files the app falls back to the other two. */
+/** The head that names whole dishes. Without its files the app falls back to zero-shot. */
 async function loadDishHead() {
   try {
     const meta = await fetch('/data/dishes.json').then((r) => (r.ok ? r.json() : null));
@@ -106,24 +103,18 @@ async function loadDishHead() {
 
 async function init() {
   console.log('[nutrilens-worker] init start');
-  const [swinCfg, vocab, embMeta] = await Promise.all([
-    cachedJson(MODELS.classifierConfig),
+  const [vocab, embMeta] = await Promise.all([
     fetch('/data/vocabulary.json').then((r) => r.json()),
     fetch('/data/label-embeddings.json').then((r) => r.json()),
   ]);
-  const labels = Object.entries(swinCfg.id2label).sort((a, b) => a[0] - b[0]).map(([, l]) => l);
   const embBuf = await (await fetch('/data/label-embeddings.bin')).arrayBuffer();
   const matrix = new Float32Array(embBuf);
 
-  const swinBytes = await fetchWithProgress(MODELS.classifier, 'Food classifier');
-  console.log('[nutrilens-worker] creating swin session…');
-  const swin = await SwinFoodClassifier.load(ortLike, swinBytes, labels);
-  console.log('[nutrilens-worker] swin ready');
-  const clipBytes = await fetchWithProgress(MODELS.openVocabulary, 'Open-vocabulary model');
+  const clipBytes = await fetchWithProgress(MODELS.recognizer, 'food recognition');
   const zs = await ZeroShotFoodClassifier.load(ortLike, clipBytes, {
     labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale,
   }, { probe: await loadProbe() });
-  recognizer = new FoodRecognizer(swin, zs, new FusionScorer(vocab), await loadDishHead());
+  recognizer = new FoodRecognizer(null, zs, new FusionScorer(vocab), await loadDishHead());
   console.log('[nutrilens-worker] ready');
   postMessage({ type: 'ready' });
   // Splitting a plate and measuring a tapped dish need two more models (13 MB),

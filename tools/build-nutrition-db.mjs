@@ -3,7 +3,7 @@
  *
  * Inputs : tools/data/fndds/**  (FoodData Central survey_food CSV release)
  *          tools/vocabulary.mjs (canonical food vocabulary + FNDDS queries)
- *          app/public/models/swin-food101/config.json (id2label → f101 indices)
+ *          tools/data/swin-food101/config.json (id2label → f101 indices)
  * Outputs: app/public/data/nutrition-db.json
  *          app/public/data/vocabulary.json
  *          tools/data/mapping-report.txt (human review of every mapping)
@@ -169,7 +169,7 @@ const reportLines = [];
 let unmatched = 0;
 
 // Resolve Food-101 label → logits index from the classifier config.
-const swinCfg = JSON.parse(readFileSync(join(root, 'app/public/models/swin-food101/config.json'), 'utf8'));
+const swinCfg = JSON.parse(readFileSync(join(root, 'tools/data/swin-food101/config.json'), 'utf8'));
 const f101Index = new Map(Object.entries(swinCfg.id2label).map(([i, l]) => [l, Number(i)]));
 
 for (const entry of VOCABULARY) {

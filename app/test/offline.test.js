@@ -162,7 +162,7 @@ describe('service worker', () => {
 
   it('leaves model files and the barcode table to the page', async () => {
     const worker = start('v1', pages);
-    expect(worker.visit('/models/swin-food101/onnx/model_int8.onnx')).toBeUndefined();
+    expect(worker.visit('/models/mobileclip-s2/onnx/vision_model_slim.onnx')).toBeUndefined();
     expect(worker.visit('/data/barcodes-729b741325.bin.gz')).toBeUndefined();
   });
 });
@@ -228,6 +228,26 @@ describe('model files', () => {
     serve({ ...parts, [`${URL_A}.manifest.json`]: JSON.stringify({ parts: 2, size: 3 }) });
     await lib.saveModel(URL_A);
     expect([...await lib.loadModelBytes(URL_A)]).toEqual([1, 2, 3]);
+  });
+
+  it('replaces the models of an earlier version, and only once the new one is saved', async () => {
+    const cache = await caches.open(lib.MODEL_CACHE);
+    for (const url of lib.RETIRED_MODELS) await cache.put(url, new Response('old'));
+    vi.stubGlobal('fetch', vi.fn(offline));
+    await expect(lib.replaceRetiredModels()).rejects.toThrow();
+    expect(caches.paths(lib.MODEL_CACHE)).toEqual(expect.arrayContaining(lib.RETIRED_MODELS));
+
+    vi.stubGlobal('fetch', vi.fn(async (url) => (String(url).endsWith('.manifest.json')
+      ? new Response('', { status: 404 }) : new Response(new Uint8Array([9])))));
+    await lib.replaceRetiredModels();
+    expect(caches.paths(lib.MODEL_CACHE)).toEqual([lib.MODELS.recognizer]);
+  });
+
+  it('downloads nothing on a device that never had them', async () => {
+    const fetch = vi.fn(offline);
+    vi.stubGlobal('fetch', fetch);
+    await lib.replaceRetiredModels();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 

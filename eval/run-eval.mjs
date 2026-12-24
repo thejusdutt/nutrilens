@@ -21,7 +21,7 @@ const SET = argVal('--set', 'all');
 const resultsDir = join(root, 'eval/results');
 mkdirSync(resultsDir, { recursive: true });
 
-const { swin, zs, vocab, labels } = await createRecognizer({ swinVariant: SWIN_VARIANT });
+const { swin, zs, vocab, labels } = await createRecognizer({ swin: true, swinVariant: SWIN_VARIANT });
 // canonical id ← food101 label index
 const canonicalByF101 = new Map(vocab.filter((v) => v.f101 != null).map((v) => [v.f101, v.id]));
 const round = (a, d = 5) => Array.from(a, (x) => +x.toFixed(d));

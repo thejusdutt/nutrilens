@@ -22,12 +22,34 @@ export const MODEL_CACHE = 'nutrilens-models-v1';
 
 /** Every model file the app loads. Photo analysis works offline when all are saved. */
 export const MODELS = {
-  classifier: '/models/swin-food101/onnx/model_int8.onnx',
-  classifierConfig: '/models/swin-food101/config.json',
-  openVocabulary: '/models/mobileclip-s2/onnx/vision_model_fp16.onnx',
+  recognizer: '/models/mobileclip-s2/onnx/vision_model_slim.onnx',
   segmentEncoder: '/models/slimsam/onnx/vision_encoder_quantized.onnx',
   segmentDecoder: '/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx',
 };
+
+/**
+ * Files earlier versions saved and this one does not use: until December 2026 the
+ * app carried a 93 MB Food-101 classifier, whose job the dish head learned, and a
+ * slower export of the recognition model.
+ */
+export const RETIRED_MODELS = [
+  '/models/swin-food101/onnx/model_int8.onnx',
+  '/models/swin-food101/config.json',
+  '/models/mobileclip-s2/onnx/vision_model_fp16.onnx',
+];
+
+/**
+ * A device that had the models of an earlier version gets this version's without
+ * being asked, so photos keep working offline, and then its space back. Nothing is
+ * deleted before the replacement is saved.
+ */
+export async function replaceRetiredModels() {
+  const cache = await caches.open(MODEL_CACHE);
+  const old = (await Promise.all(RETIRED_MODELS.map(async (url) => (await cache.match(url)) && url))).filter(Boolean);
+  if (!old.length) return;
+  await saveModel(MODELS.recognizer);
+  await Promise.all(old.map((url) => cache.delete(url)));
+}
 
 /** The file is not saved and there is no connection to get it: the one failure the user can fix. */
 export class ModelUnavailableError extends Error {

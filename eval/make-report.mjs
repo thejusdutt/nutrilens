@@ -242,8 +242,7 @@ function payloadTable() {
     try { return readdirSync(join(root, 'app/public', p)).reduce((t, f) => t + size(`${p}/${f}`), 0); } catch { return 0; }
   };
   const rows = [
-    ['swin-food101 model_int8.onnx', size('models/swin-food101/onnx/model_int8.onnx')],
-    ['mobileclip-s2 vision fp16', size('models/mobileclip-s2/onnx/vision_model_fp16.onnx')],
+    ['mobileclip-s2 vision fp16', size('models/mobileclip-s2/onnx/vision_model_slim.onnx')],
     ['slimsam encoder + decoder (quantized)',
       size('models/slimsam/onnx/vision_encoder_quantized.onnx')
         + size('models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx')],

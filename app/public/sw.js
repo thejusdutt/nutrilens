@@ -14,7 +14,7 @@
 const SHELL_VERSION = '__NUTRILENS_SHELL_VERSION__';
 /**
  * Stamped from app/src/model-cache.js by tools/postbuild.mjs. Models are
- * versioned separately so a UI release never forces a ~180 MB re-download.
+ * versioned separately so a UI release never forces a ~90 MB re-download.
  */
 const MODEL_CACHE = '__NUTRILENS_MODEL_CACHE__';
 const SHELL_CACHE = `nutrilens-shell-${SHELL_VERSION}`;

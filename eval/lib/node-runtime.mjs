@@ -86,18 +86,21 @@ export function loadFoods() {
 export async function createRecognizer(opts = {}) {
   const models = join(root, 'app/public/models');
   const dataDir = join(root, 'app/public/data');
-  const swinCfg = JSON.parse(readFileSync(join(models, 'swin-food101/config.json'), 'utf8'));
-  const labels = Object.entries(swinCfg.id2label).sort((a, b) => a[0] - b[0]).map(([, l]) => l);
   const vocab = JSON.parse(readFileSync(join(dataDir, 'vocabulary.json'), 'utf8'));
   const embMeta = JSON.parse(readFileSync(join(dataDir, 'label-embeddings.json'), 'utf8'));
   const embBuf = readFileSync(join(dataDir, 'label-embeddings.bin'));
   const matrix = new Float32Array(embBuf.buffer, embBuf.byteOffset, embBuf.byteLength / 4);
 
-  const swinModel = join(models, `swin-food101/onnx/model_${opts.swinVariant ?? 'int8'}.onnx`);
-  const swin = await SwinFoodClassifier.load(ort, swinModel, labels, { temperature: opts.temperature ?? 1 });
+  // The Food-101 classifier left the app in December 2026; run-eval.mjs still measures it.
+  let swin = null; let labels = null;
+  if (opts.swin) {
+    const cfg = JSON.parse(readFileSync(join(root, 'tools/data/swin-food101/config.json'), 'utf8'));
+    labels = Object.entries(cfg.id2label).sort((a, b) => a[0] - b[0]).map(([, l]) => l);
+    swin = await SwinFoodClassifier.load(ort, join(root, `tools/data/swin-food101/onnx/model_${opts.swinVariant ?? 'int8'}.onnx`), labels, { temperature: opts.temperature ?? 1 });
+  }
   const zs = await ZeroShotFoodClassifier.load(
     ort,
-    join(models, 'mobileclip-s2/onnx/vision_model_fp16.onnx'),
+    join(models, 'mobileclip-s2/onnx/vision_model_slim.onnx'),
     { labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale },
     { probe: loadProbe(dataDir, opts.probe), probeAlpha: opts.probeAlpha },
   );

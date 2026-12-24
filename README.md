@@ -22,32 +22,33 @@ row, is [docs/MFP_PARITY.md](docs/MFP_PARITY.md).
 
 ## What the camera can name
 
-Since December 2026 a trained layer (the *dish head*, 0.35 MB) names whole photos from about
-640 foods instead of 260. On 9,017 photos kept out of training, near-copies
-included ([DISH_HEAD.md](eval/results/DISH_HEAD.md)):
+Since December 2026 a classifier trained for this app (the *dish head*, 2 MB) names whole
+photos from about 640 foods instead of 260. On 9,017 photos kept out of training,
+near-copies included ([DISH_HEAD.md](eval/results/DISH_HEAD.md)):
 
 | Photos | before, top-1 / top-5 | now, top-1 / top-5 |
 |---|---|---|
-| All | 32.4% / 37.5% | **77.6% / 93.8%** |
-| World dishes | 14.0% / 18.0% | **70.7% / 92.1%** |
-| Indian | 45.3% / 52.7% | **85.6% / 96.4%** |
-| Fruit, vegetables, everyday foods | 32.8% / 38.6% | **91.3% / 96.7%** |
-| Food-101 | 92.2% / 98.7% | 86.4% / 96.3% |
+| All | 32.4% / 37.5% | **78.1% / 93.9%** |
+| World dishes | 14.0% / 18.0% | **68.4% / 91.3%** |
+| Indian | 45.3% / 52.7% | **91.6% / 97.8%** |
+| Fruit, vegetables, everyday foods | 32.8% / 38.6% | **90.9% / 96.9%** |
+| Food-101 | 92.2% / 98.7% | 90.5% / 97.4% |
 
-"Before" is low mostly because the dish was not on the camera's list. The price is on
-Food-101: 101 dishes were easier to tell apart than 640. The five suggestions under a
-photo hold the right one 94% of the time, so a wrong name is usually one tap away.
+"Before" is low mostly because the dish was not on the camera's list. It also carried a
+93 MB Food-101 classifier that the dish head has replaced: the models to download went
+from 180 MB to 85, and in Chrome on the same machine the first photo went from 7.0 s to
+1.6, a later one from about 0.6 s to 0.3, and a dish with all its sides from 5.5 s to 2.8.
 
 **Naming a dish is not weighing it.** On 150 canteen plates weighed on a scale, most of
-them several foods, calories from the photo are off by 59% on average
+them several foods, calories from the photo are off by 58% on average
 ([WEIGHED_PLATES.md](eval/results/WEIGHED_PLATES.md)). For numbers to rely on, weigh the
 food and enter the grams.
 
 ## Does the number match what a person sees?
 
 *The tables in this section were measured before the dish head and need the Wikimedia
-photos to repeat. On the 14 other photos the head names as many dishes (76%) and the
-mean calorie error goes from 9.0% to 4.5%.*
+photos to repeat. On the 14 other photos dishes named go from 76% to 83% and the
+mean calorie error from 9.0% to 5.7%.*
 
 That is the only question a food tracker is judged on, so it has its own
 benchmark: `npm run test:vision` runs the shipped pipeline end to end over 85
@@ -251,12 +252,10 @@ biryani vs. pulao); see the per-class table in the report.
   cardio and strength, credited back to the day's calories.
 - **Dashboards** — calories by meal, macro split, every nutrient against its
   target, day or week; weight and calorie trends over 30/90/365 days.
-- **Recognition** — Swin-Base fine-tuned on Food-101 (90.2% measured top-1)
-  **fused** with a MobileCLIP-S2 open-vocabulary head (238-food vocabulary
-  incl. Indian, East Asian, fruits, breakfast foods) and non-food rejection,
-  plus a linear probe over the same frozen embeddings — trusted on 26 classes
-  for a whole photo and on the four hand-labelled region types anywhere, because
-  a probe trained on photographs is confidently wrong on a tight crop.
+- **Recognition** — a dish classifier trained for this app (559 foods, 2 MB) on top of
+  MobileCLIP-S2, whose open-vocabulary head covers the foods it had no photos of, finds
+  side dishes and rejects photos that are not food. One model run per look; 85 MB to
+  download, once.
 - **Portion estimation** — SlimSAM segmentation + a custom RANSAC plate-ellipse
   detector turn mask area into grams with explicit uncertainty; always
   user-adjustable (slider + FNDDS household measures).
@@ -301,7 +300,7 @@ node eval/offline-test.mjs https://nutrilens-e4o.pages.dev   # does it still ope
 
 ```bash
 npm install
-npm run fetch-assets       # models (~230 MB) + USDA FNDDS data
+npm run fetch-assets       # models + USDA data (~600 MB; most of it build-time only)
 npm run build:db           # FNDDS → app/public/data/nutrition-db.json
 npm run build:embeddings   # MobileCLIP label embeddings (text tower runs at build time only)
 node tools/make-icons.mjs  # PWA icons
@@ -319,7 +318,7 @@ required for camera + service worker.
 ### Install as an app
 
 Open the site in Chrome/Edge (desktop or Android) → "Install NutriLens".
-First analysis downloads the models with a progress bar (~180 MB, cached
+First analysis downloads the models with a progress bar (~90 MB, cached
 permanently); Settings → *Download all models* prefetches everything explicitly.
 The barcode table (~4 MB) downloads in the background on the first visit.
 After that: fully offline.
@@ -340,7 +339,7 @@ derived table carries the same licence.
 ```
 packages/
   image-preprocess/    RawImage ops + tensors + CV primitives (0 deps, isomorphic)
-  food-recognition/    Swin closed-set + CLIP zero-shot heads + calibrated fusion
+  food-recognition/    CLIP zero-shot head + trained dish head (optional closed-set fusion)
   food-segmentation/   SlimSAM wrapper + pure-JS mask utilities
   portion-estimator/   RANSAC plate-ellipse scale reference + area→grams model
   nutrition-engine/    offline nutrition DB engine (scaling, %DV, search, ranges)
@@ -366,7 +365,7 @@ docs/                  research, architecture, models, datasets, testing, compat
 ## Tests & evaluation
 
 ```bash
-npm test                   # 389 unit tests across all packages (vitest), including:
+npm test                   # 393 unit tests across all packages (vitest), including:
                            #  · every per-100 g value traced back to the FNDDS CSVs
                            #  · every food × nutrient × 11 portion sizes recomputed
 npm run test:parity        # MyFitnessPal parity, feature by feature: 101 checks,
@@ -408,6 +407,6 @@ estimates derived from USDA reference data and single-image portion approximatio
 
 ## Licenses
 
-Code: MIT. Models: Swin-Food101 (Apache-2.0), MobileCLIP-S2 (Apple AML, via
+Code: MIT. Models: MobileCLIP-S2 (Apple AML, via
 Xenova ONNX export), SlimSAM (MIT/Apache-2.0). Data: USDA FoodData Central
 (public domain), Food-101 (research dataset, evaluation only).

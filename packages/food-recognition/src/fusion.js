@@ -48,7 +48,8 @@ export class FusionScorer {
   }
 
   /**
-   * @param {Float32Array} swinProbs  Probabilities over the 101 Food-101 classes.
+   * @param {Float32Array|null} swinProbs  Probabilities over the 101 Food-101 classes, or
+   *   null without that classifier: the zero-shot opinion then stands as it is.
    * @param {Float32Array} zsProbs    Probabilities over the full vocabulary (index-aligned with vocab).
    * @returns {{
    *   top: {id:string, name:string, prob:number, sources:{swin:number|null, zeroShot:number}}[],
@@ -64,7 +65,7 @@ export class FusionScorer {
     // Confidence-adaptive closed-set weight: full weight when Swin is sure,
     // sliding toward the open-vocab head as Swin's own max prob drops.
     let swinMax = 0;
-    for (const p of swinProbs) swinMax = Math.max(swinMax, p);
+    for (const p of swinProbs ?? []) swinMax = Math.max(swinMax, p);
     const wS = this.wSwin * Math.min(1, swinMax / 0.5);
 
     // The out-of-set penalty rides the same confidence signal as wS.
@@ -84,7 +85,8 @@ export class FusionScorer {
     this.foodIdx.forEach((vi, k) => {
       const v = this.vocab[vi];
       const zLog = Math.log(zsProbs[vi] + EPS);
-      if (v.f101 != null) {
+      if (!swinProbs) scores[k] = zLog;
+      else if (v.f101 != null) {
         const sLog = Math.log(swinProbs[v.f101] + EPS);
         scores[k] = wS * sLog + (1 - wS) * zLog;
       } else {
@@ -101,7 +103,7 @@ export class FusionScorer {
         name: v.name,
         prob: fused[k],
         sources: {
-          swin: v.f101 != null ? swinProbs[v.f101] : null,
+          swin: swinProbs && v.f101 != null ? swinProbs[v.f101] : null,
           zeroShot: zsProbs[this.foodIdx[k]],
         },
       };
@@ -119,7 +121,8 @@ export class FusionScorer {
  */
 export class FoodRecognizer {
   /**
-   * @param {import('./swin-classifier.js').SwinFoodClassifier} swin
+   * @param {import('./swin-classifier.js').SwinFoodClassifier|null} swin optional: the app
+   *   does without it, because the dish head learned what it knew at no extra cost
    * @param {import('./zero-shot.js').ZeroShotFoodClassifier} zeroShot
    * @param {FusionScorer} scorer
    * @param {import('./dish-head.js').DishHead|null} [dishHead] used on whole photographs
@@ -137,23 +140,22 @@ export class FoodRecognizer {
    * @param {{whole?:boolean}} [opts] `whole: true` when `img` is an entire
    *   photograph, not a region cut from one — lets the zero-shot head trust
    *   probe classes that are only sound on full frames. See ZeroShotFoodClassifier#blendProbe.
-   * @returns {Promise<ReturnType<FusionScorer['fuse']> & {baseTop?:object[], timings:{swinMs:number, zeroShotMs:number}}>}
+   * @returns {Promise<ReturnType<FusionScorer['fuse']> & {baseTop?:object[], timings:{totalMs:number}}>}
    */
   async recognize(img, opts = {}) {
     const t0 = performance.now();
-    const [s, z] = await Promise.all([this.swin.classify(img), this.zeroShot.classify(img, opts)]);
-    const t1 = performance.now();
-    const result = this.scorer.fuse(s.probs, z.probs);
+    const [s, z] = await Promise.all([this.swin?.classify(img), this.zeroShot.classify(img, opts)]);
+    const result = this.scorer.fuse(s?.probs ?? null, z.probs);
     if (opts.whole && this.dishHead) {
       // `baseTop` keeps the opinion in the vocabulary that region crops are named
       // in; splitting a plate weighs its regions against that one.
       result.baseTop = result.top;
-      const named = this.dishHead.name(z.embedding, s.probs, result.all).slice(0, 8);
+      const named = this.dishHead.name(z.embedding, result.all).slice(0, 8);
       const name = new Map(result.all.map((t) => [t.id, t.name]));
       result.top = named.map((t) => ({ ...t, name: name.get(t.id) ?? t.id }));
       result.uncertain = !result.isFood || result.top[0].prob < this.scorer.minConfidence;
     }
     delete result.all;
-    return { ...result, timings: { swinMs: t1 - t0, zeroShotMs: t1 - t0, totalMs: performance.now() - t0 } };
+    return { ...result, timings: { totalMs: performance.now() - t0 } };
   }
 }
