@@ -9,10 +9,8 @@
  *   model_int8.onnx  →  model_int8.onnx.manifest.json
  *                       model_int8.onnx.p00, .p01, ...
  *
- * The one >25 MiB file we cannot split is /ort/ort-wasm-simd-threaded.jsep.wasm
- * (ONNX Runtime loads its files directly by URL). The app uses another variant,
- * so it is dropped from the deploy with a notice. A file the service worker
- * precaches is never dropped: without it no device could install the app.
+ * Any other file over the limit is dropped from the deploy with a notice, unless
+ * the service worker precaches it: without it no device could install the app.
  *
  * Usage: node tools/split-models.mjs   (after `npm run build`)
  */

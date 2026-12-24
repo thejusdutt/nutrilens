@@ -61,6 +61,7 @@ export async function renderToday() {
   const perMeal = mealGoals(goal.kcal, profile);
 
   fill($('today-root'),
+    installNote(),
     dateNav(date),
     streakChip(st),
     caloriesCard(rem, totals, goal),
@@ -76,6 +77,22 @@ export async function renderToday() {
 }
 
 // ---------------------------------------------------------------------------
+/**
+ * Safari deletes what a site has saved, diary included, after seven days of use
+ * without a visit; an app on the home screen is exempt. It also keeps its own
+ * storage, so this has to be said before there is a diary to move.
+ * `navigator.standalone` exists only on iOS: false there means a browser tab.
+ */
+function installNote() {
+  if (navigator.standalone !== false || localStorage.getItem('installNote') === 'hidden') return null;
+  const note = el('div.card.install-note', { role: 'note' },
+    el('p', null, el('b', null, 'Add NutriLens to your Home Screen. '),
+      'Safari can delete this diary if you do not open it for 7 days. Tap Share, then “Add to Home Screen”, and log from there.'),
+    el('p.muted', null, 'The Home Screen app starts empty. To move a diary, export a full backup in Settings and restore it there.'),
+    el('button', { onclick: () => { localStorage.setItem('installNote', 'hidden'); note.remove(); } }, 'Got it'));
+  return note;
+}
+
 function dateNav(date) {
   const label = date === dateKey() ? 'Today'
     : date === shiftDate(dateKey(), -1) ? 'Yesterday'

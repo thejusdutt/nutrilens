@@ -47,3 +47,9 @@ export const NUTRIENT_MAP = {
 
 /** Rounding applied to every per-100 g value written to the database. */
 export const roundPer100g = (v) => Math.round(v * 100) / 100;
+
+/** Household measures of a paste, from its density: a tablespoon is 14.8 ml, a cup 236.6 ml. */
+export const spoonMeasures = (densityGml) => [
+  ['1 tbsp', Math.round(14.8 * densityGml)],
+  ['1 cup', Math.round(236.6 * densityGml)],
+];

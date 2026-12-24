@@ -89,22 +89,39 @@ const dataReady = (async () => {
 // ---------------------------------------------------------------------------
 let worker = null;
 let workerReady = null;
+/** Set once the threaded runtime has failed here, so the next start does without it. */
+let singleThread = false;
 let rpcId = 0;
 const pending = new Map();
 
 /** A worker error in words the user can act on: a missing model names only a file. */
-const workerError = (m) => new Error(m.unavailable
+const workerError = (m) => Object.assign(new Error(m.unavailable
   ? 'This needs a model that is not on this device yet. Go online once, then use Settings → Offline models → Download all models.'
-  : m.message);
+  : m.message), { unavailable: m.unavailable });
 
+/** Start the model worker, and once more on a single thread if threads are what failed. */
 function ensureWorker() {
-  if (workerReady) return workerReady;
+  workerReady ??= startWorker().catch((err) => {
+    if (err.unavailable || singleThread) throw err;
+    console.warn('model worker failed to start; trying again on one thread', err);
+    singleThread = true;
+    return startWorker();
+  }).catch((err) => {
+    // Clear the memo so a network blip during the first download does not
+    // leave the app permanently broken until a reload.
+    workerReady = null;
+    throw err;
+  });
+  return workerReady;
+}
+
+function startWorker() {
   worker = new InferenceWorker();
-  workerReady = new Promise((resolve, reject) => {
+  let started = false;
+  const ready = new Promise((resolve, reject) => {
     const fail = (err) => {
-      // Clear the memo so a network blip during the first download does not
-      // leave the app permanently broken until a reload.
-      workerReady = null;
+      // It died in use: the next request starts another, asking less of the device.
+      if (started) { workerReady = null; singleThread = true; }
       worker?.terminate();
       worker = null;
       state.imageEncoded = false;
@@ -121,7 +138,8 @@ function ensureWorker() {
         setSpinner(`Downloading ${m.label}…`);
       } else if (m.type === 'ready') {
         setModelStatus(null);
-        resolve(m.backend);
+        started = true;
+        resolve();
       } else if (m.type === 'sam-encoding') {
         setSpinner('Measuring portion…');
       } else if (m.type === 'auto-progress') {
@@ -138,11 +156,12 @@ function ensureWorker() {
     };
     worker.onerror = (e) => fail(new Error(e.message || 'inference worker crashed'));
   });
-  worker.postMessage({ type: 'init', webgpu: new URLSearchParams(location.search).has('webgpu') });
-  return workerReady;
+  worker.postMessage({ type: 'init', singleThread });
+  return ready;
 }
 
-function rpc(msg, transfer = []) {
+async function rpc(msg, transfer = []) {
+  await ensureWorker();
   return new Promise((resolve, reject) => {
     const id = ++rpcId;
     pending.set(id, { resolve, reject });
@@ -193,11 +212,15 @@ addEventListener('paste', (e) => {
 let stream = null;
 let facing = 'environment';
 async function openCamera() {
+  closeCamera(); // a second tap must not leave the first camera running
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 } } });
     $('camera-video').srcObject = stream;
     await goTo('camera');
   } catch {
+    // iOS ignores the click below when the permission question took too long to
+    // answer, so say what to do as well.
+    toast('No camera access. Use “Choose a file” to take or pick a photo.', { ms: 5000 });
     $('file-input').setAttribute('capture', 'environment');
     $('file-input').click();
     $('file-input').removeAttribute('capture');
@@ -209,6 +232,7 @@ $('btn-cam-cancel').onclick = () => history.back();
 $('btn-cam-flip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; closeCamera(); openCamera(); };
 $('btn-shutter').onclick = () => {
   const video = $('camera-video');
+  if (!video.videoWidth) return; // no picture yet
   const c = document.createElement('canvas');
   c.width = video.videoWidth; c.height = video.videoHeight;
   c.getContext('2d').drawImage(video, 0, 0);
@@ -258,6 +282,8 @@ function discardAnalysis() {
   state.saveDate = null;
   pendingPhotoContext = null;
   $('btn-resume-analysis').hidden = true;
+  analysisRun++; // whatever is still running for that photo no longer counts
+  setSpinner(null);
 }
 
 /** Bumped per photo, so a slow side-dish check cannot land on the next one. */
@@ -272,7 +298,20 @@ async function startAnalysis(blob) {
   state.saveDate = context.date;
   $('save-slot').value = context.slot;
   setSpinner('Preparing photo…');
-  state.raw = await toRawImage(blob, { fitSide: ANALYSIS_SIDE });
+  let raw;
+  try {
+    raw = await toRawImage(blob, { fitSide: ANALYSIS_SIDE });
+  } catch (err) {
+    if (run !== analysisRun) return;
+    console.warn('photo could not be decoded', err);
+    state.raw = null;
+    for (const id of ['photo-canvas', 'overlay-canvas']) $(id).width = $(id).height = 0;
+    setSpinner(null);
+    showError('This browser cannot open that photo. iPhone HEIC photos often fail outside Safari: use a JPEG or PNG, or take the picture with the Camera button.');
+    return;
+  }
+  if (run !== analysisRun) return;
+  state.raw = raw;
   // Everything measured from the previous photo is now meaningless. Leaving
   // `seg` behind made runPortionEstimation reuse the old mask (it only
   // segments when seg is empty), and leaving `plate` behind let a plate from
@@ -290,6 +329,7 @@ async function startAnalysis(blob) {
     await Promise.all([ensureWorker(), dataReady]);
     setSpinner('Identifying food…');
     const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(state.raw), whole: true });
+    if (run !== analysisRun) return;
     state.candidates = result.top.filter((t) => engine.food(t.id));
     state.isFood = result.isFood;
     $('nonfood-warning').hidden = result.isFood;
@@ -308,6 +348,7 @@ async function startAnalysis(blob) {
     // The main dish is on screen now; side dishes join it when found.
     await addSideDishes(run);
   } catch (err) {
+    if (run !== analysisRun) return;
     setSpinner(null);
     showError(`Analysis failed: ${err.message}`);
     console.error(err);
@@ -1352,6 +1393,16 @@ addEventListener('popstate', (event) => {
 
 // Keep the diary date honest across midnight and long-lived tabs.
 on('diary', () => { if (view() === 'home') renderRecent(); });
+
+/** There is a diary to lose now, so ask the browser not to clear it when space runs low. */
+let persistAsked = false;
+on('diary', async () => {
+  if (persistAsked) return;
+  persistAsked = true;
+  try {
+    if ((await listMeals(1)).length && !await navigator.storage.persisted()) await navigator.storage.persist();
+  } catch { /* not offered by this browser */ }
+});
 addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (diaryDate() < dateKey()) { setDiaryDate(dateKey()); if (view() === 'diary') renderToday(); }

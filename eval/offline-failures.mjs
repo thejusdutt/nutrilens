@@ -183,7 +183,7 @@ scenario('a phone that an old version locked out gets back in', async ({ site, o
   // The fix is out, but its largest file does not get through yet.
   site.release = 'new';
   site.files.clear();
-  site.files.set('/ort/ort-wasm-simd-threaded.asyncify.wasm', { drop: true });
+  site.files.set('/ort/ort-wasm-simd-threaded.wasm', { drop: true });
   const locked = await open();
   check('and not a second time', locked.version === null, locked.version);
   const back = await open();
@@ -235,6 +235,8 @@ scenario('barcodes keep working when an update changes the table', async ({ site
   site.files.set(newTable, { body: readFileSync(join(dist, oldTable)), type: 'application/octet-stream' });
   const online = await open();
   check('the new table is fetched once online', await waitSaved(online.page, newTable));
+  // It is deleted after the new one is saved, so give that a moment.
+  for (let i = 0; i < 20 && await saved(online.page, oldTable); i++) await new Promise((r) => { setTimeout(r, 250); });
   check('and replaces the previous one', !(await saved(online.page, oldTable)));
 });
 

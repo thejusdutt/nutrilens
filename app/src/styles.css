@@ -378,11 +378,12 @@ main {
 .de-del { border: none; background: none; color: var(--ink-3); padding: 4px 0 4px 6px; font-size: 12px; }
 .de-del:hover { color: var(--alert); }
 
+.install-note p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; }
 .habits { display: flex; flex-direction: column; }
 .habit-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--rule); }
 .habits .card-head + .habit-row { border-top: none; }
 .habit-label { flex: 1; font-size: 13.5px; }
-.habit-value { font-size: 13px; font-weight: 600; }
+.habit-value { font-size: 13px; font-weight: 600; white-space: nowrap; }
 .habit-actions { display: flex; gap: 6px; }
 .habit-actions button { padding: 5px 11px; font-size: 13px; }
 .habit-input { width: 92px; text-align: right; }
@@ -602,6 +603,7 @@ main {
 .seg button { border: none; border-radius: 0; background: none; padding: 7px 13px; font-size: 12.5px; color: var(--ink-2); }
 .seg button.active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .range-seg { margin-left: auto; }
+.span-row { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
 
 .chart-wrap { margin: 4px 0 2px; }
 /* Charts are built as SVG strings, so they cannot read custom properties for
@@ -839,6 +841,8 @@ details.card > *:last-child { padding-bottom: 15px; }
   .meal-section-head .icon-btn.small { margin: -6px -8px -6px 0; }
   .diary-date-nav .icon-btn { flex: none; }
   .habit-actions { gap: 2px; }
+  /* iOS zooms the whole page into any field with text smaller than this. */
+  input, select, textarea, input[type="number"], input[type="date"] { font-size: 16px; }
 }
 
 @media (max-width: 480px) {

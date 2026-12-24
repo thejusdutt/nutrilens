@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VOCABULARY, priorsFor } from './vocabulary.mjs';
-import { NUTRIENT_MAP, roundPer100g } from './nutrient-map.mjs';
+import { NUTRIENT_MAP, roundPer100g, spoonMeasures } from './nutrient-map.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fnddsDir = (() => {
@@ -186,6 +186,9 @@ for (const entry of VOCABULARY) {
       continue;
     }
     ({ per100g, fdcId, portions: portionList } = mixed);
+    // USDA's cup of the main ingredient is not a cup of the dish: 16 g of loose
+    // coriander leaves would call a 30 g spoonful of chutney "2 cup".
+    if (entry.spoon) portionList = spoonMeasures(entry.rho);
     fdcDesc = mixed.desc;
     usedQuery = 'mix';
   } else if (entry.lib) {

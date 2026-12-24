@@ -23,8 +23,8 @@ reasoning behind every major decision. Date of research: 2026-07-10.
 | MediaPipe | rejected | No food-specific models; classification limited to generic ImageNet-style categories. |
 | WebNN | rejected (for now) | Still behind flags in most browsers in 2026; ORT-Web can adopt it later transparently. |
 
-Decision: **onnxruntime-web** at runtime (multi-threaded SIMD WASM by
-default; WebGPU opt-in — see §9 note on quantized models), **onnxruntime-node**
+Decision: **onnxruntime-web** at runtime (multi-threaded SIMD WASM; no WebGPU —
+see §9 note on quantized models), **onnxruntime-node**
 in the evaluation harness, behind a thin runtime adapter so every library is
 isomorphic.
 

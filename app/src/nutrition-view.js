@@ -37,7 +37,7 @@ export async function renderNutrition() {
       'aria-selected': id === state.tab,
       onclick: () => { state.tab = id; renderNutrition(); },
     }, label))),
-    el('div.seg', { role: 'group', 'aria-label': 'Time span' },
+    el('div.span-row', null, el('div.seg', { role: 'group', 'aria-label': 'Time span' },
       ['day', 'week'].map((s) => el('button', {
         class: s === state.span ? 'active' : null, dataset: { span: s },
         onclick: () => { state.span = s; renderNutrition(); },
@@ -45,7 +45,7 @@ export async function renderNutrition() {
     el('button.link', {
       id: 'btn-print-report',
       onclick: () => printReport({ date, profile, entries: state.span === 'day' ? dayEntries : weekEntries, days: state.span === 'day' ? [date] : week }),
-    }, 'Print report'));
+    }, 'Print report')));
 
   const body = state.tab === 'calories' ? caloriesTab({ date, dayEntries, weekEntries, week, goal })
     : state.tab === 'macros' ? macrosTab({ dayEntries, weekEntries, week, goal })

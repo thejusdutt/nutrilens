@@ -133,8 +133,11 @@ try {
     }
     throw new Error(`timeout waiting for ${label}`);
   };
+  // Side dishes join the result after the main one: wait for them too, or they
+  // change the rows while the checks below are editing them.
   const analysed = () => !document.getElementById('analyze-spinner')
     || (document.getElementById('analyze-spinner').hidden
+        && document.getElementById('sides-status').hidden
         && !document.getElementById('nutrition-card').hidden);
 
   const upload = async (file) => {
@@ -150,6 +153,7 @@ try {
     // browser-side predicate — not one that calls page.evaluate itself.
     await waitFor(
       () => !document.getElementById('meal-card').hidden
+        && document.getElementById('analyze-spinner').hidden
         && document.querySelectorAll('.dish').length > 0,
       `plate card for ${file}`,
     );

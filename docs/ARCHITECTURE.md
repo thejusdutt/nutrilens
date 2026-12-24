@@ -7,7 +7,7 @@
 │                                                                                  │
 │  Main thread (app/src/main.js)                Web Worker (inference-worker.js)   │
 │  ┌───────────────────────────┐   postMessage  ┌───────────────────────────────┐  │
-│  │ capture: camera/file/drop │◄──────────────►│ ONNX Runtime Web (WASM/WebGPU)│  │
+│  │ capture: camera/file/drop │◄──────────────►│ ONNX Runtime Web (WASM)       │  │
 │  │ toRawImage (EXIF, resize) │  RawImage /    │ ┌──────────┐  ┌─────────────┐ │  │
 │  │ candidates + confidence UI│  probs / masks │ │Swin-F101 │  │MobileCLIP-S2│ │  │
 │  │ portion slider + measures │                │ │ int8 93MB│  │vision fp16  │ │  │
@@ -165,11 +165,17 @@ give the same calories twice.
 - **All ONNX sessions live in one Web Worker** — the UI thread never runs
   inference; progress/results stream via postMessage (transferables for
   pixel buffers and masks).
-- **WASM over WebGPU by default**: the Swin/SlimSAM models are int8-quantized;
+- **The plain WASM runtime, no WebGPU**: the Swin/SlimSAM models are int8-quantized;
   quantized ops are not WebGPU-resident in ORT, causing per-node CPU fallback
   with synchronous readbacks (measured: hangs/minutes vs seconds). WASM
-  SIMD+threads executes them efficiently. WebGPU stays one query-param away
-  (`?webgpu=1`).
+  SIMD+threads executes them efficiently. The ONNX Runtime builds that include
+  WebGPU (asyncify, JSEP) are also reported to crash Safari on iOS 26.2, while
+  the plain build is stable
+  ([onnxruntime#26827](https://github.com/microsoft/onnxruntime/issues/26827)),
+  so the worker imports `onnxruntime-web/wasm` and `tools/postbuild.mjs` fails a
+  build that names another one.
+- **One retry on a single thread** when the runtime fails to start: some phones
+  refuse the shared memory that threads need.
 - **COOP/COEP headers** documented + set in dev/preview so wasm gets threads;
   graceful single-thread fallback otherwise.
 - **Lazy loading**: classifier models load on first analysis (with byte

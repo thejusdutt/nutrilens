@@ -1,7 +1,7 @@
 # Model Documentation
 
 All models run locally via ONNX Runtime Web (WASM SIMD, multi-threaded when
-COOP/COEP headers are served; WebGPU opt-in). They are fetched once from the
+COOP/COEP headers are served). They are fetched once from the
 app's own origin and cached in Cache Storage.
 
 ## 1. Swin-Food101 (closed-set classifier)

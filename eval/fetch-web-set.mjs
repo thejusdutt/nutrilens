@@ -24,7 +24,7 @@ const i = args.indexOf('--per-query'); // search mode only
 const PER = i >= 0 ? Number(args[i + 1]) : 3;
 
 const API = 'https://commons.wikimedia.org/w/api.php';
-const UA = 'NutriLens-eval/1.0 (offline food recognition eval; contact: dutt.thejus@gmail.com)';
+const UA = 'food-photo-eval/1.0';
 
 /** slug → [search query, title regex a file must match] */
 export const QUERIES = {

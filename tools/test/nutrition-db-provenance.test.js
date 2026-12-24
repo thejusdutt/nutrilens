@@ -13,7 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NUTRIENT_MAP, roundPer100g } from '../nutrient-map.mjs';
+import { NUTRIENT_MAP, roundPer100g, spoonMeasures } from '../nutrient-map.mjs';
 import { VOCABULARY } from '../vocabulary.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -44,6 +44,8 @@ function parseCSV(text) {
 }
 
 d('shipped database vs USDA FNDDS source', () => {
+  // A skipped describe still runs its body, and there is nothing to read.
+  if (!ready) { it('needs tools/data/fndds'); return; }
   const db = JSON.parse(readFileSync(dbPath, 'utf8'));
   const csv = (f) => parseCSV(readFileSync(join(fnddsBase, release, f), 'utf8'));
 
@@ -234,7 +236,13 @@ d('shipped database vs USDA FNDDS source', () => {
 
   it('every household portion comes from the source', () => {
     const bad = [];
+    const spooned = new Map(VOCABULARY.filter((v) => v.spoon).map((v) => [v.id, v.rho]));
     for (const id of ids) {
+      if (spooned.has(id)) {
+        // Measured by the spoon, not by USDA's cup of the raw main ingredient.
+        expect(db.foods[id].portions, id).toEqual(spoonMeasures(spooned.get(id)));
+        continue;
+      }
       const src = srcPortions.get(String(db.foods[id].fdcId)) ?? new Set();
       for (const [label, grams] of db.foods[id].portions) {
         if (!src.has(`${label}@${grams}`)) bad.push(`${id}: "${label}" @ ${grams} g not in food_portion.csv`);

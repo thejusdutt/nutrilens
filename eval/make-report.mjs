@@ -258,9 +258,7 @@ function payloadTable() {
     `| **cached after the first analysis** | **${mb(total)}** |`,
     `| ORT runtime, default WASM backend | ${mb(size('ort/ort-wasm-simd-threaded.wasm'))} |`,
     '',
-    'Decimal MB, measured from `app/public` when the report was written. The jsep',
-    'WASM variant (WebGPU, opt-in) is a further',
-    `${mb(size('ort/ort-wasm-simd-threaded.jsep.wasm'))} and is left out of Cloudflare Pages deploys.`,
+    'Decimal MB, measured from `app/public` when the report was written.',
   ].join('\n');
 }
 

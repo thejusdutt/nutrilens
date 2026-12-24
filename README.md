@@ -246,8 +246,8 @@ biryani vs. pulao); see the per-class table in the report.
   runtime; the app has no network path to one.
 - **PWA** — installable, offline-first service worker, camera/upload/drag-drop/
   paste, tap-to-refine multi-dish flow, IndexedDB storage, CSV export, dark mode.
-- **All inference in a Web Worker** on ONNX Runtime Web (multi-threaded WASM;
-  WebGPU opt-in via `?webgpu=1`).
+- **All inference in a Web Worker** on ONNX Runtime Web (multi-threaded
+  WASM, with a single-thread fallback).
 - **Eleven reusable MIT libraries** under `packages/` — each with a clean API,
   JSDoc and unit tests, publishable independently. A twelfth,
   `claude-nutrition`, is build-time only and not published.
@@ -348,6 +348,8 @@ npm run test:nutrition-ui  # rendered kcal/macros/micros/%DV vs an independent
 npm run test:tracker       # every tracker flow end to end: goals, serving-size
                            #   logging, editing, quick add, custom foods, recipes,
                            #   barcode, exercise, habits, copy-day, dashboard
+npm run test:mobile        # the app as two phones: touch, camera, layout, an unreadable
+                           #   photo, a phone that refuses threads
 npm run test:smoke         # end-to-end PWA test in headless Chrome
 npm run test:offline       # install, cut the network, then use every screen, a photo
                            #   and a barcode; takes a URL to check the live site

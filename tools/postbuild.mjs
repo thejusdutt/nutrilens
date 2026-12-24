@@ -39,7 +39,6 @@ for (const url of assets) {
 const NOT_PRECACHED = [
   /^\/(sw\.js|_headers|404\.html)$/, // the worker itself, and files for the host
   /^\/(models\/|data\/barcodes-)/, // the app saves these into the model cache
-  /^\/ort\/(?!.*asyncify)/, // ONNX Runtime variants this app does not load (checked below)
 ];
 for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile()) continue;
@@ -52,7 +51,11 @@ for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true }))
 
 const bundle = readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.js'))
   .map((f) => readFileSync(join(dist, 'assets', f), 'utf8')).join('\n');
-const runtime = new Set(bundle.match(/ort-wasm[\w.-]*\.(?:wasm|mjs)/g)?.filter((f) => existsSync(join(dist, 'ort', f))));
+const named = new Set(bundle.match(/ort-wasm[\w.-]*\.(?:wasm|mjs)/g));
+for (const f of named) {
+  if (/asyncify|jsep|jspi/.test(f)) problems.push(`the bundle loads ${f}, which crashes Safari on iOS 26.2: import 'onnxruntime-web/wasm' instead`);
+}
+const runtime = new Set([...named].filter((f) => existsSync(join(dist, 'ort', f))));
 if (!runtime.size) problems.push('the bundle names no file in /ort: check how ONNX Runtime finds its wasm now');
 for (const f of runtime) {
   if (!assets.includes(`/ort/${f}`)) problems.push(`the app loads /ort/${f}: add it to SHELL_ASSETS in app/public/sw.js`);

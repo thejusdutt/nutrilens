@@ -42,8 +42,8 @@ const SHELL_ASSETS = [
   '/fonts/martian-mono.woff2',
   '/assets/inference-worker.js',
   // ONNX Runtime web runtime (needed to run any model offline)
-  '/ort/ort-wasm-simd-threaded.asyncify.wasm',
-  '/ort/ort-wasm-simd-threaded.asyncify.mjs',
+  '/ort/ort-wasm-simd-threaded.wasm',
+  '/ort/ort-wasm-simd-threaded.mjs',
   // Small data files
   '/data/nutrition-db.json',
   '/data/nutrition-library.json',
