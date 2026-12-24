@@ -51,7 +51,7 @@ d('shipped dish library', () => {
     const bad = [];
     for (const [id, f] of entries) {
       const { kcal, protein = 0, carbs = 0, fat = 0, fiber = 0 } = f.per100g;
-      const atwater = 4 * protein + 4 * carbs + 9 * fat - 2 * fiber;
+      const atwater = 4 * protein + 4 * carbs + 9 * fat - 2 * fiber + 7 * (f.alcohol ?? 0);
       if (Math.abs(kcal - atwater) > Math.max(20, atwater * 0.25)) {
         bad.push(`${id}: ${kcal} vs ${atwater.toFixed(0)}`);
       }
@@ -73,13 +73,22 @@ d('shipped dish library', () => {
     expect(bad, bad.slice(0, 8).join('; ')).toEqual([]);
   });
 
-  it('reports no micronutrients it cannot measure', () => {
-    // Fabricating a selenium value would be worse than omitting it; the library
-    // is deliberately limited to what a recipe determines.
-    const allowed = new Set(['kcal', 'protein', 'carbs', 'fat', 'fiber', 'sugars', 'satFat', 'sodium']);
-    const extra = new Set();
-    for (const [, f] of entries) for (const k of Object.keys(f.per100g)) if (!allowed.has(k)) extra.add(k);
-    expect([...extra]).toEqual([]);
+  it('says where its vitamins and minerals come from, and leaves unknowns out', () => {
+    // They are summed from measured ingredients (tools/build-library-micros.mjs);
+    // tools/test/library-micros.test.js recomputes them. Here: known nutrients,
+    // real numbers, and no nulls passed off as values.
+    expect(lib.micros).toMatch(/USDA/);
+    const bad = [];
+    for (const [id, f] of entries) {
+      for (const [k, v] of Object.entries(f.per100g)) {
+        if (!db.nutrients[k] || !Number.isFinite(v) || v < 0) bad.push(`${id}.${k}: ${v}`);
+      }
+      const { fat = 0, satFat = 0, monoFat = 0, polyFat = 0 } = f.per100g;
+      if (satFat + monoFat + polyFat > fat * 1.02 + 0.5) bad.push(`${id}: fats add up to more than its fat`);
+    }
+    expect(bad, bad.slice(0, 8).join('; ')).toEqual([]);
+    const full = entries.filter(([, f]) => Object.keys(f.per100g).length >= 28).length;
+    expect(full / entries.length).toBeGreaterThan(0.85);
   });
 
   it('serving weights are usable when present', () => {
@@ -93,7 +102,7 @@ d('shipped dish library', () => {
   });
 
   it('the app never shows a database food twice', () => {
-    // USDA rows carry 31 measured nutrients; a library row carries 8 estimates.
+    // USDA rows are measured; a library row is an estimate.
     // If both claim the same name the user could be shown the weaker record,
     // and a camera dish promoted from the library must not appear again as its
     // library row. visibleLibrary is the filter the app uses.

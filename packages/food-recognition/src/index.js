@@ -5,6 +5,7 @@
  *  - {@link SwinFoodClassifier}: fine-tuned Food-101 closed-set head (92% top-1)
  *  - {@link ZeroShotFoodClassifier}: CLIP-style open-vocabulary head with
  *    precomputed text embeddings (extensible without retraining)
+ *  - {@link DishHead}: linear head over both, trained on photos of ~500 dishes
  *  - {@link FusionScorer} / {@link FoodRecognizer}: calibrated late fusion with
  *    non-food rejection
  *
@@ -20,3 +21,4 @@
 export { SwinFoodClassifier, softmax } from './swin-classifier.js';
 export { ZeroShotFoodClassifier } from './zero-shot.js';
 export { FusionScorer, FoodRecognizer } from './fusion.js';
+export { DishHead } from './dish-head.js';

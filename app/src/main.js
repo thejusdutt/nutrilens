@@ -81,7 +81,8 @@ const dataReady = (async () => {
   // its provenance stays clean. Missing or unreadable is survivable — the app
   // just falls back to the USDA set.
   const lib = await fetch('/data/nutrition-library.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  await initFoods(engine, lib);
+  const usda = await fetch('/data/usda-foods.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  await initFoods(engine, lib, usda);
 })();
 
 // ---------------------------------------------------------------------------
@@ -246,6 +247,7 @@ $('btn-shutter').onclick = () => {
 const state = {
   raw: null,
   candidates: [],
+  baseCandidates: [], // the same photo in the vocabulary regions are named in
   isFood: true,
   selectedId: null,
   seg: null,
@@ -330,7 +332,8 @@ async function startAnalysis(blob) {
     setSpinner('Identifying food…');
     const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(state.raw), whole: true });
     if (run !== analysisRun) return;
-    state.candidates = result.top.filter((t) => engine.food(t.id));
+    state.candidates = result.top.filter((t) => foodById(t.id));
+    state.baseCandidates = (result.baseTop ?? result.top).filter((t) => foodById(t.id));
     state.isFood = result.isFood;
     $('nonfood-warning').hidden = result.isFood;
     renderCandidates();
@@ -455,7 +458,7 @@ function renderCandidates() {
     'aria-pressed': c.id === state.selectedId,
     onclick: () => selectFood(c.id),
   },
-  el('b', null, engine.food(c.id)?.name ?? c.name),
+  el('b', null, foodById(c.id)?.name ?? c.name),
   el('span.pct', null, `${(c.prob * 100).toFixed(0)}%`),
   el('span.conf-track', null, el('span.conf-fill', { style: `width:${Math.min(100, c.prob * 100)}%` })))));
 }
@@ -473,7 +476,7 @@ async function selectFood(id, { point = null } = {}) {
 
 async function runPortionEstimation(point) {
   const { raw } = state;
-  const foodRec = engine.food(state.selectedId);
+  const foodRec = foodById(state.selectedId);
   const prior = foodRec?.prior ?? {};
   try {
     // A tap says "this food, here", so it is worth segmenting. Without one the
@@ -576,7 +579,7 @@ $('overlay-canvas').addEventListener('click', async (e) => {
     const side = Math.round(Math.min(state.raw.width, state.raw.height) * 0.6);
     const region = crop(state.raw, Math.round(x - side / 2), Math.round(y - side / 2), side, side);
     const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(region) });
-    state.candidates = result.top.filter((t) => engine.food(t.id));
+    state.candidates = result.top.filter((t) => foodById(t.id));
     state.isFood = result.isFood;
     $('nonfood-warning').hidden = result.isFood;
     state.seg = null; // force re-segmentation from the tapped point
@@ -600,13 +603,13 @@ async function addMealItemAt(x, y) {
     // should not name it differently from finding it.
     const cropped = regionCrop(state.raw, region.bbox);
     const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(cropped) });
-    const candidates = result.top.filter((t) => engine.food(t.id));
+    const candidates = result.top.filter((t) => foodById(t.id));
     if (!candidates.length) return;
     const estimator = new PortionEstimator({ plateDiameterCm: plateCm() });
     const est = estimator.estimate({
       areaPx: foodAreaPx(region.mask, state.raw.width, state.raw.height, region.areaPx),
       imageWidth: state.raw.width, imageHeight: state.raw.height,
-      plate: state.plate, prior: engine.food(candidates[0].id).prior,
+      plate: state.plate, prior: foodById(candidates[0].id).prior,
     });
     state.meal.items.push({ id: candidates[0].id, grams: est.grams, prob: candidates[0].prob, candidates, region });
     drawMealOverlay();
@@ -705,7 +708,7 @@ function renderNutritionCard() {
   const grams = currentGrams();
   const manual = state.userGrams != null;
   const p = state.portion ?? { grams, low: grams, high: grams };
-  const r = engine.forPortionRange(id, manual ? { grams, low: grams, high: grams } : { grams: p.grams, low: p.low, high: p.high });
+  const r = engine.forFoodRange(foodById(id), manual ? { grams, low: grams, high: grams } : { grams: p.grams, low: p.low, high: p.high });
   if (!r) return;
 
   const conf = state.candidates.find((c) => c.id === id)?.prob ?? 1;
@@ -761,7 +764,7 @@ async function analyzeWholePlate({ auto = false } = {}) {
       image: state.raw,
       regions: m.regions.map((r) => ({ ...r, mask: new Uint8Array(r.mask) })),
       dominant: m.dominant ? { ...m.dominant, mask: new Uint8Array(m.dominant.mask) } : null,
-      imageTop: state.candidates,
+      imageTop: state.baseCandidates,
       plate: state.plate,
       classify: async (img) => (await rpcImage({ type: 'recognize', image: rawToMsg(img) })).result,
       foodById: (id) => engine.food(id),

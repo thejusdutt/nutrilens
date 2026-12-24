@@ -148,6 +148,29 @@ export function dayTotals(entries) {
 }
 
 /**
+ * Which nutrients the totals undercount, and because of which foods.
+ *
+ * A barcode label or a quick add says nothing about most vitamins. Summed as
+ * zero, that reads as "you had no iron" when the truth is "nobody knows".
+ * Entries under 5 kcal are ignored: black coffee does not make a day incomplete.
+ *
+ * @param {DiaryEntry[]} entries
+ * @param {string[]} keys nutrients to report on
+ * @returns {{partial:Set<string>, foods:string[]}} foods: names, most calories first
+ */
+export function gaps(entries, keys) {
+  const partial = new Set();
+  const foods = new Map();
+  for (const e of entries) {
+    if (!((e.kcal ?? 0) >= 5)) continue;
+    const missing = keys.filter((k) => !Number.isFinite(e.nutrients?.[k]));
+    for (const k of missing) partial.add(k);
+    if (missing.length) foods.set(e.foodName, (foods.get(e.foodName) ?? 0) + e.kcal);
+  }
+  return { partial, foods: [...foods].sort((a, b) => b[1] - a[1]).map(([name]) => name) };
+}
+
+/**
  * Calories remaining, the way a food tracker states it:
  *   Goal − Food + Exercise = Remaining
  * @param {{goalKcal:number, foodKcal:number, exerciseKcal?:number}} p

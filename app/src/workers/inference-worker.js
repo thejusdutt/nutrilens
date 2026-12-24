@@ -18,7 +18,7 @@
 // to download. tools/postbuild.mjs fails a build that names another variant.
 import * as ort from 'onnxruntime-web/wasm';
 import {
-  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer,
+  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead,
 } from '@nutrilens/food-recognition';
 import { SlimSamSegmenter } from '@nutrilens/food-segmentation';
 import { detectPlateEllipse } from '@nutrilens/portion-estimator';
@@ -93,6 +93,17 @@ async function loadProbe() {
   }
 }
 
+/** The head that names whole dishes. Without its files the app falls back to the other two. */
+async function loadDishHead() {
+  try {
+    const meta = await fetch('/data/dishes.json').then((r) => (r.ok ? r.json() : null));
+    return meta && new DishHead(meta, await (await fetch('/data/dishes.bin')).arrayBuffer());
+  } catch (err) {
+    console.warn('[nutrilens-worker] dish head unavailable', err?.message);
+    return null;
+  }
+}
+
 async function init() {
   console.log('[nutrilens-worker] init start');
   const [swinCfg, vocab, embMeta] = await Promise.all([
@@ -112,7 +123,7 @@ async function init() {
   const zs = await ZeroShotFoodClassifier.load(ortLike, clipBytes, {
     labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale,
   }, { probe: await loadProbe() });
-  recognizer = new FoodRecognizer(swin, zs, new FusionScorer(vocab));
+  recognizer = new FoodRecognizer(swin, zs, new FusionScorer(vocab), await loadDishHead());
   console.log('[nutrilens-worker] ready');
   postMessage({ type: 'ready' });
   // Splitting a plate and measuring a tapped dish need two more models (13 MB),

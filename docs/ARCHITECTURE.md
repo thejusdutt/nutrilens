@@ -24,7 +24,10 @@
 └──────────────────────────────────────────────────────────────────────────────────┘
 
 Build time (Node, never shipped):
-  FNDDS CSV ──build-nutrition-db──► nutrition-db.json (238 foods × 31 nutrients)
+  FNDDS CSV ──build-nutrition-db──► nutrition-db.json (260 foods × 31 nutrients)
+  FNDDS + SR Legacy ──build-usda-foods──► usda-foods.json (11,500 more foods)
+  recipes × SR Legacy ──build-library-micros──► nutrition-library.json (1,889 dishes)
+  labelled photos ──dish-head/train.py──► dishes.bin (names whole dishes)
   vocabulary.mjs ──MobileCLIP text tower + prompt ensembling──► label-embeddings.bin
 ```
 

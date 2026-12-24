@@ -233,17 +233,22 @@ biryani vs. pulao); see the per-class table in the report.
 - **Portion estimation** — SlimSAM segmentation + a custom RANSAC plate-ellipse
   detector turn mask area into grams with explicit uncertainty; always
   user-adjustable (slider + FNDDS household measures).
-- **Nutrition** — USDA FNDDS 2021-2023: 238 foods × 31 nutrients (energy,
+- **Nutrition** — about 11,800 USDA foods and ingredients with up to 31 nutrients each. The
+  camera's own dishes come from FNDDS 2021-2023: 260 foods × 31 nutrients (energy,
   macros, 9 minerals, 11 vitamins, choline, cholesterol, fatty-acid classes), %DV,
   ranges. Dishes FNDDS only lists in a form nobody eats (caesar salad *without*
   dressing) are composed as mass-weighted mixtures of FNDDS rows, so every
   value still traces to USDA data — and the provenance test recomputes the
   recipe to prove it.
-- **Breadth without going online** — a further 1,744 dishes (53 KiB gzipped)
-  computed at build time by two Claude models that cross-check each other and
-  USDA, shipped as static JSON and searched alongside the measured foods but
-  always ranked below them and labelled "Estimate". Nothing calls a model at
-  runtime; the app has no network path to one.
+- **Breadth without going online** — a further 1,889 dishes from 26 cuisines and food
+  groups, shipped as static JSON and labelled "Estimate". Their macros were computed at
+  build time by two Claude models that cross-check each other; their vitamins and minerals
+  are summed from an ingredient recipe over USDA measurements, and the error of that is
+  published per nutrient ([MICROS_ACCURACY.md](eval/results/MICROS_ACCURACY.md)). Nothing
+  calls a model at runtime.
+- **Honest totals** — when a logged food has no figure for a nutrient (a barcode label, a
+  quick add), the day's total is marked "≥" and the foods are named, instead of counting
+  the gap as zero.
 - **PWA** — installable, offline-first service worker, camera/upload/drag-drop/
   paste, tap-to-refine multi-dish flow, IndexedDB storage, CSV export, dark mode.
 - **All inference in a Web Worker** on ONNX Runtime Web (multi-threaded

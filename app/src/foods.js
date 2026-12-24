@@ -1,7 +1,8 @@
 /**
- * One food lookup for the whole app, over five sources:
+ * One food lookup for the whole app, over six sources:
  *
- *   USDA database   plain ids, e.g. "pizza"      — the offline reference set
+ *   USDA database   plain ids, e.g. "pizza"      — the dishes the camera can name
+ *   USDA table      "usda:<fdcId>"               — every other USDA food and ingredient
  *   Food library    "lib:<slug>"                 — the wider offline dish library
  *   My Foods        "my:<n>"                     — user-created, from a label
  *   Products        "off:<barcode>"              — scanned, cached forever
@@ -14,12 +15,13 @@
  *
  * The library is the breadth the USDA set cannot give: ~1700 dishes computed at
  * build time and shipped as static JSON, so the app stays entirely offline. Its
- * rows carry macros, fibre, sugar, saturated fat and sodium but no
- * micronutrients — see tools/compute-food-library.mjs for why — so USDA foods
- * always win a name clash and the library never shadows a measured food.
+ * vitamins and minerals come from an ingredient recipe over USDA rows (see
+ * tools/build-library-micros.mjs), so it is labelled an estimate, USDA foods win
+ * a name clash, and the library never shadows a measured food.
  */
 import { perServing } from '@nutrilens/diary';
 import { visibleLibrary } from '@nutrilens/nutrition-engine';
+import { readUsdaTable, scoreName } from './usda-table.js';
 import {
   listCustomFoods, listProducts, listSavedMeals, saveCustomFood, deleteCustomFood,
   saveSavedMeal, deleteSavedMeal, putProduct, getProduct,
@@ -32,6 +34,7 @@ const saved = new Map();     // "meal:<n>" | "recipe:<n>" → saved meal
 const library = new Map();   // "lib:<slug>" → food
 /** Search index over the library: one entry per food, tokens precomputed. */
 let libIndex = [];
+let usdaTable = { foods: new Map(), index: [] };
 
 export const customId = (id) => `my:${id}`;
 export const productId = (barcode) => `off:${barcode}`;
@@ -41,9 +44,11 @@ export const libraryId = (slug) => `lib:${slug}`;
 /**
  * @param {import('@nutrilens/nutrition-engine').NutritionEngine} nutritionEngine
  * @param {{foods:Record<string,object>}} [lib] parsed nutrition-library.json
+ * @param {{nutrients:string[], foods:Array}} [usda] parsed usda-foods.json
  */
-export async function initFoods(nutritionEngine, lib) {
+export async function initFoods(nutritionEngine, lib, usda) {
   engine = nutritionEngine;
+  if (usda?.foods) usdaTable = readUsdaTable(usda);
   if (lib?.foods) loadLibrary(lib);
   await reloadAll();
 }
@@ -57,7 +62,7 @@ function loadLibrary(lib) {
   for (const [slug, f] of (engine ? visibleLibrary(engine, lib.foods) : Object.entries(lib.foods))) {
     const id = libraryId(slug);
     library.set(id, { ...f, id, kind: 'library', brand: 'Estimate' });
-    libIndex.push({ id, name: f.name, nameLower: f.name.toLowerCase(), nameWords: words(f.name) });
+    libIndex.push({ id, name: f.name, lower: f.name.toLowerCase(), words: words(f.name) });
   }
 }
 
@@ -85,6 +90,7 @@ export function food(id) {
   if (custom.has(id)) return custom.get(id);
   if (products.has(id)) return products.get(id);
   if (library.has(id)) return library.get(id);
+  if (usdaTable.foods.has(id)) return usdaTable.foods.get(id);
   if (saved.has(id)) return mealAsFood(saved.get(id));
   return engine?.food(id) ? { ...engine.food(id), id, kind: 'usda' } : null;
 }
@@ -145,9 +151,8 @@ export const kcalFor = (foodRecord, grams) => Math.round((foodRecord?.per100g?.k
 /**
  * Search every source at once. USDA results are ranked by the engine; local
  * items (your own foods, your scans, your meals) are boosted, because a food you
- * created is almost always the one you meant. Library dishes come last: they are
- * the breadth, but their numbers are computed estimates rather than measured, so
- * a USDA match for the same words should always be offered first.
+ * created is almost always the one you meant. The camera's dishes come next, then
+ * the wider USDA table and the dish library together (searchWide).
  * @param {string} query
  * @param {{limit?:number}} [opts]
  * @returns {{id:string, name:string, brand?:string, kind:string, score:number}[]}
@@ -169,34 +174,32 @@ export function search(query, { limit = 40 } = {}) {
   const usda = (engine?.search(query, limit) ?? []).map((h) => ({
     id: h.id, name: h.name, kind: 'usda', score: h.score,
   }));
-  return [...local, ...usda, ...searchLibrary(tokens, q, limit)].slice(0, limit);
+  // A camera dish leads when its name matches. When only its ingredients or an
+  // alias do ("milk" is in breakfast cereal), the real thing goes first.
+  const named = usda.filter((h) => h.score >= 4 * tokens.length);
+  const mentioned = usda.filter((h) => h.score < 4 * tokens.length);
+  return [...local, ...named, ...searchWide(tokens, q, limit - mentioned.length), ...mentioned].slice(0, limit);
 }
 
 /**
- * Rank library dishes for a query. Same shape of scoring as the engine's own
- * search — every token must match somewhere, whole words beat prefixes, an exact
- * name wins — but shifted below the USDA band so measured foods lead.
+ * Everything beyond the camera's dishes: the full USDA table and the dish
+ * library, ranked together. An equal match goes to USDA, because its numbers are
+ * measured and the library's are estimated.
  */
-function searchLibrary(tokens, q, limit) {
-  if (!libIndex.length) return [];
+function searchWide(tokens, q, limit) {
   const hits = [];
-  for (const e of libIndex) {
-    let score = 0;
-    let all = true;
-    for (const t of tokens) {
-      if (e.nameWords.includes(t)) score += 6;
-      else if (e.nameWords.some((w) => w.startsWith(t))) score += 4;
-      else if (e.nameLower.includes(t)) score += 1;
-      else { all = false; break; }
+  const seen = new Set();
+  const scan = (index, bonus, get) => {
+    for (const e of index) {
+      const score = scoreName(e, tokens, q);
+      if (score != null) hits.push({ id: e.id, name: e.name, brand: get(e.id).brand, kind: get(e.id).kind, score: score + bonus });
     }
-    if (!all) continue;
-    if (e.nameLower === q) score += 30;
-    else if (e.nameLower.startsWith(q)) score += 12;
-    // Sit below the engine's band: a USDA hit on the same words ranks higher.
-    hits.push({ id: e.id, name: e.name, brand: 'Estimate', kind: 'library', score: score - 40 });
-  }
+  };
+  scan(usdaTable.index, 1, (id) => usdaTable.foods.get(id));
+  scan(libIndex, 0, (id) => library.get(id));
   return hits
     .sort((a, b) => b.score - a.score || a.name.length - b.name.length || a.name.localeCompare(b.name))
+    .filter((h) => !seen.has(h.name.toLowerCase()) && seen.add(h.name.toLowerCase()))
     .slice(0, limit);
 }
 

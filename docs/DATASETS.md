@@ -33,7 +33,28 @@ Known imperfect proxies (documented deliberately rather than silently):
 `spring-roll-fresh → Egg roll, meatless`, `cannoli → Cream puff`. FNDDS has no
 closer entries; the proxy is the nearest culinary/nutritional neighbour.
 
+## Nutrition source: USDA SR Legacy (2018) and the rest of FNDDS
+
+`tools/build-usda-foods.mjs` packs every FNDDS food the camera list does not
+already use, plus SR Legacy's single ingredients (raw lentils, flours, spices),
+into `app/public/data/usda-foods.json`: about 11,500 foods, 0.75 MB compressed.
+Values are USDA's to the digit, and a nutrient USDA has no figure for stays empty.
+SR rows for one brand's product are left out: a barcode is the better source.
+Public domain.
+
+## Training photos for the dish head
+
+`tools/dish-head/fetch.py` downloads Food500Cap (ISIA Food-500), three sets of
+Vietnamese, Indian and Malaysian dishes and the Food-101 validation split from
+Hugging Face. No photo ships, only a matrix of weights. The Indian set is CC BY
+4.0; **the others state no licence**, so check them before commercial use.
+
 ## Evaluation datasets
+
+### Nutrition5k (Google Research, CC BY 4.0)
+
+Canteen plates photographed from above with every ingredient weighed. Used by
+`eval/weighed-plates.mjs` as the only ground truth here that came off a scale.
 
 ### Food-101 (ethz/food101)
 

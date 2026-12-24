@@ -579,10 +579,10 @@ main {
    separate rules. */
 
 #micro-details { border-top: 1px solid var(--rule); margin-top: 12px; padding-top: 10px; }
-#micro-details summary { cursor: pointer; font-size: 12.5px; color: var(--ink-2); list-style: none; }
-#micro-details summary::-webkit-details-marker { display: none; }
-#micro-details summary::before { content: "› "; color: var(--ink-3); }
-#micro-details[open] summary::before { content: "⌄ "; }
+#micro-details summary, .micro-details summary { cursor: pointer; font-size: 12.5px; color: var(--ink-2); list-style: none; }
+#micro-details summary::-webkit-details-marker, .micro-details summary::-webkit-details-marker { display: none; }
+#micro-details summary::before, .micro-details summary::before { content: "› "; color: var(--ink-3); }
+#micro-details[open] summary::before, .micro-details[open] summary::before { content: "⌄ "; }
 .micro-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(186px, 1fr)); gap: 0 20px; margin-top: 8px; }
 .micro-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--rule); font-size: 12.5px; }
 .micro-row .dv { font-size: 11px; color: var(--ink-2); white-space: nowrap; }

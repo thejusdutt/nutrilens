@@ -8,15 +8,13 @@
  * result.
  */
 import * as ort from 'onnxruntime-node';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SlimSamSegmenter } from '@nutrilens/food-segmentation';
 import {
   PortionEstimator, detectPlateEllipse,
 } from '@nutrilens/portion-estimator';
-import { NutritionEngine } from '@nutrilens/nutrition-engine';
 import { proposeRegions, buildPlate, findCompanions, findMissedCompanions } from '@nutrilens/plate-analyzer';
-import { createRecognizer, root } from './node-runtime.mjs';
+import { createRecognizer, loadFoods, root } from './node-runtime.mjs';
 
 /**
  * Load models once and return an `analyse(image, opts)` bound to them.
@@ -24,8 +22,7 @@ import { createRecognizer, root } from './node-runtime.mjs';
  */
 export async function createPipeline(recognizerOpts = {}, estimatorOpts = {}) {
   const models = join(root, 'app/public/models');
-  const db = JSON.parse(readFileSync(join(root, 'app/public/data/nutrition-db.json'), 'utf8'));
-  const engine = new NutritionEngine(db);
+  const engine = loadFoods();
   const { recognizer } = await createRecognizer(recognizerOpts);
   const segmenter = await SlimSamSegmenter.load(
     ort,
@@ -42,6 +39,7 @@ export async function createPipeline(recognizerOpts = {}, estimatorOpts = {}) {
   async function analyse(image, options = {}, { split = false, companions = true } = {}) {
     const whole = await recognizer.recognize(image, { whole: true });
     const imageTop = whole.top.filter((t) => engine.food(t.id));
+    const baseTop = (whole.baseTop ?? whole.top).filter((t) => engine.food(t.id));
 
     if (!split) {
       // The shipped default: one dish, named from the whole frame, weighed at
@@ -111,7 +109,7 @@ export async function createPipeline(recognizerOpts = {}, estimatorOpts = {}) {
       image,
       regions,
       dominant,
-      imageTop,
+      imageTop: baseTop,
       plate,
       classify: (img) => recognizer.recognize(img),
       foodById: (id) => engine.food(id),

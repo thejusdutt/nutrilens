@@ -10,9 +10,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as ort from 'onnxruntime-node';
 import {
-  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer,
+  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead,
 } from '@nutrilens/food-recognition';
 import { ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
+import { NutritionEngine } from '@nutrilens/nutrition-engine';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -65,6 +66,22 @@ export function loadProbe(dataDir, enabled = true) {
   };
 }
 
+/**
+ * The nutrition engine over every food the app can show, under the ids the app
+ * uses: the camera's dishes, the dish library ("lib:…") and the USDA table ("usda:…").
+ */
+export function loadFoods() {
+  const json = (f) => JSON.parse(readFileSync(join(root, 'app/public/data', f), 'utf8'));
+  const db = json('nutrition-db.json');
+  for (const [slug, f] of Object.entries(json('nutrition-library.json').foods)) db.foods[`lib:${slug}`] = f;
+  const usda = json('usda-foods.json');
+  for (const [name, id, , values, portions] of usda.foods) {
+    const per100g = Object.fromEntries(usda.nutrients.map((k, i) => [k, values[i]]).filter(([, v]) => v != null));
+    db.foods[`usda:${id}`] = { name, per100g, portions, prior: { servingG: portions[0]?.[1] ?? 100 } };
+  }
+  return new NutritionEngine(db);
+}
+
 /** Build the full FoodRecognizer from repo-local model + data files. */
 export async function createRecognizer(opts = {}) {
   const models = join(root, 'app/public/models');
@@ -85,5 +102,11 @@ export async function createRecognizer(opts = {}) {
     { probe: loadProbe(dataDir, opts.probe), probeAlpha: opts.probeAlpha },
   );
   const scorer = new FusionScorer(vocab, opts.fusion ?? {});
-  return { recognizer: new FoodRecognizer(swin, zs, scorer), swin, zs, scorer, vocab, labels };
+  const headPath = join(dataDir, 'dishes.json');
+  let dishHead = null;
+  if (opts.dishHead !== false && existsSync(headPath)) {
+    const bin = readFileSync(join(dataDir, 'dishes.bin'));
+    dishHead = new DishHead(JSON.parse(readFileSync(headPath, 'utf8')), bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+  }
+  return { recognizer: new FoodRecognizer(swin, zs, scorer, dishHead), swin, zs, scorer, vocab, labels };
 }

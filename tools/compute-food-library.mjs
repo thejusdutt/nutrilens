@@ -18,6 +18,9 @@
  * the core USDA database keep their full micronutrient profile and are excluded
  * from this library.
  *
+ * tools/build-library-micros.mjs adds the vitamins and minerals afterwards, from
+ * ingredient recipes over measured USDA rows. Run it after this.
+ *
  * Outputs:
  *   tools/data/food-library-cache.json   raw batch replies, keyed for reuse
  *   app/public/data/nutrition-library.json  the shipped library

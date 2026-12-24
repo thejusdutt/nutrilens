@@ -111,20 +111,28 @@ same Atwater and physical-range rules, and retries any failing row individually
 with its own error fed back. Rows that still will not add up are dropped rather
 than shipped as a guess. Result: `app/public/data/nutrition-library.json`.
 
-### What the library deliberately does not contain
+### Where its vitamins and minerals come from
 
-Energy, macros, fibre, sugar, saturated fat and sodium — the figures a recipe
-determines. It reports **no micronutrients**, because those come from measurement
-rather than reasoning, and an invented selenium value would be worse than an
-absent one. Foods already in the USDA core keep their full measured profile and
-are excluded from the library, and `foods.js` ranks library hits below USDA hits
-so a measured food is always offered first. A library row is labelled
-`Estimate` in the UI.
+Energy, macros, fibre, sugar, saturated fat and sodium are the library's own
+estimates. A model is never asked for a selenium value: those come from
+measurement, not reasoning. What a model *can* supply is the recipe, so every
+dish has one (`tools/data/library-recipes.txt`), written against its known macros,
+and `tools/build-library-micros.mjs` adds up what USDA measured in each
+ingredient (SR Legacy). That is how USDA builds its own table of dishes.
 
-`packages/nutrition-engine/test/shipped-library.test.js` gates all of this: Atwater
-consistency, physical limits, no fabricated micronutrients, no shadowing of a USDA
-food, and that the engine can price a library row through the same code path as
-every other food.
+```
+npm run build:micros      # recipes × USDA ingredients → the shipped library, then score it
+```
+
+The method is scored on 144 USDA dishes that were mixed in blind: the writers saw
+the name and macros, not that the answer was known. The errors are in
+`eval/results/MICROS_ACCURACY.md`, per nutrient, and they are a best case. A
+nutrient USDA has no figure for in more than a fifth of a recipe is left out, and
+the app then marks totals that include the dish with "≥".
+
+`tools/data/extra-dishes.txt` holds dishes added for the camera; their macros are
+the sum of the recipe too. `foods.js` ranks library hits together with the wide
+USDA table, an equal match going to USDA.
 
 ## 2026-08-08: the tolerance that disabled the protein check
 

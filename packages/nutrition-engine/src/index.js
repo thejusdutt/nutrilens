@@ -94,7 +94,12 @@ export class NutritionEngine {
    * @param {{grams:number, low:number, high:number}} portion
    */
   forPortionRange(id, portion) {
-    const mid = this.forPortion(id, portion.grams);
+    return this.forFoodRange(this.db.foods[id], portion, id);
+  }
+
+  /** The same for a food record that is not in the database; see forFood. */
+  forFoodRange(food, portion, id = food?.id) {
+    const mid = this.forFood(food, portion.grams, id);
     if (!mid) return null;
     const lo = portion.low / portion.grams, hi = portion.high / portion.grams;
     for (const n of Object.values(mid.nutrients)) {
@@ -112,6 +117,7 @@ export class NutritionEngine {
   aggregate(items, resolve) {
     const acc = {};
     const name = [];
+    const tables = [];
     for (const it of items) {
       // `resolve` lets a caller mix in foods the database has never heard of
       // (custom foods, scanned products) without copying the scaling maths.
@@ -119,6 +125,7 @@ export class NutritionEngine {
       const r = food ? this.forFood(food, it.grams, it.id) : null;
       if (!r) continue;
       name.push(r.name);
+      tables.push(r.nutrients);
       for (const [k, n] of Object.entries(r.nutrients)) {
         if (!acc[k]) acc[k] = { ...n, value: 0 };
         acc[k].value += n.value;
@@ -127,6 +134,8 @@ export class NutritionEngine {
     for (const [k, n] of Object.entries(acc)) {
       const meta = this.db.nutrients[k];
       n.pctDV = meta?.rdi ? (n.value / meta.rdi) * 100 : null;
+      // Some item has no figure for this one, so the sum is a lower bound.
+      if (tables.some((t) => !t[k])) n.partial = true;
     }
     return { name: name.join(' + '), nutrients: acc };
   }

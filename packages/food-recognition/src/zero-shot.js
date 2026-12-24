@@ -106,7 +106,7 @@ export class ZeroShotFoodClassifier {
       .sort((a, b) => probs[b] - probs[a])
       .slice(0, 10)
       .map((i) => ({ label: this.labels[i], index: i, prob: probs[i], sim: sims[i] }));
-    return { sims, probs, top };
+    return { sims, probs, top, embedding: e };
   }
 
   /**

@@ -30,9 +30,8 @@
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { NutritionEngine } from '@nutrilens/nutrition-engine';
 import { DEFAULTS } from '@nutrilens/plate-analyzer';
-import { decodeImage, root } from './lib/node-runtime.mjs';
+import { decodeImage, loadFoods, root } from './lib/node-runtime.mjs';
 import { createPipeline } from './lib/pipeline.mjs';
 
 const args = process.argv.slice(2);
@@ -67,8 +66,7 @@ for (let i = 0; i < args.length; i++) {
 }
 
 const truth = JSON.parse(readFileSync(join(root, 'eval/vision-truth.json'), 'utf8'));
-const db = JSON.parse(readFileSync(join(root, 'app/public/data/nutrition-db.json'), 'utf8'));
-const engine = new NutritionEngine(db);
+const engine = loadFoods();
 
 console.log('loading models…');
 const { analyse } = await createPipeline({

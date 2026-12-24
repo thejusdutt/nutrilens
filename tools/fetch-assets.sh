@@ -46,6 +46,8 @@ get app/public/models/slimsam/preprocessor_config.json  "$SAM/preprocessor_confi
 # --- USDA FNDDS 2021-2023 (nutrition source data, build-time) ---
 get tools/data/fndds.zip "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_csv_2024-10-31.zip"
 # Unpacked, because the database build and the provenance test read the CSVs.
+get tools/data/sr.zip "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip"
+[ -d tools/data/sr ] || unzip -q tools/data/sr.zip -d tools/data/sr
 [ -d tools/data/fndds ] || unzip -q tools/data/fndds.zip -d tools/data/fndds
 
 echo "ALL ASSETS FETCHED"

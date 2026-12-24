@@ -9,7 +9,7 @@
  * where you want it. Averages are over days that have entries — dividing a
  * week's sodium by seven when you logged three days would flatter you.
  */
-import { dayTotals, macroEnergy, normalizeEntry, dateRange, shiftDate, SLOTS } from '@nutrilens/diary';
+import { dayTotals, gaps, macroEnergy, normalizeEntry, dateRange, shiftDate, SLOTS } from '@nutrilens/diary';
 import { donut, barRows, stackedColumns } from '@nutrilens/charts';
 import { $, el, fill, fmt, EU, MACRO_COLORS, SLOT_COLORS, cssVar, on } from './ui.js';
 import { listMealsByDate, listMealsBetween, dateKey } from './db.js';
@@ -178,12 +178,15 @@ function nutrientsTab({ dayEntries, weekEntries, profile }) {
   const entries = state.span === 'day' ? dayEntries : weekEntries;
   const totals = dayTotals(entries).nutrients;
   const days = state.span === 'day' ? 1 : 7;
+  const { partial, foods } = gaps(entries, Object.keys(meta));
+  const named = foods.slice(0, 3).join(', ') + (foods.length > 3 ? ` and ${foods.length - 3} more` : '');
   return el('div.stack', null,
     el('div.card', null,
       el('div.card-head', null,
         el('h3', null, state.span === 'day' ? 'Today’s nutrients' : 'This week’s nutrients'),
         el('span.tag', null, state.span === 'day' ? 'vs daily goal' : 'vs 7× daily goal')),
-      nutrientGoalTable(totals, meta, (key, m) => nutrientGoal(key, m, profile), { days })),
+      nutrientGoalTable(totals, meta, (key, m) => nutrientGoal(key, m, profile), { days, partial })),
+    partial.size ? el('p.muted.tiny', { id: 'nutrient-gaps' }, `≥ means at least: ${named} ${foods.length === 1 ? 'has' : 'have'} no figure for that nutrient, so the true total is higher.`) : null,
     el('p.muted.tiny', null,
       'Calories and macros use the goals you set in Settings, and so does any nutrient '
       + 'you gave your own goal there. The rest use the FDA Daily Value.'));

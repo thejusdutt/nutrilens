@@ -19,6 +19,10 @@ tools/data/*
 !tools/data/adjudication-report.md
 !tools/data/food-catalogue.json
 !tools/data/food-library-cache.json
+!tools/data/library-recipes.txt
+!tools/data/recipe-controls.txt
+!tools/data/extra-dishes.txt
+!tools/data/dish-classes.json
 eval/data/
 eval/results/*.jsonl
 eval/results/raw/

@@ -14,6 +14,9 @@ import { MACRO_COLORS } from './ui.js';
 export const MACRO_ORDER = ['protein', 'carbs', 'fat', 'fiber', 'sugars'];
 const MACRO_SET = new Set(['kcal', ...MACRO_ORDER]);
 
+/** Marks a total some foods had no figure for: the real amount is at least this. */
+const atLeast = (partial) => (partial ? '≥ ' : '');
+
 const pctText = (n, suffix) => (n.pctDV != null ? ` · ${Math.round(n.pctDV)}%${suffix}` : '');
 
 /** One macro row: label, proportional bar, value with %DV. */
@@ -22,7 +25,7 @@ export function macroRow(n, color) {
   return el('div.macro-row', null,
     el('span', null, n.name),
     el('span.bar', null, el('span.fill', { style: `width:${pct}%;background:${color}` })),
-    el('span.val', null, `${n.value.toFixed(1)} ${n.unit}${pctText(n, '')}`));
+    el('span.val', null, `${atLeast(n.partial)}${n.value.toFixed(1)} ${n.unit}${pctText(n, '')}`));
 }
 
 /** One micronutrient row. */
@@ -30,7 +33,7 @@ export function microRow(n) {
   const val = n.value >= 10 ? n.value.toFixed(0) : n.value.toFixed(2);
   return el('div.micro-row', null,
     el('span', null, n.name),
-    el('span.dv', null, `${val} ${n.unit}${pctText(n, ' DV')}`));
+    el('span.dv', null, `${atLeast(n.partial)}${val} ${n.unit}${pctText(n, ' DV')}`));
 }
 
 /**
@@ -61,6 +64,14 @@ export function fillNutritionCard(nodes, nutrients, {
   fill(nodes.micros, Object.entries(nutrients).filter(([k]) => !MACRO_SET.has(k)).map(([, n]) => microRow(n)));
 }
 
+/** Every vitamin and mineral of a food, folded away under its macros. */
+export function microDetails(nutrients, { open = false } = {}) {
+  const rows = Object.entries(nutrients).filter(([k]) => !MACRO_SET.has(k)).map(([, n]) => microRow(n));
+  return el('details.micro-details', { open },
+    el('summary', null, 'Vitamins and minerals'),
+    rows.length > 3 ? rows : [...rows, el('p.muted.tiny', null, 'No source lists the vitamins and minerals of this food.')]);
+}
+
 /** Compact "289 kcal · P 12 · C 33 · F 12 g" line for list rows. */
 export function macroSummary(nutrients) {
   const g = (k) => Math.round(nutrients?.[k]?.value ?? nutrients?.[k] ?? 0);
@@ -72,9 +83,10 @@ export function macroSummary(nutrients) {
  * @param {Record<string,number>} totals  absolute amounts
  * @param {Record<string,{name:string,unit:string,rdi:number|null}>} meta
  * @param {(key:string, meta:object)=>number|null} goalFor
- * @param {{days?:number}} [opts] days > 1 multiplies the daily goal
+ * @param {{days?:number, partial?:Set<string>}} [opts] days > 1 multiplies the
+ *   daily goal; partial: nutrients some logged food had no figure for
  */
-export function nutrientGoalTable(totals, meta, goalFor, { days = 1 } = {}) {
+export function nutrientGoalTable(totals, meta, goalFor, { days = 1, partial = new Set() } = {}) {
   const rows = [];
   for (const [key, m] of Object.entries(meta)) {
     const total = totals[key] ?? 0;
@@ -83,7 +95,7 @@ export function nutrientGoalTable(totals, meta, goalFor, { days = 1 } = {}) {
     const pct = target ? total / target * 100 : null;
     rows.push(el('tr', { class: pct != null && pct >= 100 ? 'hit' : null },
       el('th', { scope: 'row' }, m.name),
-      el('td', null, `${fmt.amount(total)} ${m.unit}`),
+      el('td', null, `${atLeast(partial.has(key))}${fmt.amount(total)} ${m.unit}`),
       el('td', null, target ? `${fmt.amount(target)} ${m.unit}` : '—'),
       el('td.pct', null, pct != null ? `${Math.round(pct)}%` : '—'),
       el('td.meter', null, el('span.meter-track', null,

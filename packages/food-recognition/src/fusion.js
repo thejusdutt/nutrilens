@@ -52,6 +52,7 @@ export class FusionScorer {
    * @param {Float32Array} zsProbs    Probabilities over the full vocabulary (index-aligned with vocab).
    * @returns {{
    *   top: {id:string, name:string, prob:number, sources:{swin:number|null, zeroShot:number}}[],
+   *   all: {id:string, name:string, prob:number}[],
    *   isFood: boolean, uncertain: boolean, nonFoodMass: number
    * }}
    */
@@ -106,9 +107,10 @@ export class FusionScorer {
       };
     });
 
+    const all = this.foodIdx.map((vi, k) => ({ id: this.vocab[vi].id, name: this.vocab[vi].name, prob: fused[k] }));
     const isFood = nonFoodMass < this.probeMass;
     const uncertain = !isFood || top[0].prob < this.minConfidence;
-    return { top, isFood, uncertain, nonFoodMass };
+    return { top, all, isFood, uncertain, nonFoodMass };
   }
 }
 
@@ -120,11 +122,13 @@ export class FoodRecognizer {
    * @param {import('./swin-classifier.js').SwinFoodClassifier} swin
    * @param {import('./zero-shot.js').ZeroShotFoodClassifier} zeroShot
    * @param {FusionScorer} scorer
+   * @param {import('./dish-head.js').DishHead|null} [dishHead] used on whole photographs
    */
-  constructor(swin, zeroShot, scorer) {
+  constructor(swin, zeroShot, scorer, dishHead = null) {
     this.swin = swin;
     this.zeroShot = zeroShot;
     this.scorer = scorer;
+    this.dishHead = dishHead;
   }
 
   /**
@@ -133,13 +137,23 @@ export class FoodRecognizer {
    * @param {{whole?:boolean}} [opts] `whole: true` when `img` is an entire
    *   photograph, not a region cut from one — lets the zero-shot head trust
    *   probe classes that are only sound on full frames. See ZeroShotFoodClassifier#blendProbe.
-   * @returns {Promise<ReturnType<FusionScorer['fuse']> & {timings:{swinMs:number, zeroShotMs:number}}>}
+   * @returns {Promise<ReturnType<FusionScorer['fuse']> & {baseTop?:object[], timings:{swinMs:number, zeroShotMs:number}}>}
    */
   async recognize(img, opts = {}) {
     const t0 = performance.now();
     const [s, z] = await Promise.all([this.swin.classify(img), this.zeroShot.classify(img, opts)]);
     const t1 = performance.now();
     const result = this.scorer.fuse(s.probs, z.probs);
+    if (opts.whole && this.dishHead) {
+      // `baseTop` keeps the opinion in the vocabulary that region crops are named
+      // in; splitting a plate weighs its regions against that one.
+      result.baseTop = result.top;
+      const mixed = this.dishHead.mix(this.dishHead.probs(z.embedding, s.probs), result.all);
+      const name = new Map(result.all.map((t) => [t.id, t.name]));
+      result.top = mixed.map((t) => ({ ...t, name: name.get(t.id) ?? t.id }));
+      result.uncertain = !result.isFood || result.top[0].prob < this.scorer.minConfidence;
+    }
+    delete result.all;
     return { ...result, timings: { swinMs: t1 - t0, zeroShotMs: t1 - t0, totalMs: performance.now() - t0 } };
   }
 }

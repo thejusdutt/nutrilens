@@ -47,6 +47,7 @@ const SHELL_ASSETS = [
   // Small data files
   '/data/nutrition-db.json',
   '/data/nutrition-library.json',
+  '/data/usda-foods.json',
   '/data/vocabulary.json',
   '/data/label-embeddings.json',
   '/data/label-embeddings.bin',
@@ -54,6 +55,9 @@ const SHELL_ASSETS = [
   // region. Precached with them so offline naming is identical to online.
   '/data/probe.json',
   '/data/probe.bin',
+  // The head that names whole dishes.
+  '/data/dishes.json',
+  '/data/dishes.bin',
   // Names the current barcode table. The table itself is ~4 MB and lives in
   // the model cache (see app/src/barcode-db.js), so it is not listed here.
   '/data/barcodes.json',

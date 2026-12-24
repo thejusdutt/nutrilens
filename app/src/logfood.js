@@ -15,7 +15,7 @@ import { SLOT_LABEL, mealWord } from './goals.js';
 import { $, el, fill, fmt, EU, fromEnergyUnit, toEnergyUnit, openSheet, closeSheet, toast, emit, MACRO_COLORS } from './ui.js';
 import { food as foodById, search as searchFoods, servingsFor, nutrients, kcalFor, listMyFoods, listMyMeals, listMyRecipes, upsertCustomFood, upsertSavedMeal, per100gFromLabel, nutrientMeta } from './foods.js';
 import { saveMeal, listMeals, dateKey, updateMeal } from './db.js';
-import { macroRow, macroSummary } from './nutrients-ui.js';
+import { macroRow, macroSummary, microDetails } from './nutrients-ui.js';
 import { openBarcodeScanner } from './barcode-scan.js';
 import { iconEl } from './icons.js';
 
@@ -217,6 +217,7 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
 
   const summary = el('div.detail-summary');
   const macros = el('div.macro-bars');
+  const micros = el('div');
 
   const servingSelect = el('select', {
     'aria-label': 'Serving size', id: 'detail-serving',
@@ -240,6 +241,7 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
       el('div.ds-kcal', null, el('b', null, fmt.kcal(r.nutrients.kcal?.value ?? 0)), ` ${EU()}`),
       el('div.muted', null, `${fmt.amount(grams)} g · ${macroSummary(r.nutrients)}`));
     fill(macros, ['protein', 'carbs', 'fat'].filter((k) => r.nutrients[k]).map((k) => macroRow(r.nutrients[k], MACRO_COLORS[k])));
+    fill(micros, microDetails(r.nutrients, { open: !!micros.querySelector('details')?.open }));
   }
   update();
 
@@ -298,6 +300,7 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
         }))),
       summary,
       macros,
+      micros,
       f.items && el('button.wide', {
         onclick: async () => {
           // A saved meal can go in as separate lines, which is what you want when

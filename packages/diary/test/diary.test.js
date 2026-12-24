@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  makeEntry, normalizeEntry, rescaleEntry, dayTotals, remaining, macroEnergy,
+  makeEntry, normalizeEntry, rescaleEntry, dayTotals, gaps, remaining, macroEnergy,
   streak, shiftDate, dateRange, weightProjection, rankFrequent, rankRecent,
   perServing, toCSV, totalGrams, SLOTS,
 } from '../src/index.js';
@@ -220,5 +220,22 @@ describe('CSV export', () => {
     const csv = toCSV([entry({ date: '2026-07-25' }), entry({ date: '2026-07-24' })], NUT, ['kcal']);
     const dates = csv.split('\n').slice(1).map((l) => l.split(',')[0]);
     expect(dates).toEqual(['2026-07-24', '2026-07-24', '2026-07-25', '2026-07-25']);
+  });
+});
+
+describe('gaps', () => {
+  const day = [
+    { foodName: 'Rice', kcal: 200, nutrients: { kcal: 200, iron: 1, vitC: 0 } },
+    { foodName: 'Crisps', kcal: 150, nutrients: { kcal: 150 } },
+    { foodName: 'Quick add', kcal: 400, nutrients: { kcal: 400 } },
+    { foodName: 'Black coffee', kcal: 2, nutrients: { kcal: 2 } },
+  ];
+  it('names the nutrients a day undercounts, and the foods behind it', () => {
+    const { partial, foods } = gaps(day, ['kcal', 'iron', 'vitC']);
+    expect([...partial]).toEqual(['iron', 'vitC']);
+    expect(foods).toEqual(['Quick add', 'Crisps']);
+  });
+  it('a measured zero is not a gap', () => {
+    expect(gaps(day.slice(0, 1), ['iron', 'vitC'])).toEqual({ partial: new Set(), foods: [] });
   });
 });

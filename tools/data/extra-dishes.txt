@@ -1,0 +1,146 @@
+# Dishes the camera can name that the catalogue lacked: slug | name | group | serving g | recipe
+# (as eaten, <USDA SR Legacy fdc id>:<grams>, w = water). All their figures are the sum of the recipe.
+aebleflaesk | Æbleflæsk (pork belly with apples) | european | 200 | 167914:45 173928:130 170001:20 169655:3
+aligot | Aligot (cheesy mashed potato) | european | 200 | 170438:120 173414:45 173430:12 170859:18 169230:1 173468:0.6
+aloo-masala | Aloo masala (spiced potatoes) | indian | 180 | 170438:130 170001:20 170050:15 171411:7 172231:0.4 170923:0.6 169997:3 173468:0.8
+ambrosia-fruit-salad | Ambrosia fruit salad | snacks-sweets | 150 | 169124:35 169097:35 170860:25 170169:8 171257:15 173955:12 169655:8
+grilled-eel | Grilled eel (unagi) | japanese | 120 | 174194:88 174277:5 169655:5 w:3
+ants-climbing-a-tree | Ants climbing a tree (glass noodles with pork) | chinese | 250 | 174258:35 167903:35 174277:8 171411:7 170005:5 169230:2 w:95 170106:2
+apple-cake | Apple cake | baked-goods | 100 | 169761:28 169655:22 173928:28 173424:9 171411:11 w:4 173468:0.3
+chopped-cucumber-and-tomato-salad | Chopped cucumber and tomato salad | middle-east | 180 | 170457:80 169225:70 170000:12 170428:10 170416:4 167737:7 167747:6 173468:0.6
+sour-and-spicy-fish-stew | Sour and spicy fish stew (asam pedas) | thai-sea | 300 | 171956:100 170050:40 170001:25 167763:6 170106:6 171411:8 w:110 173468:1.2 172231:0.5
+indonesian-grilled-chicken | Indonesian grilled chicken (ayam bakar) | thai-sea | 180 | 171450:150 174277:8 168833:7 171411:3 169230:2 170106:3 172231:0.4 173468:0.6
+bacon-and-eggs | Bacon and eggs | breakfast | 150 | 173423:100 167914:30 171411:2
+bacon-egg-and-cheese-sandwich | Bacon, egg and cheese sandwich | fastfood | 170 | 174925:62 173423:55 167914:20 173414:22 173430:5
+bandeja-paisa | Bandeja paisa | mexican-latam | 600 | 169759:140 175194:130 171797:80 173423:50 168200:70 171706:50 173859:30 167914:15 w:20 173468:1.5
+banh-beo | Bánh bèo (steamed rice cakes with shrimp) | thai-sea | 180 | 169714:38 169698:5 171971:18 171411:6 170005:5 174531:6 169655:3 w:100
+banh-bot-loc | Bánh bột lọc (tapioca dumplings) | thai-sea | 150 | 169717:45 171971:22 167903:12 171411:4 174531:5 w:60
+vietnamese-noodle-soup-with-pork-and-seafood | Vietnamese noodle soup with pork and seafood | thai-sea | 500 | 168914:180 168233:45 171971:25 170050:30 168499:30 170005:8 174531:14 171411:6 169249:15 w:150 173468:0.8
+banh-chung | Bánh chưng (sticky rice cake with pork) | thai-sea | 200 | 169711:135 174257:30 167844:28 171411:3 173468:0.8 170931:0.3
+banh-gio | Bánh giò (steamed rice and pork dumpling) | thai-sea | 180 | 169714:32 167903:30 169252:12 171411:5 170001:8 174531:4 w:90 173468:0.4
+banh-pia | Bánh pía (mung bean pastry) | snacks-sweets | 80 | 169761:22 171401:11 169655:14 174257:22 172184:6 w:5
+banh-trang-nuong | Bánh tráng nướng (grilled rice paper) | thai-sea | 100 | 169714:28 173424:25 167903:14 170005:6 171009:6 171971:4 w:14 173468:0.5
+vietnamese-steamed-coconut-cake | Vietnamese steamed coconut cake | snacks-sweets | 100 | 169714:30 169655:20 170173:25 w:25
+xoi-xeo | Xôi xéo (sticky rice with mung beans) | thai-sea | 220 | 169711:160 174257:35 171411:7 170001:10 172231:0.3 173468:0.8
+bun-dau-mam-tom | Bún đậu mắm tôm (noodles, fried tofu, shrimp paste) | thai-sea | 400 | 168914:180 172451:90 168233:45 169249:25 169225:30 174531:15 169655:4 169997:5
+ca-kho-to | Cá kho tộ (caramelised braised fish) | thai-sea | 180 | 171956:115 167844:18 169655:10 174531:14 171411:4 170005:4 170931:0.5 w:18
+chao-long | Cháo lòng (rice porridge with offal) | thai-sea | 400 | 169759:85 167863:25 171618:12 167856:15 170005:6 174531:6 w:250 173468:1
+nem-chua | Nem chua (fermented pork) | thai-sea | 60 | 168233:45 167844:6 169655:3 169230:1.5 173468:1.2 170106:1 w:4
+bean-pie | Bean pie | baked-goods | 130 | 175026:32 175194:45 169655:22 173424:14 172217:12 173430:5
+bibingka | Bibingka (rice cake) | snacks-sweets | 120 | 169714:38 170173:28 169655:16 173424:14 173430:5 173414:5 w:16
+seafood-bisque | Seafood bisque | soups | 250 | 170859:30 171971:35 172884:130 170001:15 173430:5 169761:5 170050:20 173468:0.8
+corn-and-crab-soup | Corn and crab soup | soups | 300 | 168525:80 174205:30 173424:20 169698:6 172884:155 170005:3 173468:0.8
+creamed-corn | Creamed corn | soups | 200 | 168525:140 170859:18 172217:25 173430:4 169761:4 169655:3 173468:0.7
+bistek | Bistek (beefsteak with onions) | thai-sea | 200 | 173076:125 170001:45 174277:12 167747:6 171411:8 169230:2
+black-pepper-crab | Black pepper crab | thai-sea | 200 | 174205:150 173430:12 174529:10 169230:5 170931:3 169655:3 171411:4 w:8
+chilli-crab | Chilli crab | thai-sea | 250 | 174205:150 170054:35 173424:15 171411:9 169655:8 170106:6 169230:4 169698:3 w:20 173468:0.6
+fruit-pie | Fruit pie | baked-goods | 130 | 175026:50 173946:55 169655:18 169698:4
+fruit-cake-slice | Fruit cake slice | baked-goods | 110 | 169761:30 169655:24 173430:15 173424:14 169949:18 173955:8 w:3 173468:0.3
+butter-cake | Butter cake | baked-goods | 100 | 169761:32 169655:27 173430:19 173424:15 172217:12 173468:0.3
+torta-caprese | Torta caprese (chocolate almond cake) | baked-goods | 100 | 170567:25 170274:22 173430:18 169655:20 173424:18
+buttercream-icing | Buttercream icing | snacks-sweets | 40 | 173430:14 169655:25 172217:1
+fruit-tart | Fruit tart | baked-goods | 110 | 175026:42 167762:35 169655:12 170859:10 172184:5 172217:8
+milk-pudding | Milk pudding | snacks-sweets | 130 | 172217:85 169655:16 169698:6 170859:15 169910:10
+mango-pomelo-sago | Mango pomelo sago | snacks-sweets | 250 | 169910:110 170173:35 169717:14 169655:12 169097:30 172217:35 w:15
+coffee-dessert-with-cream | Coffee dessert with cream | snacks-sweets | 200 | 171881:120 170859:18 167575:40 169655:12 169599:1.5
+boiled-beef-with-vegetables | Boiled beef with vegetables | european | 250 | 173076:120 170394:35 170438:50 168426:20 172884:30 173468:1
+poached-chicken | Poached chicken (Chinese style) | chinese | 180 | 171450:140 169231:4 170005:8 171411:5 174277:8 w:15 173468:0.5
+raw-seafood-plate | Raw seafood plate | japanese | 100 | 171971:45 174223:20 175168:25 167747:4 174277:4
+botifarra | Botifarra (Catalan sausage) | european | 120 | 174578:60 167844:55 173468:0.5
+bubur-ayam | Bubur ayam (chicken rice porridge) | thai-sea | 350 | 169759:90 171070:35 172884:120 174277:6 173806:5 170005:4 171411:3 w:90 173468:0.8
+sweet-beans-in-coconut-milk | Sweet beans in coconut milk | snacks-sweets | 250 | 174257:80 173728:20 170173:35 168833:22 w:95
+fried-sweet-dough | Fried sweet dough | snacks-sweets | 80 | 169761:36 169655:12 173424:9 173430:4 171411:12 169641:5 172217:6
+butadon | Butadon (pork rice bowl) | japanese | 400 | 169759:230 167844:100 170001:30 174277:14 169655:9 w:15
+vegetable-soup-with-greens | Vegetable soup with greens | soups | 300 | 169976:70 170438:45 170394:20 170001:15 172884:135 167737:4 168463:12 173468:0.8
+carrot-soup | Carrot soup | soups | 300 | 170394:140 170001:20 172884:110 170859:14 173430:4 173468:0.8
+carrot-salad | Carrot salad | composed-salads | 120 | 170393:88 168165:8 167737:8 167747:8 169977:10 173468:0.5
+fried-vegetable-crisps | Fried vegetable crisps | snacks-sweets | 50 | 170393:45 170438:25 171411:17 169761:8 173468:0.6
+portuguese-onion-stew | Portuguese onion stew | european | 200 | 170001:120 171956:40 167737:14 170050:20 169230:2 173468:0.8
+chakli | Chakli (murukku) | snacks-sweets | 40 | 169714:22 174288:6 171411:11 170150:1 173468:0.6
+champurrado | Champurrado | mexican-latam | 250 | 172217:120 172015:14 170274:12 168833:12 w:92
+dried-beef | Dried beef (charqui) | mexican-latam | 40 | 173076:58 173468:1.2
+ochazuke | Ochazuke (rice in tea) | japanese | 350 | 169759:160 173227:150 175168:25 168458:2 170150:1 173468:1.2
+cheese-fries | Cheese fries | fastfood | 200 | 170438:115 171411:20 173414:40 169761:5 172217:12 173468:0.8
+cheese-maki-roll | Cheese maki roll | japanese | 180 | 169759:125 173418:28 169225:15 168458:4 169655:4 172237:5 173468:0.6
+chicken-cacciatore | Chicken cacciatore | italian | 300 | 171070:125 170054:70 170050:40 170001:25 170428:20 169252:15 167737:9 169230:2 173468:0.8
+chicken-in-cream-and-mushroom-sauce | Chicken in cream and mushroom sauce | european | 250 | 171477:120 169252:45 170859:22 173430:9 169761:6 172884:45 170001:12 173468:0.8
+chicken-parmigiana | Chicken parmigiana | italian | 280 | 171477:125 174928:18 170054:65 170845:32 170848:6 173424:12 167737:14 173468:0.5
+chiles-en-nogada | Chiles en nogada | mexican-latam | 280 | 170428:95 167903:55 170859:25 170567:12 173928:25 168165:10 172217:20 173418:10 170001:15 173468:0.8
+chocolate-covered-strawberries | Chocolate-covered strawberries | snacks-sweets | 100 | 167762:72 170274:28
+cig-kofte | Çiğ köfte | middle-east | 120 | 169761:32 170054:20 170001:12 170416:6 167737:8 171329:3 170106:3 w:35 173468:0.9
+fruit-cobbler | Fruit cobbler | baked-goods | 180 | 173928:80 167762:20 169761:26 169655:26 173430:12 172217:16
+coconut-shrimp | Coconut shrimp | fastfood | 150 | 171971:80 170169:14 174928:14 169761:8 171411:15 173424:8 173468:0.6
+braised-meat-in-tomato-sauce | Braised meat in tomato sauce | european | 300 | 173076:130 170054:70 169989:30 170394:20 170001:20 167737:8 w:25 173468:1
+colcannon | Colcannon (potato and cabbage mash) | european | 220 | 170438:140 169976:45 173430:12 172217:20 170005:6 173468:0.8
+hot-crab-dip | Hot crab dip | fastfood | 100 | 174205:35 173418:32 171009:12 173414:10 171257:10 173468:0.3
+creamed-eggs-on-toast | Creamed eggs on toast | breakfast | 200 | 173424:75 174925:45 172217:60 173430:9 169761:7 173468:0.8
+fried-peanuts | Fried peanuts | snacks-sweets | 40 | 173806:37 171411:3 173468:0.4
+denver-omelette | Denver omelette | breakfast | 220 | 172187:140 173864:30 170428:20 170001:15 173414:14 173430:4
+denver-sandwich | Denver sandwich | breakfast | 180 | 174925:60 172187:75 173864:25 170428:10 170001:8 173430:4
+di-san-xian | Di san xian (potato, aubergine, peppers) | chinese | 250 | 170438:85 169229:85 170428:35 171411:20 174277:8 169698:3 169230:3 w:14 169655:2
+dinuguan | Dinuguan (pork blood stew) | thai-sea | 250 | 171618:25 168233:80 172237:20 170001:20 171411:6 169230:3 w:95 170106:2 173468:0.8
+stir-fried-meat-in-sweet-savoury-sauce | Stir-fried meat in sweet savoury sauce | chinese | 220 | 171070:115 174277:10 169655:10 169698:8 171411:14 170005:15 169231:4 169230:3 w:42
+doufunao | Doufunao (soft tofu pudding) | chinese | 300 | 172475:120 174277:8 w:165 170005:4 171411:2 169698:2
+sapo-tahu | Sapo tahu (claypot tofu) | thai-sea | 300 | 172475:120 171971:30 171070:25 170394:25 169252:20 168517:25 171411:9 174529:12 169698:4 w:30
+drunken-shrimp | Drunken shrimp | chinese | 120 | 171971:105 174277:8 169655:2 169231:2 w:6
+fish-soup | Fish soup | soups | 350 | 171956:75 170050:35 170438:40 170001:15 172884:160 167737:6 168426:15 173468:1
+lohikeitto | Lohikeitto (creamy salmon soup) | soups | 350 | 175168:75 170438:85 168426:30 170859:28 172217:45 172884:85 173430:4 173468:1
+salmon-pie | Salmon pie | european | 200 | 175168:55 175026:58 173424:30 170859:22 170438:25 170001:10 173468:0.6
+grilled-fish-steak | Grilled fish steak | european | 170 | 171956:150 167737:8 167747:8 173430:4 173468:0.6
+pickled-herring | Pickled herring (soused) | european | 90 | 175118:80 170000:10
+cheese-fondue | Cheese fondue | european | 200 | 171251:95 174925:55 w:40 169698:3 173430:3 169230:1
+francesinha | Francesinha | european | 450 | 174925:100 173076:70 173864:45 174578:45 173414:60 170054:90 173423:35 w:5 173468:0.8
+fried-cheese | Fried cheese (saganaki) | european | 100 | 170845:72 174928:12 169761:6 173424:6 171411:9
+fuqi-feipian | Fuqi feipian (chilli beef slices) | chinese | 150 | 173076:70 170598:25 171411:16 174277:8 170106:6 173806:6 169989:12 170150:2 w:5
+gejang | Gejang (raw marinated crab) | korean | 180 | 174205:130 174277:22 169655:5 169230:4 170106:8 170150:2 w:9
+ghevar | Ghevar | indian | 80 | 169761:22 173430:20 169655:24 172217:6 170567:3 173454:3
+modak | Modak | indian | 70 | 169714:20 170169:16 168833:14 w:20 173430:2
+gulai-ayam | Gulai ayam (Indonesian chicken curry) | thai-sea | 280 | 171070:120 170173:75 170001:20 170106:5 171411:6 172231:0.8 169230:3 169231:3 w:45 173468:1.1
+mutton-handi | Mutton handi | indian | 280 | 174331:130 170001:45 170050:35 171284:25 171411:14 169230:4 169231:4 170924:2 w:20 173468:1.1
+mirchi-ka-salan | Mirchi ka salan (chilli curry) | indian | 180 | 170428:80 173806:14 170150:7 170169:6 170001:25 171284:15 171411:13 167763:4 w:15 173468:0.8
+kadhi | Kadhi (yogurt and gram flour curry) | indian | 220 | 171284:90 174288:13 171411:7 w:105 172231:0.4 170923:0.6 170001:5 173468:0.9
+gyutan | Gyutan (grilled beef tongue) | japanese | 120 | 170598:115 167747:4 173468:0.9
+hokkien-mee | Hokkien mee (stir-fried noodles) | thai-sea | 350 | 169762:200 171971:35 168233:30 174223:15 168499:25 173424:15 171411:16 174277:10 169230:4 w:10
+beans-and-rice | Beans and rice (Hoppin’ John) | american | 280 | 175194:110 169759:120 167914:12 170001:20 169989:10 171411:5 170428:8 173468:0.8
+coconut-turmeric-rice | Coconut turmeric rice (nasi kuning) | thai-sea | 250 | 169759:205 170173:35 170001:8 172231:0.5 171411:3 173468:0.9
+spanish-rice | Spanish rice | mexican-latam | 220 | 169759:160 170054:30 170001:12 170428:8 171411:9 173468:0.9
+mixed-rice-plate | Mixed rice plate (nasi campur) | thai-sea | 450 | 169759:210 171070:65 173424:30 169976:45 168517:35 171411:15 170173:20 174277:8 170106:5 173468:1
+sesame-flatbread | Sesame flatbread (shaobing) | chinese | 90 | 169761:48 170150:7 171401:8 171411:3 170005:3 w:22 173468:0.7
+wotou | Wotou (steamed corn bread) | chinese | 90 | 172015:38 169761:8 169655:2 w:44
+ikan-bakar | Ikan bakar (grilled fish) | thai-sea | 200 | 175177:165 174277:8 168833:6 171411:7 170106:6 169230:3 167747:5 173468:0.6
+roast-pork-knuckle | Roast pork knuckle (Schweinshaxe) | european | 250 | 168290:85 167844:135 170001:12 173468:1.4 w:18
+jiuniang | Jiuniang (sweet fermented rice) | chinese | 200 | 169711:95 169655:12 w:95
+filled-sticky-rice-dumpling | Filled sticky rice dumpling (mochi) | snacks-sweets | 80 | 169714:26 173728:20 169655:14 170169:3 w:18
+kedgeree | Kedgeree | european | 300 | 169759:150 171956:75 173424:45 173430:12 170001:15 170420:10 170924:1.2 173468:1.2
+konnyaku | Konnyaku | japanese | 100 | 168821:3 w:97
+mushy-peas | Mushy peas | european | 120 | 170420:100 173430:3 w:15 173468:0.5
+olivier-salad | Olivier salad | european | 180 | 170438:75 170394:22 170420:20 173424:22 173864:18 171009:20 169225:12 173468:0.5
+oyster-omelette | Oyster omelette | chinese | 220 | 173424:75 174250:45 169698:16 171411:14 169249:20 170054:10 w:40 173468:0.6
+pappa-al-pomodoro | Pappa al pomodoro | italian | 300 | 170054:140 174925:50 167737:16 169230:3 w:90 173468:0.8
+pasteis-de-bacalhau | Pastéis de bacalhau (cod fritters) | european | 100 | 171956:35 170438:38 173424:12 171411:12 170001:5 170416:2 173468:0.8
+braised-pig-offal | Braised pig offal | chinese | 180 | 168290:75 167863:35 167856:20 174277:12 w:35 169655:2
+seafood-platter | Seafood platter | european | 350 | 171971:90 171975:55 174217:55 174205:50 174250:30 170438:30 168525:25 173430:9 167747:8
+prawn-cocktail | Prawn cocktail | european | 150 | 171971:85 171009:20 170054:10 169249:30 167747:5
+pommes-dauphine | Pommes dauphine | european | 120 | 170438:62 169761:14 173424:16 173430:7 171411:16 172217:5 173468:0.6
+breaded-pork-sandwich | Breaded pork sandwich | american | 250 | 168233:95 174925:70 174928:16 171411:20 171009:12 169249:15 170457:20 173424:6 173468:0.6
+profiteroles | Profiteroles | snacks-sweets | 120 | 170859:35 169761:16 173424:22 173430:14 170274:18 169655:9 172217:6
+rou-jia-mo | Rou jia mo (Chinese pork burger) | chinese | 180 | 169761:52 167844:75 174277:6 169997:4 w:40 170428:8 173468:0.4
+rouladen | Rouladen (stuffed beef rolls) | european | 220 | 173076:135 167914:15 170001:20 172234:6 169225:12 171411:5 169761:4 w:22 173468:0.7
+fried-shrimp-balls | Fried shrimp balls | chinese | 120 | 171971:75 169698:10 172183:8 171411:14 174928:8 173468:0.8
+orange-salad | Orange salad | italian | 180 | 169097:145 170000:14 167737:11 170567:4 173468:0.3
+smoked-salmon | Smoked salmon | european | 80 | 173687:80
+cassava-soup | Cassava soup | mexican-latam | 300 | 169985:80 173076:35 170001:15 170457:15 171411:5 w:145 173468:1
+stir-fried-tomato-and-egg | Stir-fried tomato and egg | chinese | 250 | 172187:110 170050:115 171411:11 169655:4 170005:5 173468:0.8 w:6
+tomato-and-egg-soup | Tomato and egg soup | chinese | 300 | 170050:75 173424:35 w:180 171411:4 169698:3 170005:3 173468:1.4
+stuffed-avocado | Stuffed avocado | composed-salads | 200 | 171706:120 171971:45 171009:15 170457:15 167747:5 173468:0.4
+stuffed-peppers-with-meat-and-rice | Stuffed peppers with meat and rice | european | 280 | 170428:120 171797:60 169759:50 170054:35 170001:12 167737:4 173468:0.9
+suanmeitang | Suanmeitang (sour plum drink) | chinese | 250 | 169949:25 169655:22 w:203
+svickova | Svíčková (beef in cream sauce) | european | 350 | 173076:110 170859:35 170394:40 169989:20 174925:75 170001:15 172884:50 169761:5 169655:3 173468:1.2
+syrniki | Syrniki (cheese pancakes) | european | 150 | 170851:92 169761:20 173424:18 169655:9 171411:9 171257:8
+toad-in-the-hole | Toad in the hole | european | 250 | 174578:85 169761:42 172217:65 173424:32 171411:11 w:8 173468:0.4
+tobiko | Tobiko (flying fish roe) | japanese | 20 | 175132:19 173468:0.4 169655:0.4
+tourtiere | Tourtière (meat pie) | american | 180 | 167903:70 175026:62 170001:20 170438:22 172884:5 173468:0.5
+caramel-chocolate-biscuit-bar | Caramel chocolate biscuit bar | snacks-sweets | 50 | 170274:18 174973:17 171275:10 173430:3 169655:3
+fried-whitebait | Fried whitebait | european | 120 | 175139:88 169761:14 171411:14 167747:4 173468:0.6
+kaya-jam | Kaya jam | condiments | 20 | 170173:7 173424:6 169655:9
+eggplant-parmigiana | Eggplant parmigiana | italian | 280 | 169229:135 170054:70 170845:38 170848:10 167737:18 174928:8 169761:4 173468:0.4
