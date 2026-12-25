@@ -162,7 +162,7 @@ describe('service worker', () => {
 
   it('leaves model files and the barcode table to the page', async () => {
     const worker = start('v1', pages);
-    expect(worker.visit('/models/swin-food101/onnx/model_int8.onnx')).toBeUndefined();
+    expect(worker.visit('/models/mobileclip-s2/onnx/vision_model_slim.onnx')).toBeUndefined();
     expect(worker.visit('/data/barcodes-729b741325.bin.gz')).toBeUndefined();
   });
 });
@@ -220,14 +220,23 @@ describe('model files', () => {
     vi.restoreAllMocks();
   });
 
-  it('are put back together from parts, and refused when a part is short', async () => {
-    const parts = { [`${URL_A}.p00`]: new Uint8Array([1, 2]), [`${URL_A}.p01`]: new Uint8Array([3]) };
-    serve({ ...parts, [`${URL_A}.manifest.json`]: JSON.stringify({ parts: 2, size: 4 }) });
-    await expect(lib.saveModel(URL_A)).rejects.toThrow('reassembled 3 of 4 bytes');
-    expect(saved()).toEqual([]);
-    serve({ ...parts, [`${URL_A}.manifest.json`]: JSON.stringify({ parts: 2, size: 3 }) });
-    await lib.saveModel(URL_A);
-    expect([...await lib.loadModelBytes(URL_A)]).toEqual([1, 2, 3]);
+  it('replaces the models of an earlier version, and only once the new one is saved', async () => {
+    const cache = await caches.open(lib.MODEL_CACHE);
+    for (const url of lib.RETIRED_MODELS) await cache.put(url, new Response('old'));
+    vi.stubGlobal('fetch', vi.fn(offline));
+    await expect(lib.replaceRetiredModels()).rejects.toThrow();
+    expect(caches.paths(lib.MODEL_CACHE)).toEqual(expect.arrayContaining(lib.RETIRED_MODELS));
+
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array([9]))));
+    await lib.replaceRetiredModels();
+    expect(caches.paths(lib.MODEL_CACHE)).toEqual([lib.MODELS.recognizer]);
+  });
+
+  it('downloads nothing on a device that never had them', async () => {
+    const fetch = vi.fn(offline);
+    vi.stubGlobal('fetch', fetch);
+    await lib.replaceRetiredModels();
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 
@@ -242,7 +251,7 @@ describe('barcode table', () => {
   const publish = (file, bytes) => { site = { '/data/barcodes.json': JSON.stringify({ file }), [`/data/${file}`]: bytes }; };
   /** barcodes.json ships with the app, so it is there even when the network is not. */
   let connected;
-  const tableFetches = () => fetch.mock.calls.filter(([url]) => url.startsWith('/data/barcodes-') && !url.endsWith('.json')).length;
+  const tableFetches = () => fetch.mock.calls.filter(([url]) => url.startsWith('/data/barcodes-')).length;
 
   beforeEach(async () => {
     vi.unstubAllGlobals();
@@ -294,7 +303,6 @@ describe('barcode table', () => {
     publish('barcodes-new.bin.gz', table('Cola, new table'));
     const before = tableFetches();
     await Promise.all([db.warmBarcodeDb(), db.warmBarcodeDb(), db.warmBarcodeDb()]);
-    // One look for a split copy's manifest is filtered out; one download is left.
     expect(tableFetches() - before).toBe(1);
   });
 

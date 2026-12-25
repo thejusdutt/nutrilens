@@ -1,5 +1,8 @@
 # Research & Engineering Decisions
 
+> Written for the first version, in July 2026. The camera has since been replaced by one
+> small model trained for this app, and nothing is segmented any more: see [MODELS.md](MODELS.md).
+
 This document records the research phase that preceded implementation: the
 candidate technologies that were evaluated, the criteria used, and the
 reasoning behind every major decision. Date of research: 2026-07-10.
@@ -23,8 +26,8 @@ reasoning behind every major decision. Date of research: 2026-07-10.
 | MediaPipe | rejected | No food-specific models; classification limited to generic ImageNet-style categories. |
 | WebNN | rejected (for now) | Still behind flags in most browsers in 2026; ORT-Web can adopt it later transparently. |
 
-Decision: **onnxruntime-web** at runtime (multi-threaded SIMD WASM by
-default; WebGPU opt-in — see §9 note on quantized models), **onnxruntime-node**
+Decision: **onnxruntime-web** at runtime (multi-threaded SIMD WASM; no WebGPU —
+see §9 note on quantized models), **onnxruntime-node**
 in the evaluation harness, behind a thin runtime adapter so every library is
 isomorphic.
 

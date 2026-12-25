@@ -12,22 +12,24 @@
  */
 import { makeEntry, rankRecent, rankFrequent, normalizeEntry, shiftDate, SLOTS } from '@nutrilens/diary';
 import { SLOT_LABEL, mealWord } from './goals.js';
-import { $, el, fill, fmt, EU, fromEnergyUnit, toEnergyUnit, openSheet, closeSheet, toast, emit, MACRO_COLORS } from './ui.js';
-import { food as foodById, search as searchFoods, servingsFor, nutrients, kcalFor, listMyFoods, listMyMeals, listMyRecipes, upsertCustomFood, upsertSavedMeal, per100gFromLabel, nutrientMeta } from './foods.js';
-import { saveMeal, listMeals, dateKey, updateMeal } from './db.js';
-import { macroRow, macroSummary } from './nutrients-ui.js';
-import { openBarcodeScanner } from './barcode-scan.js';
+import { $, el, fill, fmt, EU, fromEnergyUnit, toEnergyUnit, openSheet, closeSheet, toast, emit, on } from './ui.js';
+import { food as foodById, search as searchFoods, servingsFor, nutrients, kcalFor, listMyFoods, listMyMeals, listMyRecipes, upsertCustomFood, upsertSavedMeal, per100gFromLabel, nutrientMeta, allFoodsLoaded } from './foods.js';
+import { saveMeal, listMeals, dateKey, updateMeal, deleteMeal, getMeal } from './db.js';
+import { macroRow, microDetails } from './nutrients-ui.js';
 import { iconEl } from './icons.js';
+
+/** "1 banana", "2 × 1 egg", "150 g". */
+export const amountText = ({ label, servings = 1 }) => (label === '1 g' ? `${fmt.amount(servings)} g`
+  : servings === 1 ? label : `${fmt.servings(servings)} × ${label}`);
 
 /** Remembered serving choice per food, so repeat logging is one tap. */
 const lastServing = new Map();
 
 const LOG_TABS = [
-  { id: 'all', label: 'Search' },
   { id: 'recent', label: 'Recent' },
-  { id: 'frequent', label: 'Frequent' },
+  { id: 'frequent', label: 'Often' },
   { id: 'foods', label: 'My foods' },
-  { id: 'meals', label: 'My meals' },
+  { id: 'meals', label: 'Meals' },
   { id: 'recipes', label: 'Recipes' },
 ];
 
@@ -35,18 +37,22 @@ const LOG_TABS = [
  * Open the log-food sheet.
  * @param {{date:string, slot:string, onPhoto?:Function}} p
  */
-export async function openLogFood({ date, slot, onPhoto }) {
-  const state = { date, slot, tab: 'all', query: '' };
+export async function openLogFood({ date, slot, onPhoto, onCopy }) {
+  const state = { date, slot, tab: 'recent', query: '' };
+  const searching = () => state.query.trim().length >= 2;
   const history = (await listMeals(600)).map(normalizeEntry);
 
   const results = el('div.food-results');
+  let body = null;
   const searchInput = el('input', {
-    type: 'search', placeholder: 'Search foods, brands, your recipes…',
+    type: 'search', placeholder: 'What did you eat?',
     autocomplete: 'off', enterkeyhint: 'search',
+    'aria-label': 'Search foods',
     oninput: (e) => { state.query = e.target.value; render(); },
   });
 
-  const slotSelect = el('select.slot-select', {
+  // The title is the choice: which meal this goes to.
+  const slotSelect = el('select.slot-title', {
     'aria-label': 'Meal',
     onchange: (e) => { state.slot = e.target.value; },
   }, SLOTS.map((s) => el('option', { value: s, selected: s === state.slot }, SLOT_LABEL[s])));
@@ -62,6 +68,8 @@ export async function openLogFood({ date, slot, onPhoto }) {
       btn.setAttribute('aria-selected', on);
       btn.classList.toggle('active', on);
     }
+    // While searching, the results need the room the keyboard leaves.
+    body?.classList.toggle('searching', searching());
     const rows = rowsFor(state, history);
     fill(results, rows.length ? rows : el('p.muted.empty', null, emptyText(state)));
   }
@@ -70,30 +78,23 @@ export async function openLogFood({ date, slot, onPhoto }) {
 
   /** What to say when a tab has nothing in it — each emptiness has its own cause. */
   function emptyText(s) {
-    if (s.tab === 'all') {
-      return s.query.trim().length >= 2
-        ? `No food matches “${s.query.trim()}”. Try fewer words, scan a barcode, or create the food.`
-        : 'Search the food database, or pick something you have logged before.';
+    if (searching()) {
+      return !allFoodsLoaded ? 'Still loading the full food list…' : `Nothing called “${s.query.trim()}”. Try fewer words, or add it below.`;
     }
     return {
-      recent: 'Nothing logged yet — what you eat will show up here for one-tap repeats.',
-      frequent: 'No favourites yet. Foods you log often will appear here first.',
-      foods: 'No foods of your own yet. “＋ New food” builds one from a nutrition label.',
-      meals: 'No saved meals yet. Save one from a day’s ⋯ menu to log it again in a tap.',
-      recipes: 'No recipes yet. A recipe splits its ingredients into servings.',
+      recent: 'Type a food, like “2 eggs” or “150 g rice”. What you eat shows up here for next time.',
+      frequent: 'Foods you log often will be here.',
+      foods: 'None yet. “New food” makes one from a label.',
+      meals: 'None yet. Tap a meal’s name in the diary to save it.',
+      recipes: 'None yet. Make one under You, My foods and recipes.',
     }[s.tab];
   }
 
   function rowsFor(s, log0) {
-    if (s.tab === 'all') {
-      if (s.query.trim().length < 2) {
-        return rankRecent(log0, { limit: 12 }).map((r) => historyRow(r.entry, s, 'Recent'));
-      }
-      return searchFoods(s.query, { limit: 40 }).map((hit) => foodRow(hit, s));
-    }
-    if (s.tab === 'recent') return rankRecent(log0, { limit: 40 }).map((r) => historyRow(r.entry, s, 'Recent'));
+    if (searching()) return searchFoods(s.query, { limit: 40 }).map((hit) => foodRow(hit, s));
+    if (s.tab === 'recent') return rankRecent(log0, { limit: 40 }).map((r) => historyRow(r.entry, s));
     if (s.tab === 'frequent') {
-      return rankFrequent(log0, { limit: 40 }).map((r) => historyRow(r.entry, s, `${r.count}× logged`));
+      return rankFrequent(log0, { limit: 40 }).map((r) => historyRow(r.entry, s));
     }
     if (s.tab === 'foods') {
       return listMyFoods().map((f) => foodRow({ id: f.id, name: f.name, brand: f.brand, kind: 'custom' }, s));
@@ -108,13 +109,15 @@ export async function openLogFood({ date, slot, onPhoto }) {
   function foodRow(hit, s) {
     const f = foodById(hit.id);
     if (!f) return null;
-    const choice = lastServing.get(hit.id) ?? servingsFor(f)[0];
+    const usual = lastServing.get(hit.id) ?? servingsFor(f)[0];
+    const choice = hit.grams ? { label: '1 g', grams: 1, servings: hit.grams } : hit.count ? { ...usual, servings: hit.count } : usual;
     const kcal = kcalFor(f, choice.grams * (choice.servings ?? 1));
     return el('div.food-row', null,
-      el('button.fr-main', { onclick: () => log(hit.id, { slot: s.slot }) },
+      el('button.fr-main', { onclick: () => log(hit.id, hit.grams || hit.count
+        ? { slot: s.slot, servingLabel: choice.label, servingGrams: choice.grams, servings: choice.servings } : { slot: s.slot }) },
         el('b', null, f.name),
-        el('span.muted', null, [f.brand, `${fmt.servings(choice.servings ?? 1)} × ${choice.label}`].filter(Boolean).join(' · '))),
-      el('span.fr-kcal', null, `${fmt.energy(kcal)}`),
+        el('span.muted', null, [f.brand, amountText(choice)].filter(Boolean).join(' · '))),
+      el('span.fr-kcal', null, fmt.kcal(kcal)),
       el('button.fr-add', {
         title: 'Log this serving', 'aria-label': `Quick log ${f.name}`,
         onclick: () => quickLog(hit.id, choice, s),
@@ -122,7 +125,7 @@ export async function openLogFood({ date, slot, onPhoto }) {
   }
 
   /** A row rebuilt from something already logged — one tap repeats it exactly. */
-  function historyRow(entry, s, note) {
+  function historyRow(entry, s) {
     const f = entry.foodId ? foodById(entry.foodId) : null;
     return el('div.food-row', null,
       el('button.fr-main', {
@@ -131,8 +134,8 @@ export async function openLogFood({ date, slot, onPhoto }) {
           : repeatOrphan(entry, s)),
       },
       el('b', null, entry.foodName),
-      el('span.muted', null, [note, `${fmt.servings(entry.servings)} × ${entry.servingLabel}`].filter(Boolean).join(' · '))),
-      el('span.fr-kcal', null, `${fmt.energy(entry.kcal)}`),
+      el('span.muted', null, amountText({ label: entry.servingLabel, servings: entry.servings }))),
+      el('span.fr-kcal', null, fmt.kcal(entry.kcal)),
       el('button.fr-add', {
         title: 'Log again', 'aria-label': `Log ${entry.foodName} again`,
         onclick: () => repeatEntry(entry, s),
@@ -165,21 +168,22 @@ export async function openLogFood({ date, slot, onPhoto }) {
   });
 
   render();
+  // The full food list may arrive while someone is already typing.
+  const stop = on('foods', () => { if (results.isConnected) render(); else stop(); });
 
+  const handoff = (open) => () => { closeSheet({ all: true, historyMode: 'replace' }); open(); };
   openSheet({
-    title: 'Add food',
-    body: el('div.logfood', null,
-      el('div.logfood-head', null,
-        slotSelect,
-        el('input', { type: 'date', value: state.date, 'aria-label': 'Date', onchange: (e) => { state.date = e.target.value || state.date; } })),
-      searchInput,
-      el('div.log-actions', null,
-        el('button', { onclick: () => { closeSheet({ all: true, historyMode: 'replace' }); onPhoto?.(state); } }, iconEl('camera'), ' Photo'),
-        el('button', { onclick: () => openBarcodeScanner({ date: state.date, slot: state.slot }) }, iconEl('barcode'), ' Barcode'),
-        el('button', { onclick: () => openQuickAdd({ date: state.date, slot: state.slot }) }, iconEl('quick'), ' Quick add'),
-        el('button', { onclick: () => openCreateFood({ onSaved: (id) => log(id, { slot: state.slot }) }) }, '＋ New food')),
+    title: slotSelect,
+    focus: searchInput,
+    body: body = el('div.logfood', null,
+      el('div.search-line', null, searchInput,
+        onPhoto && el('button.icon-btn', { 'aria-label': 'Use the camera', onclick: handoff(onPhoto) }, iconEl('camera', { size: 24 }))),
       tabs,
-      results),
+      results,
+      el('div.log-actions', null,
+        el('button', { id: 'add-quick', onclick: () => openQuickAdd({ date: state.date, slot: state.slot }) }, 'Just calories'),
+        el('button', { onclick: () => openCreateFood({ onSaved: (id) => log(id, { slot: state.slot }) }) }, 'New food'),
+        onCopy && el('button', { onclick: handoff(onCopy) }, 'Copy a meal'))),
   });
 }
 
@@ -204,7 +208,7 @@ const stampFor = (date, time) => {
 export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams, servings = 1, entryId, entry }) {
   const f = foodById(foodId) ?? (entry ? orphanFood(entry) : null);
   if (!f) { toast('That food is no longer available'); return; }
-  const options = servingsFor(f);
+  const options = f.weightless ? [{ label: servingLabel, grams: 100 }] : servingsFor(f);
   const nowish = entry?.ts ?? Date.now();
   const state = {
     date, slot,
@@ -217,6 +221,7 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
 
   const summary = el('div.detail-summary');
   const macros = el('div.macro-bars');
+  const micros = el('div');
 
   const servingSelect = el('select', {
     'aria-label': 'Serving size', id: 'detail-serving',
@@ -225,7 +230,7 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
       if (opt) state.choice = opt;
       update();
     },
-  }, options.map((o, i) => el('option', { value: String(i), selected: o.label === state.choice.label }, `${o.label} (${fmt.amount(o.grams)} g)`)));
+  }, options.map((o, i) => el('option', { value: String(i), selected: o.label === state.choice.label }, f.weightless ? o.label : `${o.label} (${fmt.amount(o.grams)} g)`)));
 
   const servingsInput = el('input', {
     type: 'number', min: '0.1', step: '0.5', value: String(state.servings),
@@ -238,8 +243,9 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
     const r = nutrients(f, grams);
     fill(summary,
       el('div.ds-kcal', null, el('b', null, fmt.kcal(r.nutrients.kcal?.value ?? 0)), ` ${EU()}`),
-      el('div.muted', null, `${fmt.amount(grams)} g · ${macroSummary(r.nutrients)}`));
-    fill(macros, ['protein', 'carbs', 'fat'].filter((k) => r.nutrients[k]).map((k) => macroRow(r.nutrients[k], MACRO_COLORS[k])));
+      !f.weightless && el('div.muted', null, `${fmt.amount(grams)} g`));
+    fill(macros, ['protein', 'carbs', 'fat'].filter((k) => r.nutrients[k]).map((k) => macroRow(r.nutrients[k])));
+    fill(micros, microDetails(r.nutrients, { open: !!micros.querySelector('details')?.open }));
   }
   update();
 
@@ -248,7 +254,7 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
     const r = nutrients(f, grams);
     const built = makeEntry({
       foodId: f.id, foodName: f.name, brand: f.brand, date: state.date, slot: state.slot,
-      servingLabel: state.choice.label, servingGrams: state.choice.grams, servings: state.servings,
+      servingLabel: state.choice.label, servingGrams: f.weightless ? 0 : state.choice.grams, servings: state.servings,
       nutrients: r.nutrients, source: entry?.source ?? (f.kind === 'product' ? 'barcode' : 'search'),
       thumb: entry?.thumb ?? null, ts: stampFor(state.date, state.time),
     });
@@ -272,32 +278,33 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
   };
 
   openSheet({
-    title: entryId ? 'Edit entry' : f.name,
-    actions: el('button.sheet-save', { onclick: save }, entryId ? 'Save' : 'Add'),
+    title: f.name,
     body: el('div.stack.detail', null,
-      el('div.detail-title', null,
-        el('b', null, f.name),
-        f.brand && el('span.muted', null, f.brand),
-        f.source && el('span.muted.tiny', null, f.source)),
-      el('label', { for: 'detail-serving' }, 'Serving size'), servingSelect,
-      el('label', { for: 'detail-servings' }, 'Number of servings'), servingsInput,
-      el('div.row2', null,
-        el('label', null, 'Meal', el('select', {
-          onchange: (e) => { state.slot = e.target.value; },
-        }, SLOTS.map((s) => el('option', { value: s, selected: s === state.slot }, SLOT_LABEL[s])))),
-        el('label', null, 'Date', el('input', {
-          type: 'date', value: state.date, onchange: (e) => { state.date = e.target.value || state.date; },
-        }))),
-      el('div.row2', null,
-        el('label', null, 'Time', el('input', {
-          type: 'time', id: 'detail-time', value: state.time, onchange: (e) => { state.time = e.target.value || state.time; },
-        })),
-        !entryId && el('label', null, 'Also on the next … days', el('input', {
-          type: 'number', id: 'detail-repeat', min: '0', max: '30', step: '1', value: '0', inputmode: 'numeric',
-          oninput: (e) => { state.repeatDays = Math.max(0, Math.min(30, Math.round(Number(e.target.value) || 0))); },
-        }))),
+      (f.brand || f.source) && el('p.muted.tiny', null, [f.brand, f.source].filter(Boolean).join(' · ')),
       summary,
+      el('div.amount', null,
+        el('label', null, 'How many', servingsInput),
+        el('label', null, 'Serving', servingSelect)),
       macros,
+      micros,
+      el('details', { id: 'detail-when' },
+        el('summary', null, el('span.link', null, `${SLOT_LABEL[slot]}, ${date === dateKey() ? 'today' : fmt.date(date)}, ${state.time}`)),
+        el('div.stack', null,
+          el('div.fields2', null,
+            el('label', null, 'Meal', el('select', {
+              onchange: (e) => { state.slot = e.target.value; },
+            }, SLOTS.map((s) => el('option', { value: s, selected: s === state.slot }, SLOT_LABEL[s])))),
+            el('label', null, 'Date', el('input', {
+              type: 'date', value: state.date, onchange: (e) => { state.date = e.target.value || state.date; },
+            }))),
+          el('div.fields2', null,
+            el('label', null, 'Time', el('input', {
+              type: 'time', id: 'detail-time', value: state.time, onchange: (e) => { state.time = e.target.value || state.time; },
+            })),
+            !entryId && el('label', null, 'Also the next … days', el('input', {
+              type: 'number', id: 'detail-repeat', min: '0', max: '30', step: '1', value: '0', inputmode: 'numeric',
+              oninput: (e) => { state.repeatDays = Math.max(0, Math.min(30, Math.round(Number(e.target.value) || 0))); },
+            }))))),
       f.items && el('button.wide', {
         onclick: async () => {
           // A saved meal can go in as separate lines, which is what you want when
@@ -316,16 +323,37 @@ export function openFoodDetail({ foodId, date, slot, servingLabel, servingGrams,
           closeSheet({ all: true });
         },
       }, 'Add items separately'),
-      el('button.primary.wide', { onclick: save }, entryId ? 'Save changes' : `Add to ${mealWord(state.slot)}`)),
+      el('div.sheet-foot', null,
+        el('button.primary.wide', { onclick: save }, entryId ? 'Save changes' : `Add to ${mealWord(slot)}`),
+        entryId && el('button.wide.danger.de-del', { onclick: () => removeEntry(entryId) }, 'Remove'))),
+  });
+}
+
+/** Take an entry out of the diary, with a way back. */
+async function removeEntry(id) {
+  const snapshot = await getMeal(id);
+  closeSheet({ all: true });
+  if (!snapshot) return;
+  await deleteMeal(id);
+  emit('diary', { date: snapshot.date });
+  toast(`${snapshot.foodName} removed`, {
+    ms: 5000,
+    action: 'Undo',
+    onAction: async () => {
+      await saveMeal(snapshot);
+      emit('diary', { date: snapshot.date });
+    },
   });
 }
 
 /** An entry whose food is gone: rebuild a food record from the entry itself. */
 function orphanFood(entry) {
   const e = normalizeEntry(entry);
-  const per100g = {};
-  if (e.grams > 0) for (const [k, v] of Object.entries(e.nutrients ?? {})) per100g[k] = v / e.grams * 100;
-  return { id: e.foodId ?? `orphan:${e.foodName}`, name: e.foodName, brand: e.brand, per100g, portions: [[e.servingLabel, e.servingGrams]] };
+  // Calories typed in by hand have no weight, so one serving stands in for 100 g.
+  const weightless = !(e.grams > 0);
+  const hundreds = weightless ? e.servings || 1 : e.grams / 100;
+  const per100g = Object.fromEntries(Object.entries(e.nutrients ?? {}).map(([k, v]) => [k, v / hundreds]));
+  return { weightless, id: e.foodId ?? `orphan:${e.foodName}`, name: e.foodName, brand: e.brand, per100g, portions: [[e.servingLabel, e.servingGrams]] };
 }
 
 /**

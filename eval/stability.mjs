@@ -17,7 +17,6 @@
  * Usage:
  *   node eval/stability.mjs            # every photo in vision-truth
  *   node eval/stability.mjs --only dosa
- *   node eval/stability.mjs --split    # measure the opt-in breakdown instead
  */
 import sharp from 'sharp';
 import { readFileSync, existsSync } from 'node:fs';
@@ -28,9 +27,7 @@ import { createPipeline } from './lib/pipeline.mjs';
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1]; };
 const only = flag('--only');
-const split = args.includes('--split');
 const verbose = args.includes('--verbose');
-const maxFactor = flag('--max-factor');
 
 const truth = JSON.parse(readFileSync(join(root, 'eval/vision-truth.json'), 'utf8'));
 
@@ -51,7 +48,7 @@ const VARIANTS = [
 ];
 
 console.log('loading models…');
-const { analyse, engine } = await createPipeline({}, maxFactor ? { maxFactor: Number(maxFactor) } : {});
+const { analyse, engine } = await createPipeline();
 
 const rows = [];
 for (const [key, spec] of Object.entries(truth.images)) {
@@ -63,7 +60,7 @@ for (const [key, spec] of Object.entries(truth.images)) {
   const runs = [];
   for (const [label, make] of VARIANTS) {
     const image = await decodeImage(await make(src));
-    const { items, plate, regions } = await analyse(image, {}, { split });
+    const { items } = await analyse(image);
     const kcal = Math.round(items.reduce(
       (a, it) => a + (engine.forPortion(it.id, it.grams)?.nutrients.kcal.value ?? 0), 0,
     ));
@@ -73,13 +70,7 @@ for (const [key, spec] of Object.entries(truth.images)) {
       // The dish the photo was named as; the rest of `items` are side dishes.
       main: items[0]?.id ?? '(none)',
       dishes: items.map((i) => i.id).sort().join('+') || '(none)',
-      // What the portion was computed from, so an unstable number can be
-      // attributed: the plate is a threshold (used only above
-      // MIN_PLATE_CONFIDENCE), and the mask area is the other input.
-      plateConf: plate ? Number(plate.confidence.toFixed(2)) : null,
-      areaPx: items[0]?.region?.areaPx ?? 0,
       grams: items[0]?.grams ?? 0,
-      nRegions: regions.length,
     });
   }
 
@@ -95,9 +86,7 @@ for (const [key, spec] of Object.entries(truth.images)) {
     + `${(spread * 100).toFixed(0).padStart(3)}% spread${flagged}`);
   if (verbose || names.size > 1 || spread > 0.1) {
     for (const r of runs) {
-      console.log(`      ${r.label.padEnd(13)} ${String(r.kcal).padStart(5)} kcal  ${String(r.grams).padStart(4)} g  `
-        + `plate ${String(r.plateConf ?? '—').padStart(4)}  mask ${String(r.areaPx).padStart(7)} px  `
-        + `${r.nRegions} regions  ${r.dishes}`);
+      console.log(`      ${r.label.padEnd(13)} ${String(r.kcal).padStart(5)} kcal  ${String(r.grams).padStart(4)} g  ${r.dishes}`);
     }
   }
 }

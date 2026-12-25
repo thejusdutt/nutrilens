@@ -1,5 +1,12 @@
 import { resizeShortestSide, centerCrop, toTensor } from '@nutrilens/image-preprocess';
-import { softmax } from './swin-classifier.js';
+
+/** Numerically stable softmax. */
+export function softmax(logits) {
+  const max = logits.reduce((m, v) => Math.max(m, v), -Infinity);
+  const out = Float32Array.from(logits, (v) => Math.exp(v - max));
+  const sum = out.reduce((s, v) => s + v, 0);
+  return out.map((v) => v / sum);
+}
 
 /**
  * Open-vocabulary zero-shot classifier: CLIP-style vision tower + a matrix of
@@ -60,9 +67,9 @@ export class ZeroShotFoodClassifier {
   }
 
   /**
-   * Embed an image (L2-normalized).
+   * Run the model: the image's embedding (L2-normalized), and the features under it.
    * @param {{data:Uint8ClampedArray,width:number,height:number}} img
-   * @returns {Promise<Float32Array>}
+   * @returns {Promise<{embedding:Float32Array, features:Float32Array|null}>}
    */
   async embed(img) {
     const resized = resizeShortestSide(img, this.inputSize);
@@ -76,7 +83,7 @@ export class ZeroShotFoodClassifier {
     for (const v of e) norm += v * v;
     norm = Math.sqrt(norm) || 1;
     for (let i = 0; i < e.length; i++) e[i] /= norm;
-    return e;
+    return { embedding: e, features: out.features ? Float32Array.from(out.features.data) : null };
   }
 
   /**
@@ -90,7 +97,7 @@ export class ZeroShotFoodClassifier {
    *   photograph rather than a region cut out of one — see #blendProbe.
    */
   async classify(img, opts = {}) {
-    const e = await this.embed(img);
+    const { embedding: e, features } = await this.embed(img);
     const n = this.labels.length;
     const sims = new Float32Array(n);
     for (let r = 0; r < n; r++) {
@@ -106,7 +113,7 @@ export class ZeroShotFoodClassifier {
       .sort((a, b) => probs[b] - probs[a])
       .slice(0, 10)
       .map((i) => ({ label: this.labels[i], index: i, prob: probs[i], sim: sims[i] }));
-    return { sims, probs, top };
+    return { sims, probs, top, embedding: e, features };
   }
 
   /**

@@ -106,55 +106,6 @@ export function resizeBilinear(img, dstW, dstH) {
 }
 
 /**
- * Bicubic resize (Catmull-Rom a=-0.5, matching PIL's BICUBIC kernel shape).
- * Swin-Food101 was trained with bicubic resampling; using it at inference
- * time measurably improves parity with the training pipeline vs bilinear.
- *
- * @param {RawImage} img
- * @param {number} dstW
- * @param {number} dstH
- * @returns {RawImage}
- */
-export function resizeBicubic(img, dstW, dstH) {
-  const { data: src, width: sw, height: sh } = img;
-  if (sw === dstW && sh === dstH) return { data: new Uint8ClampedArray(src), width: sw, height: sh };
-  const dst = new Uint8ClampedArray(dstW * dstH * 4);
-  const xRatio = sw / dstW, yRatio = sh / dstH;
-  const cubic = (t) => {
-    const a = -0.5, at = Math.abs(t);
-    if (at <= 1) return (a + 2) * at * at * at - (a + 3) * at * at + 1;
-    if (at < 2) return a * at * at * at - 5 * a * at * at + 8 * a * at - 4 * a;
-    return 0;
-  };
-  const wx = new Float32Array(4), wy = new Float32Array(4);
-  for (let y = 0; y < dstH; y++) {
-    const sy = (y + 0.5) * yRatio - 0.5;
-    const y0 = Math.floor(sy), fy = sy - y0;
-    for (let k = 0; k < 4; k++) wy[k] = cubic(fy - (k - 1));
-    for (let x = 0; x < dstW; x++) {
-      const sx = (x + 0.5) * xRatio - 0.5;
-      const x0 = Math.floor(sx), fx = sx - x0;
-      for (let k = 0; k < 4; k++) wx[k] = cubic(fx - (k - 1));
-      const o = (y * dstW + x) * 4;
-      for (let c = 0; c < 4; c++) {
-        let acc = 0, wsum = 0;
-        for (let j = 0; j < 4; j++) {
-          const yy = Math.min(Math.max(y0 + j - 1, 0), sh - 1);
-          for (let i = 0; i < 4; i++) {
-            const xx = Math.min(Math.max(x0 + i - 1, 0), sw - 1);
-            const w = wy[j] * wx[i];
-            acc += src[(yy * sw + xx) * 4 + c] * w;
-            wsum += w;
-          }
-        }
-        dst[o + c] = acc / wsum;
-      }
-    }
-  }
-  return { data: dst, width: dstW, height: dstH };
-}
-
-/**
  * Resize so the shorter side equals `size`, preserving aspect ratio.
  * @param {RawImage} img
  * @param {number} size

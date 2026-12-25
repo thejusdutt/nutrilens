@@ -60,7 +60,7 @@ export function fastingCard() {
   const card = el('div.card.fasting', { id: 'fasting-card' });
   const draw = () => {
     const s = getFasting();
-    card.replaceChildren(...(s.current ? running(s) : idle(s)));
+    card.replaceChildren(...(s.current ? running(s) : idle(s)).filter(Boolean));
   };
   const running = (s) => {
     const st = fastStatus(s.current);

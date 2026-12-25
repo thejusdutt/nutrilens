@@ -1,61 +1,87 @@
-# Model Documentation
+# The camera model
 
-All models run locally via ONNX Runtime Web (WASM SIMD, multi-threaded when
-COOP/COEP headers are served; WebGPU opt-in). They are fetched once from the
-app's own origin and cached in Cache Storage.
+One ONNX file of 13 MB (`app/public/models/camera/model.onnx`) runs on the device with
+ONNX Runtime Web: plain WebAssembly, several threads where the browser allows them. It is
+fetched once, from the app's own address, and kept in Cache Storage. Until December 2026
+the app downloaded three models of 180 MB together, then two of 85.
 
-## 1. Swin-Food101 (closed-set classifier)
+## What it is
 
-| | |
+Apple's **MobileCLIP-S0** (FastViT, 11.4 million weights), of which the upper two thirds
+of the weights were trained further for food. It looks at the centre square of a photo at
+256 × 256 pixels, once, and returns two things:
+
+| output | what reads it |
 |---|---|
-| Source | `onnx-community/swin-finetuned-food101-ONNX` (export of `aspis/swin-finetuned-food101`) |
-| Architecture | Swin-Base transformer, 224×224 input |
-| Training | Fine-tuned on Food-101 (75,750 train images, 101 dishes) |
-| Accuracy | 92.1% top-1 self-reported; 91.4% verified by HF eval; see ACCURACY_REPORT for our measurement of the shipped int8 file |
-| Shipped file | `onnx/model_int8.onnx`, 93.3 MB (q4f16 variant unusable: ORT 1.27 fp16-fusion load bug) |
-| Preprocessing | bicubic resize 224², rescale 1/255, ImageNet mean/std (`resizeBicubic` in @nutrilens/image-preprocess for training parity) |
-| License | Apache-2.0 |
+| `image_embeds` (512 numbers) | the zero-shot head: compares the photo with the names of 330 foods, and of things that are not food |
+| `features` (1,024 numbers) | the dish head and the plate head |
 
-## 2. MobileCLIP-S2 vision tower (open-vocabulary head)
+The heads are small layers in `app/public/data`, stored in 8 bits (0.95 MB together):
 
-| | |
+- **Dish head** (`dishes.bin`): one layer, 559 dishes. Foods it had no photos of are left to
+  the zero-shot head by a small learned gate.
+- **Plate head** (`plate.bin`): 292 plain foods, each there or not; calories, protein,
+  carbohydrate and fat of the whole photo; and whether this is one dish or a plate of things.
+
+Large layers of the model are stored in 8 bits and small ones in 16, and everything is
+computed in 32 (`tools/slim-model.mjs`): 45 MB become 13 and the features stay 99.8% the
+same. Computing in 8 bits, the usual way to shrink a model, turns this family's answers
+to noise.
+
+## From a look to a list
+
+1. Is it one dish or a plate of plain things? The plate head decides.
+2. **One dish**: its usual serving, moved part of the way to what the photo looks like. If
+   it is a dish that comes with sides (idli, a burger), only those are looked for, in parts
+   of the photo (`packages/plate-analyzer/src/companions.js`).
+3. **A plate**: every food it is sure enough of, in the amounts people usually eat. Then all
+   the amounts are changed together, as little as possible, until the foods add up to about
+   the calories and macros the whole photo looks like
+   (`packages/plate-analyzer/src/amounts.js`).
+
+What the person knows takes over from what the camera guesses: an amount they set stays, a
+corrected name fits the others again, a weight for the whole plate is divided over the foods to
+the gram, and a food logged twice before starts from their own usual amount.
+
+Adding up the usual amounts alone misses whatever was not recognised; judging calories
+alone cannot say what they are made of. Together they are better than either.
+
+## How it was trained
+
+`tools/camera/`, on four processor cores, in about six hours:
+
+```bash
+python fetch.py <workdir>       # photos and labels, about 60 GB
+python features.py <workdir>    # what the earlier, 72 MB model sees in them (see its header)
+python prepare.py <workdir>     # the frozen half of the model, run once over 293,000 views
+python train.py <workdir>       # 8 rounds
+python train.py <workdir> --again   # 5 more: photos blended, and the larger model's opinions
+python heads.py <workdir>       # the small layers, and eval/results/{DISH,PLATE}_HEAD.md
+python export.py <workdir>      # the 13 MB file
+```
+
+It learned from about 130,000 photos: 69,000 of dishes with a name; 38,000 of a Swiss food
+diary with every item named; 6,000 taken by 75 people in Spain of what they ate, with
+nutritionists' labels; and 19,000 of about 5,000 plates and trays weighed on a scale.
+
+The scales stood in laboratories and canteens, and calories judged from those plates alone
+came out a quarter too low on photos of daily life. So 478 of the Spanish photos were
+looked at one by one, by Claude, and written down as foods and grams
+(`tools/camera/daily-seen.txt`). These are estimates by eye, not weighings, and they are the
+one part of the training data that is. With them, the error on people left out of training
+fell from 51% to 36%.
+
+## Licences
+
+Before any commercial use, these need a second look or a replacement:
+
+| part | licence |
 |---|---|
-| Source | `Xenova/mobileclip_s2` (ONNX export of Apple MobileCLIP-S2) |
-| Shipped file | `onnx/vision_model_fp16.onnx`, 71.7 MB |
-| Preprocessing | shortest-side 256 bilinear + center crop 256², rescale only (no mean/std) |
-| Text tower | **build-time only** (fp32, 254 MB + tokenizer, in `tools/data/`); produces the shipped `label-embeddings.bin` (249 labels × 512 dims, prompt-ensembled: "a photo of X", "a close-up photo of X, food photography", "a plate of X" + synonyms) |
-| Zero-shot quality | 74.4% ImageNet top-1 (reference); see ACCURACY_REPORT for food-domain numbers |
-| License | Apple AML research license (weights), MIT (export tooling) |
+| MobileCLIP-S0 and S2 weights | Apple's model licence: research, not commercial |
+| Food diary photos (MyFoodRepo / Food Recognition, a copy on Hugging Face) | none stated on the copy |
+| Food500Cap, Vietnamese and Malaysian dishes | none stated |
+| Food Portion Benchmark | CC BY-NC 4.0 |
+| FoodNExTDB (AI4Food, a copy on Hugging Face) | MIT stated on the copy |
+| Nutrition5k, Indian dishes | CC BY 4.0 |
 
-**Why fp16 and why S2** (empirical, see RESEARCH.md §4): the int8 vision
-export produces noise embeddings — int8 post-training quantization destroys
-CLIP-style metric embedding spaces — and S0 at fp16 was still too weak on
-extended-vocabulary foods (1–2/10 on dosa/idli/naan vs S2's 5–8/10).
-
-Adding a food requires **no retraining**: add a vocabulary entry + FNDDS
-mapping, rebuild embeddings + DB (two Node scripts, seconds).
-
-## 3. SlimSAM-77 uniform (segmentation)
-
-| | |
-|---|---|
-| Source | `Xenova/slimsam-77-uniform` (SlimSAM: 1.4%-size SAM distillation) |
-| Shipped files | `vision_encoder_quantized.onnx` 8.9 MB + `prompt_encoder_mask_decoder_quantized.onnx` 4.9 MB |
-| I/O | encoder: 1024² padded image → embeddings; decoder: point prompts (int64 labels!) → 3 mask hypotheses at 256² + IoU scores |
-| Preprocessing | longest-side 1024 bilinear, zero pad, ImageNet mean/std |
-| Latency | ~1.7 s encode (CPU, once per image), ~90 ms per prompt |
-| License | MIT / Apache-2.0 |
-
-## Alternatives evaluated and rejected
-
-See [RESEARCH.md](RESEARCH.md) §3–5 for the comparison tables (ViT/SigLIP2
-fine-tunes without ONNX exports, MobileNet fine-tunes at −10 to −17 pts top-1,
-MobileCLIP-S2/SigLIP as heavier zero-shot options, MobileSAM/DeepLab, YOLO
-detectors on small food datasets).
-
-## Updating / swapping a model
-
-Model URLs are pinned in `tools/fetch-assets.sh`; the app reads whatever is in
-`app/public/models/`. To try another classifier: place its ONNX + config there,
-adjust preprocessing constants in `@nutrilens/food-recognition`, and re-run
-`npm run eval` — the harness immediately quantifies the change.
+No photo ships with the app. The code in this repository is MIT; the model file is not.

@@ -20,17 +20,29 @@
 /** Macro keys displayed as first-class citizens; everything else is a micro. */
 export const MACRO_KEYS = ['kcal', 'protein', 'carbs', 'fat', 'fiber', 'sugars'];
 
+const KEEP_S = new Set(['hummus', 'couscous', 'asparagus', 'molasses', 'octopus', 'citrus', 'brussels', 'swiss', 'chips', 'crisps', 'oats', 'greens']);
+/** "eggs" → "egg", so a plural finds the food as well as the dishes that contain it. */
+export const singular = (word) => {
+  if (word.length < 4 || !word.endsWith('s') || word.endsWith('ss') || KEEP_S.has(word)) return word;
+  if (word.endsWith('ies')) return `${word.slice(0, -3)}y`;
+  return /(oes|shes|ches)$/.test(word) ? word.slice(0, -2) : word.slice(0, -1);
+};
+
+/** How a food is eaten when nothing more is said: "rice" is steamed before it is fried. */
+const PLAIN = new Set(['steamed', 'boiled', 'plain', 'fresh']);
+
 export class NutritionEngine {
   /** @param {object} db Parsed nutrition-db.json. */
   constructor(db) {
     if (!db?.foods || !db?.nutrients) throw new Error('invalid nutrition database');
     this.db = db;
-    const words = (s) => (s ?? '').toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean);
+    const words = (s) => (s ?? '').toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean).map(singular);
     this._searchIndex = Object.entries(db.foods).map(([id, f]) => ({
       id,
       name: f.name,
-      nameLower: f.name.toLowerCase(),
       nameWords: words(f.name),
+      // "Yogurt (curd)" is a yogurt.
+      mainWords: words(f.name.replace(/\(.*?\)/g, '')),
       aliasWords: words((f.aliases ?? []).join(' ')),
       descWords: words(f.fdcDesc),
       estimate: f.estimate === true,
@@ -94,7 +106,12 @@ export class NutritionEngine {
    * @param {{grams:number, low:number, high:number}} portion
    */
   forPortionRange(id, portion) {
-    const mid = this.forPortion(id, portion.grams);
+    return this.forFoodRange(this.db.foods[id], portion, id);
+  }
+
+  /** The same for a food record that is not in the database; see forFood. */
+  forFoodRange(food, portion, id = food?.id) {
+    const mid = this.forFood(food, portion.grams, id);
     if (!mid) return null;
     const lo = portion.low / portion.grams, hi = portion.high / portion.grams;
     for (const n of Object.values(mid.nutrients)) {
@@ -112,6 +129,7 @@ export class NutritionEngine {
   aggregate(items, resolve) {
     const acc = {};
     const name = [];
+    const tables = [];
     for (const it of items) {
       // `resolve` lets a caller mix in foods the database has never heard of
       // (custom foods, scanned products) without copying the scaling maths.
@@ -119,6 +137,7 @@ export class NutritionEngine {
       const r = food ? this.forFood(food, it.grams, it.id) : null;
       if (!r) continue;
       name.push(r.name);
+      tables.push(r.nutrients);
       for (const [k, n] of Object.entries(r.nutrients)) {
         if (!acc[k]) acc[k] = { ...n, value: 0 };
         acc[k].value += n.value;
@@ -127,6 +146,8 @@ export class NutritionEngine {
     for (const [k, n] of Object.entries(acc)) {
       const meta = this.db.nutrients[k];
       n.pctDV = meta?.rdi ? (n.value / meta.rdi) * 100 : null;
+      // Some item has no figure for this one, so the sum is a lower bound.
+      if (tables.some((t) => !t[k])) n.partial = true;
     }
     return { name: name.join(' + '), nutrients: acc };
   }
@@ -160,8 +181,8 @@ export class NutritionEngine {
    * @returns {{id:string, name:string, score:number}[]}
    */
   search(query, limit = 12) {
-    const q = query.toLowerCase().trim();
-    const qTokens = q.split(/[^a-z0-9%]+/).filter(Boolean);
+    const qTokens = query.toLowerCase().split(/[^a-z0-9%]+/).filter(Boolean).map(singular);
+    const q = qTokens.join(' ');
     if (!qTokens.length) return [];
     const scored = [];
     for (const e of this._searchIndex) {
@@ -177,8 +198,13 @@ export class NutritionEngine {
         else { allMatched = false; break; }
       }
       if (!allMatched) continue;
-      if (e.nameLower === q) score += 30;
-      else if (e.nameLower.startsWith(q)) score += 12;
+      const name = e.mainWords.join(' ');
+      if (name === q) score += 30;
+      // In a dish's name the last word is what it is and the ones before say which
+      // kind: "egg" means a boiled egg before eggs Benedict.
+      else if (e.mainWords.at(-1) === qTokens.at(-1)) score += 8 + (PLAIN.has(e.mainWords[0]) ? 1 : 0);
+      else if (name.startsWith(`${q} `)) score += 4;
+      else if (name.startsWith(q)) score += 1;
       // An estimated dish yields to a measured food that matches as well:
       // "rice" means steamed rice before jollof rice.
       if (e.estimate) score -= 1;

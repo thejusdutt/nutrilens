@@ -58,7 +58,7 @@ function expected(foodId, grams) {
     kcal: byKey.kcal ? String(Math.round(byKey.kcal.value)) : '–',
     macros: MACRO_ORDER.filter((k) => byKey[k]).map((k) => ({
       name: byKey[k].name,
-      val: `${byKey[k].value.toFixed(1)} ${byKey[k].unit}${dv(byKey[k], '')}`,
+      val: `${byKey[k].value.toFixed(1)} ${byKey[k].unit}${dv(byKey[k], ' DV')}`,
     })),
     micros: rows.filter((r) => !MACRO_KEYS.has(r.key)).map((r) => ({
       name: r.name,
@@ -88,7 +88,7 @@ function expectedPlate(items) {
     kcal: String(Math.round(acc.kcal ?? 0)),
     macros: MACRO_ORDER.filter((k) => acc[k] != null).map((k) => ({
       name: db.nutrients[k].name,
-      val: `${acc[k].toFixed(1)} ${db.nutrients[k].unit}${dv(k, acc[k], '')}`,
+      val: `${acc[k].toFixed(1)} ${db.nutrients[k].unit}${dv(k, acc[k], ' DV')}`,
     })),
     micros: order.filter((k) => !MACRO_KEYS.has(k)).map((k) => ({
       name: db.nutrients[k].name,
@@ -133,23 +133,25 @@ try {
     }
     throw new Error(`timeout waiting for ${label}`);
   };
+  // Side dishes join the result after the main one: wait for them too, or they
+  // change the rows while the checks below are editing them.
   const analysed = () => !document.getElementById('analyze-spinner')
     || (document.getElementById('analyze-spinner').hidden
+        && document.getElementById('sides-status').hidden
         && !document.getElementById('nutrition-card').hidden);
 
   const upload = async (file) => {
     const input = await page.$('#file-input');
     await input.uploadFile(join(root, 'eval/data', file));
     await waitFor(analysed, `analysis of ${file}`);
-    // A photo now resolves to a single dish and the plate card stays closed.
-    // Everything below drives the app through that card's rows, so open it —
-    // the arithmetic being checked is the same either way, and the split path
-    // is still shipped, just behind a tap.
-    await page.evaluate(() => document.getElementById('btn-split-plate')?.click());
+    // Everything below drives the app through the rows of the plate card. A photo of
+    // one dish does not open it; adding a food does.
+    if (await page.evaluate(() => document.getElementById('meal-card').hidden)) await addDish('banana');
     // waitFor runs its argument inside the page, so this must be a plain
     // browser-side predicate — not one that calls page.evaluate itself.
     await waitFor(
       () => !document.getElementById('meal-card').hidden
+        && document.getElementById('analyze-spinner').hidden
         && document.querySelectorAll('.dish').length > 0,
       `plate card for ${file}`,
     );
@@ -292,6 +294,16 @@ try {
   // Add two known foods, then set every item's grams to an awkward value.
   for (const id of ['plain-rice', 'dal']) await addDish(id);
   const rowCount = await page.evaluate(() => document.querySelectorAll('.dish').length);
+  // The weight of the whole plate is divided over the foods, to the gram.
+  await clickIn('#btn-weigh');
+  await page.waitForSelector('.grams-input');
+  await page.evaluate(() => {
+    document.querySelector('.grams-input').value = '640';
+    [...document.querySelectorAll('.sheet button')].find((b) => b.textContent.includes('Use this weight')).click();
+  });
+  await new Promise((r) => setTimeout(r, 300));
+  const shared = await page.evaluate(() => [...document.querySelectorAll('.dish')].map((d) => Number(d.dataset.grams)));
+  check('the weighed plate adds up', Math.abs(shared.reduce((a, b) => a + b, 0) - 640) <= shared.length, true);
   for (let i = 0; i < rowCount; i++) await setDishGrams(i, 35 + i * 47); // 35, 82, 129, …
   const items = await page.evaluate(() => [...document.querySelectorAll('.dish')].map((row) => ({
     id: row.dataset.id,
@@ -334,11 +346,13 @@ try {
   if (!offered) throw new Error('the add-food sheet did not offer Banana');
   await new Promise((r) => setTimeout(r, 1200));
 
-  // The offered serving is the food's own first household measure.
-  const [bananaLabel, bananaG] = db.foods.banana.portions[0] ?? ['100 g', 100];
+  // One tap logs a banana. This used to expect USDA's first measure, "1 linear
+  // inch", and so held a 15 kcal banana to be right.
+  const bananaLabel = '1 banana';
+  const [, bananaG] = db.foods.banana.portions.find(([label]) => label === bananaLabel);
   const bananaKcal = Math.round((db.foods.banana.per100g.kcal ?? 0) * bananaG / 100);
-  check('offered serving', offered.serving, `1 × ${bananaLabel}`);
-  check('offered calories', offered.kcal, `${bananaKcal.toLocaleString()} kcal`);
+  check('offered serving', offered.serving, bananaLabel);
+  check('offered calories', offered.kcal, bananaKcal.toLocaleString());
 
   const diary = await page.evaluate(() => ({
     goal: document.getElementById('rem-goal').textContent.replace(/[^\d-]/g, ''),
@@ -364,10 +378,10 @@ try {
     Number(diary.left), Number(diary.goal) - Number(diary.food) + Number(diary.exercise));
   for (const s of diary.sections) {
     const sum = s.rows.reduce((t, r) => t + Number(r.kcal.replace(/\D/g, '')), 0);
-    check(`section total ${s.slot}`, s.head, sum ? `${sum.toLocaleString()} kcal` : '');
+    check(`section total ${s.slot}`, s.head, sum ? sum.toLocaleString() : '');
   }
   const banana = diary.sections.find((s) => s.slot === 'breakfast').rows[0];
-  check('entry records the serving it was logged with', banana.detail.startsWith(`1 × ${bananaLabel}`), true);
+  check('entry records the serving it was logged with', banana.detail.startsWith(bananaLabel), true);
   console.log(`C. diary: ${kcals.length} entries, per-serving detail, section totals, remaining banner`);
 } finally {
   await browser.close();

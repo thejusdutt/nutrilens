@@ -1,10 +1,10 @@
 /**
  * Offline verification: proves the PWA works with zero network after first use.
  *
- * 1. Online: the app installs, opens a second time, and Settings → "Download
- *    all models" finishes.
+ * 1. Online: the app installs, opens a second time, and You → "Save the
+ *    camera now" finishes.
  * 2. Chrome is closed and opened again with no network at all.
- * 3. Every screen draws, a photo is analysed and its plate split, and a barcode
+ * 3. Every screen draws, a photo is analysed and a food in it tapped, and a barcode
  *    resolves from the bundled table.
  *
  * Usage: node eval/offline-test.mjs [url] [--headed]
@@ -19,7 +19,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createDistServer } from '../tools/serve-dist.mjs';
 import {
-  openBrowser, assertNoNetwork, workerSettled, lookUpBarcode, analysePhoto, splitPlate,
+  openBrowser, assertNoNetwork, workerSettled, lookUpBarcode, analysePhoto, tapPhoto,
 } from './lib/browser.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,7 +58,7 @@ try {
   page = await open();
   step('second visit: opens ✓');
   await page.evaluate(() => {
-    document.getElementById('btn-settings').click();
+    document.getElementById('more-settings').click();
     document.getElementById('btn-prefetch').click();
   });
   // Either end state, not just the happy one: a failed download should be
@@ -67,7 +67,7 @@ try {
     () => /^(Available offline|Failed.*)/.exec(document.getElementById('btn-prefetch').textContent.trim())?.[0],
     { timeout: 600000, polling: 500 },
   ).then((handle) => handle.jsonValue());
-  if (label !== 'Available offline') throw new Error(`"Download all models": ${label}`);
+  if (label !== 'Available offline') throw new Error(`"Save the camera now": ${label}`);
   // The barcode table is fetched in the background, not by the button.
   await page.waitForFunction(() => fetch('/data/barcodes.json').then((r) => r.json())
     .then((meta) => caches.match(`/data/${meta.file}`)).then(Boolean), { timeout: 120000, polling: 500 });
@@ -82,7 +82,7 @@ try {
   step('no network: the app opens, with its fonts and threads ✓');
 
   for (const view of ['nutrition', 'progress', 'more', 'diary']) {
-    await page.evaluate((v) => document.querySelector(`.tab-btn[data-view="${v}"]`).click(), view);
+    await page.evaluate((v) => document.querySelector(`[data-view="${v}"]`).click(), view);
     await page.waitForFunction((v) => document.getElementById(`view-${v}`).innerText.trim().length > 60, { timeout: 10000 }, view);
   }
   for (const [button, view] of [['more-myfoods', 'myfoods'], ['more-settings', 'settings']]) {
@@ -101,9 +101,9 @@ try {
   // Naming a dish is not enough: a run that reports no energy proves nothing.
   if (!photo.dishes[0] || !(photo.kcal > 0)) throw new Error(`photo analysis: ${JSON.stringify(photo)}`);
   step(`no network: a photo is analysed ✓ → ${photo.dishes[0]}, ${photo.kcal} kcal`);
-  const split = await splitPlate(page);
-  if (!split.split || !(split.kcal > 0)) throw new Error(`splitting the plate: ${JSON.stringify(split)}`);
-  step(`no network: the plate is split ✓ → ${split.dishes.join(' + ')}, ${split.kcal} kcal`);
+  const tapped = await tapPhoto(page);
+  if (!(tapped.kcal > 0) || tapped.message) throw new Error(`tapping a food: ${JSON.stringify(tapped)}`);
+  step(`no network: a food is tapped ✓ → ${tapped.dishes.join(' + ')}, ${tapped.kcal} kcal`);
 
   if (trouble.length) throw new Error(trouble.join('\n  '));
   console.log('OFFLINE TEST PASS');

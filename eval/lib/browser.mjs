@@ -39,8 +39,10 @@ export const workerSettled = (page) => page.evaluate(async () => {
 
 /** Type a barcode into the app and return the text of the sheet that opens. */
 export async function lookUpBarcode(page, code) {
-  await page.waitForSelector('#more-barcode', { timeout: 30000 });
-  await page.evaluate(() => document.getElementById('more-barcode').click());
+  await page.waitForSelector('#btn-photo', { timeout: 30000 });
+  await page.evaluate(() => document.getElementById('btn-photo').click());
+  await page.waitForSelector('#add-barcode');
+  await page.evaluate(() => document.getElementById('add-barcode').click());
   await page.waitForSelector('#manual-barcode', { timeout: 15000 });
   await page.evaluate((value) => {
     document.getElementById('manual-barcode').value = value;
@@ -83,25 +85,13 @@ export const screenResult = (page) => page.evaluate(() => {
   };
 });
 
-/** Tap the middle of the photo: one use of the segmentation models, a fraction of a split's work. */
+/** Tap the middle of the photo, which adds what is there. */
 export async function tapPhoto(page) {
   await page.evaluate(() => {
-    const canvas = document.getElementById('overlay-canvas');
+    const canvas = document.getElementById('photo-canvas');
     const r = canvas.getBoundingClientRect();
     canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
   });
   await page.waitForFunction(() => document.getElementById('analyze-spinner').hidden, { timeout: 300000, polling: 200 });
-  return screenResult(page);
-}
-
-/** Press "Split the plate" and wait for the plate card or a message. */
-export async function splitPlate(page) {
-  await page.evaluate(() => {
-    document.getElementById('nonfood-warning').hidden = true;
-    document.getElementById('btn-split-plate').click();
-  });
-  await page.waitForFunction(() => document.getElementById('analyze-spinner').hidden
-    && (!document.getElementById('meal-card').hidden || !document.getElementById('nonfood-warning').hidden),
-  { timeout: 300000, polling: 200 });
   return screenResult(page);
 }

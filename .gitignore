@@ -1,7 +1,9 @@
 node_modules/
 app/dist/
 app/public/ort/
-app/public/models/
+app/public/models/*
+# The camera is ours and small; anything else there was fetched.
+!app/public/models/camera/
 # tools/data holds the FNDDS release, model weights and embeddings — big, binary,
 # refetchable. Ignore everything in it, then whitelist the Claude verification
 # artefacts: they are the provenance of the corrections folded into
@@ -19,9 +21,14 @@ tools/data/*
 !tools/data/adjudication-report.md
 !tools/data/food-catalogue.json
 !tools/data/food-library-cache.json
+!tools/data/library-recipes.txt
+!tools/data/recipe-controls.txt
+!tools/data/extra-dishes.txt
+!tools/data/dish-classes.json
 eval/data/
 eval/results/*.jsonl
 eval/results/raw/
 *.log
 preview.log
 .wrangler/
+__pycache__/

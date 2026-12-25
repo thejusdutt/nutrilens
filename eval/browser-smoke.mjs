@@ -88,9 +88,8 @@ try {
     swRegistered: !!navigator.serviceWorker?.controller || null,
     // The analysis resolution, read off the canvas the pipeline actually ran
     // on. Pinned here because toRawImage is browser-only and no unit test can
-    // reach it: segmentation resolves more structure the more pixels it gets,
-    // so a photo analysed at its own size instead of a fixed one gives a
-    // different set of dishes depending on the camera that took it.
+    // reach it: a photo analysed at its own size instead of a fixed one gives a
+    // different answer depending on the camera that took it.
     analysisSide: Math.max(
       document.getElementById('photo-canvas').width,
       document.getElementById('photo-canvas').height,
@@ -98,36 +97,19 @@ try {
   }));
   console.log(JSON.stringify(result, null, 2));
 
-  // Splitting the plate is opt-in now, so exercise it here or the browser
-  // never sees that path at all.
-  await page.evaluate(() => document.getElementById('btn-split-plate').click());
-  await page.waitForFunction(() => !document.getElementById('meal-card').hidden, { timeout: 120000 });
-  const split = await page.evaluate(() => ({
-    dishes: document.querySelectorAll('.dish').length,
-    kcal: document.getElementById('plate-kcal').textContent,
-    offerHidden: document.getElementById('plate-offer').hidden,
-  }));
-  console.log('split plate:', JSON.stringify(split));
-
-  // Back to one dish for the save round-trip below, which is the default flow.
-  await page.reload({ waitUntil: 'networkidle2' });
-  await (await page.$('#file-input')).uploadFile(join(root, 'eval/data/smoke_0_beignets.jpg'));
-  await page.waitForFunction(() => !document.getElementById('nutrition-card').hidden, { timeout: 300000 });
-
   // Diary save round-trip: a photo of a plate logs one entry per dish.
   // Click through the DOM: the button sits below the fold in a scrolling
   // pane, and puppeteer's own click refuses when the hit point is covered.
   await page.evaluate(() => document.getElementById('btn-save').click());
-  // "Added" is the confirmation; "Add to diary" is the idle label, and does not
-  // contain it, so this cannot pass before the save lands.
-  await page.waitForFunction(() => document.getElementById('btn-save').textContent.includes('Added'), { timeout: 20000 });
+  // Saving goes to the diary, where the entry is the confirmation.
+  await page.waitForFunction(() => !document.getElementById('view-diary').hidden
+    && document.querySelectorAll('.de-kcal').length > 0, { timeout: 20000 });
   await page.evaluate(() => document.querySelector('.tab-btn[data-view="diary"]').click());
   await page.waitForSelector('.diary-entry', { timeout: 8000 });
   const logged = await page.evaluate(() => ({
     entries: document.querySelectorAll('.diary-entry').length,
     remaining: document.getElementById('rem-left')?.textContent,
     food: document.getElementById('rem-food')?.textContent,
-    streak: document.getElementById('streak-chip')?.textContent,
   }));
   console.log('diary:', JSON.stringify(logged));
 
@@ -140,7 +122,7 @@ try {
     // again and the pipeline is back to answering per-camera.
     && result.analysisSide === ANALYSIS_SIDE
     // One dish by default, and the opt-in split still reaches the plate card.
-    && result.mealItems === 0 && split.dishes >= 1 && split.offerHidden;
+    && result.mealItems === 0;
   console.log(ok ? 'BROWSER SMOKE PASS' : 'BROWSER SMOKE FAIL');
   process.exitCode = ok ? 0 : 1;
 } finally {

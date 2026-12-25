@@ -115,7 +115,7 @@ export function openExerciseSheet({ date, existing }) {
     title: existing ? 'Edit exercise' : 'Log exercise',
     body: el('div.stack', null,
       picked,
-      el('div.row2', null,
+      el('div.fields2', null,
         el('label', { for: 'ex-minutes' }, 'Minutes', minutes),
         el('label', { for: 'ex-kcal' }, `Calories (${EU()}, optional)`, kcalInput)),
       strength,
@@ -129,7 +129,7 @@ export function openExerciseSheet({ date, existing }) {
       results,
       el('details', null,
         el('summary', null, 'Custom activity'),
-        el('div.row2', null,
+        el('div.fields2', null,
           el('label', null, 'Name', customName),
           el('label', null, 'MET', customMet)),
         el('button.wide', {

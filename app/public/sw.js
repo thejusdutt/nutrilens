@@ -6,7 +6,7 @@
  *    cache-first at runtime. The build stamps its content hash as the version.
  *  - Models + data (large, immutable per release): runtime cache-first into a
  *    separate cache; fetched lazily by the inference worker (with progress UI)
- *    or eagerly via Settings → "Download all models".
+ *    or eagerly via You → "Photos without a connection".
  *  - Navigations are always answered with the saved page.
  */
 
@@ -14,7 +14,7 @@
 const SHELL_VERSION = '__NUTRILENS_SHELL_VERSION__';
 /**
  * Stamped from app/src/model-cache.js by tools/postbuild.mjs. Models are
- * versioned separately so a UI release never forces a ~180 MB re-download.
+ * versioned separately so a UI release never forces the camera to be downloaded again.
  */
 const MODEL_CACHE = '__NUTRILENS_MODEL_CACHE__';
 const SHELL_CACHE = `nutrilens-shell-${SHELL_VERSION}`;
@@ -39,14 +39,15 @@ const SHELL_ASSETS = [
   // system font offline, and every figure loses the tabular alignment the
   // layout depends on.
   '/fonts/instrument-sans.woff2',
-  '/fonts/martian-mono.woff2',
   '/assets/inference-worker.js',
   // ONNX Runtime web runtime (needed to run any model offline)
-  '/ort/ort-wasm-simd-threaded.asyncify.wasm',
-  '/ort/ort-wasm-simd-threaded.asyncify.mjs',
+  '/ort/ort-wasm-simd-threaded.wasm',
+  '/ort/ort-wasm-simd-threaded.mjs',
   // Small data files
   '/data/nutrition-db.json',
   '/data/nutrition-library.json',
+  '/data/usda-foods.json',
+  '/data/plate-foods.json',
   '/data/vocabulary.json',
   '/data/label-embeddings.json',
   '/data/label-embeddings.bin',
@@ -54,6 +55,11 @@ const SHELL_ASSETS = [
   // region. Precached with them so offline naming is identical to online.
   '/data/probe.json',
   '/data/probe.bin',
+  // What reads the camera's features: dish names, and the foods on an everyday plate.
+  '/data/dishes.json',
+  '/data/dishes.bin',
+  '/data/plate.json',
+  '/data/plate.bin',
   // Names the current barcode table. The table itself is ~4 MB and lives in
   // the model cache (see app/src/barcode-db.js), so it is not listed here.
   '/data/barcodes.json',

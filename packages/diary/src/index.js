@@ -148,6 +148,29 @@ export function dayTotals(entries) {
 }
 
 /**
+ * Which nutrients the totals undercount, and because of which foods.
+ *
+ * A barcode label or a quick add says nothing about most vitamins. Summed as
+ * zero, that reads as "you had no iron" when the truth is "nobody knows".
+ * Entries under 5 kcal are ignored: black coffee does not make a day incomplete.
+ *
+ * @param {DiaryEntry[]} entries
+ * @param {string[]} keys nutrients to report on
+ * @returns {{partial:Set<string>, foods:string[]}} foods: names, most calories first
+ */
+export function gaps(entries, keys) {
+  const partial = new Set();
+  const foods = new Map();
+  for (const e of entries) {
+    if (!((e.kcal ?? 0) >= 5)) continue;
+    const missing = keys.filter((k) => !Number.isFinite(e.nutrients?.[k]));
+    for (const k of missing) partial.add(k);
+    if (missing.length) foods.set(e.foodName, (foods.get(e.foodName) ?? 0) + e.kcal);
+  }
+  return { partial, foods: [...foods].sort((a, b) => b[1] - a[1]).map(([name]) => name) };
+}
+
+/**
  * Calories remaining, the way a food tracker states it:
  *   Goal − Food + Exercise = Remaining
  * @param {{goalKcal:number, foodKcal:number, exerciseKcal?:number}} p
@@ -276,37 +299,4 @@ export function perServing({ items, servings = 1 }) {
   const per = {};
   for (const [k, v] of Object.entries(nutrients)) per[k] = round2(v / n);
   return { servings: n, grams: round2(grams / n), totalGrams: round2(grams), nutrients: per };
-}
-
-/**
- * Diary export. One row per entry with the columns a printable report needs,
- * plus a totals row per day — CSV because it opens everywhere offline.
- * @param {DiaryEntry[]} entries
- * @param {Record<string,{name:string,unit:string}>} nutrientMeta
- * @param {string[]} [columns] Nutrient keys to include.
- */
-export function toCSV(entries, nutrientMeta, columns = ['kcal', 'protein', 'carbs', 'fat', 'fiber', 'sugars', 'sodium']) {
-  const head = ['Date', 'Meal', 'Food', 'Brand', 'Serving', 'Servings', 'Grams',
-    ...columns.map((k) => `${nutrientMeta[k]?.name ?? k}${nutrientMeta[k]?.unit ? ` (${nutrientMeta[k].unit})` : ''}`)];
-  const esc = (v) => {
-    const s = v == null ? '' : String(v);
-    return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
-  };
-  const rows = [head.map(esc).join(',')];
-  const byDate = new Map();
-  for (const raw of [...entries].sort((a, b) => a.date.localeCompare(b.date) || (a.ts ?? 0) - (b.ts ?? 0))) {
-    const e = normalizeEntry(raw);
-    if (!byDate.has(e.date)) byDate.set(e.date, []);
-    byDate.get(e.date).push(e);
-  }
-  for (const [date, dayEntries] of byDate) {
-    for (const e of dayEntries) {
-      rows.push([date, e.slot, e.foodName, e.brand ?? '', e.servingLabel, e.servings, e.grams,
-        ...columns.map((k) => (k === 'kcal' ? e.kcal : (e.nutrients?.[k] ?? 0)))].map(esc).join(','));
-    }
-    const t = dayTotals(dayEntries);
-    rows.push([date, 'TOTAL', '', '', '', '', Math.round(dayEntries.reduce((s, e) => s + e.grams, 0)),
-      ...columns.map((k) => (k === 'kcal' ? t.kcal : Math.round((t.nutrients[k] ?? 0) * 10) / 10))].map(esc).join(','));
-  }
-  return rows.join('\n');
 }

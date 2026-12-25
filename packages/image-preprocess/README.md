@@ -17,7 +17,6 @@ raw RGBA buffer.
 | `toRawImage(source, {fitSide})` | Browser-only decode of Blob/File/Image/Canvas/ImageBitmap → RawImage, EXIF-rotated, resized to one fixed longest side |
 | `ANALYSIS_SIDE` | The longest side an ML pipeline should analyse at (1280) |
 | `resizeBilinear(img, w, h)` | Bilinear resample (half-pixel centers, PIL-compatible) |
-| `resizeBicubic(img, w, h)` | Catmull-Rom bicubic (matches training-time PIL BICUBIC; use for ViT/Swin models) |
 | `resizeShortestSide(img, s)` | Aspect-preserving resize (CLIP-style) |
 | `centerCrop(img, w, h)` / `crop(img, x, y, w, h)` | Cropping (clamped) |
 | `padTo(img, w, h, fill)` | Right/bottom constant padding (SAM-style) |
@@ -30,7 +29,7 @@ raw RGBA buffer.
 
 ```js
 import {
-  toRawImage, resizeBicubic, toTensor, ANALYSIS_SIDE,
+  toRawImage, resizeShortestSide, toTensor, ANALYSIS_SIDE,
 } from '@nutrilens/image-preprocess';
 
 // `fitSide` resizes up as well as down, so a 4000 px phone photo and a 500 px
@@ -39,7 +38,7 @@ import {
 // more pixels it gets, so a shrink-only cap makes the answer depend on the
 // camera. `maxSide` is kept for callers that only want a memory bound.
 const raw = await toRawImage(file, { fitSide: ANALYSIS_SIDE });
-const t = toTensor(resizeBicubic(raw, 224, 224), {
+const t = toTensor(resizeShortestSide(raw, 256), {
   mean: [0.485, 0.456, 0.406], std: [0.229, 0.224, 0.225],
 });
 // t.data → Float32Array, t.dims → [1, 3, 224, 224]

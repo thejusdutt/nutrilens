@@ -4,13 +4,12 @@
  * my-food screens live in their own modules and are wired up at the bottom.
  */
 import { toRawImage, crop, ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
-import { overlayMask, outlineMask } from '@nutrilens/food-segmentation';
-import { PortionEstimator, maskAreaInsideEllipse, MIN_PLATE_CONFIDENCE } from '@nutrilens/portion-estimator';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
-import { buildPlate, regionCrop, findCompanions, findMissedCompanions, GOES_WITH } from '@nutrilens/plate-analyzer';
-import { renderPlate, openAddDish, portionControl, REGION_COLORS } from './plate-ui.js';
-import { makeEntry, normalizeEntry, toCSV } from '@nutrilens/diary';
-import { saveMeal, listMeals, dateKey, exportBackup, restoreBackup } from './db.js';
+import { foodsIn, withAmounts, findCompanions, findMissedCompanions, mainFirst, DISH_HOLD, GOES_WITH, PLATE_HOLD } from '@nutrilens/plate-analyzer';
+import { askWeight, renderPlate, openAddDish, portionControl } from './plate-ui.js';
+import { bestServing } from './servings.js';
+import { makeEntry } from '@nutrilens/diary';
+import { saveMeal, deleteMeals, listMeals, dateKey, exportBackup, restoreBackup } from './db.js';
 import {
   getProfile, setProfile, dailyGoal, suggestSlot, macroPctSum, macroKcal, mealWord, mealName, mealGoals,
   ACTIVITY, RATE,
@@ -21,21 +20,22 @@ import {
   EU, WU, HU, toEnergyUnit, fromEnergyUnit, toWeightUnit, fromWeightUnit, toHeightUnit, fromHeightUnit,
 } from './ui.js';
 import {
-  initFoods, food as foodById, search as searchFoods, nutrients as nutrientsFor, nutrientMeta,
+  initFoods, addWideFoods, servingsFor, food as foodById, search as searchFoods, nutrients as nutrientsFor, nutrientMeta,
 } from './foods.js';
 import { fillNutritionCard } from './nutrients-ui.js';
-import { renderToday, diaryDate, setDiaryDate, openAddMenu, initTodayActions } from './today.js';
+import { renderToday, renderYou, diaryDate, setDiaryDate, openAdd, openCameraMenu, initTodayActions } from './today.js';
 import { renderNutrition } from './nutrition-view.js';
-import { renderProgress, openWeightSheet } from './progress-view.js';
+import { renderProgress } from './progress-view.js';
 import { renderMyFoods } from './myfoods.js';
-import { openExerciseSheet } from './exercise-view.js';
 import {
   initBarcodeView, openBarcodeScanner, closeBarcodeScanner,
 } from './barcode-scan.js';
-import { saveModel, modelsSaved, MODELS } from './model-cache.js';
+import { saveModel, modelsSaved, replaceRetiredModels, MODELS } from './model-cache.js';
 import { openBarcodeDb, warmBarcodeDb } from './barcode-db.js';
 import { hydrateIcons } from './icons.js';
-import { confidenceLevel, confidenceNeedsReview } from './confidence.js';
+import { openDiaryFile, saveDiaryFile } from './diary-file.js';
+import { openDiaryText, renderYourFile, saveCopy } from './your-file.js';
+import { confidenceNeedsReview } from './confidence.js';
 import InferenceWorker from './workers/inference-worker.js?worker';
 
 // The static markup declares its icons by name; draw them before anything else,
@@ -43,7 +43,7 @@ import InferenceWorker from './workers/inference-worker.js?worker';
 hydrateIcons();
 
 // ---------------------------------------------------------------------------
-// Theme + offline badge + service worker
+// Theme + service worker
 // ---------------------------------------------------------------------------
 const themePref = () => localStorage.getItem('theme') ?? 'auto';
 function applyTheme() {
@@ -52,62 +52,77 @@ function applyTheme() {
   else document.documentElement.dataset.theme = t;
 }
 applyTheme();
-$('btn-theme').onclick = () => {
-  const cur = themePref();
-  const isDark = document.documentElement.dataset.theme === 'dark'
-    || (cur === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-  localStorage.setItem('theme', isDark ? 'light' : 'dark');
-  applyTheme();
-  $('setting-theme').value = themePref();
-};
-
-const updateOffline = () => { $('offline-badge').hidden = navigator.onLine; };
-addEventListener('online', updateOffline);
-addEventListener('offline', updateOffline);
-updateOffline();
-
 /** Save the app itself for offline use. Does nothing once that has worked. */
 const registerApp = () => (import.meta.env.DEV ? undefined : navigator.serviceWorker?.register('/sw.js'));
-registerApp()?.catch((err) => console.warn('app not saved for offline use', err));
 
 // ---------------------------------------------------------------------------
-// Nutrition data (small JSONs, loaded eagerly)
+// Nutrition data
 // ---------------------------------------------------------------------------
+const json = (url, options) => fetch(url, options).then((r) => (r.ok ? r.json() : null));
 let engine = null;
 const dataReady = (async () => {
   const db = await fetch('/data/nutrition-db.json').then((r) => r.json());
   engine = new NutritionEngine(db);
-  // The wider dish library is a separate file so the USDA core stays small and
-  // its provenance stays clean. Missing or unreadable is survivable — the app
-  // just falls back to the USDA set.
-  const lib = await fetch('/data/nutrition-library.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  await initFoods(engine, lib);
+  await initFoods(engine);
 })();
+
+/**
+ * The dish library and the full USDA table: 0.9 MB, which is five seconds on a
+ * slow phone connection. The diary does not need them, so it does not wait; search
+ * fills in when they arrive and photo analysis waits for them. Missing or
+ * unreadable is survivable: the app falls back to the core set.
+ */
+const allFoodsReady = dataReady.then(async () => {
+  const [lib, usda, plate] = await Promise.all(['/data/nutrition-library.json', '/data/usda-foods.json', '/data/plate-foods.json']
+    .map((url) => json(url, { priority: 'low' }).catch(() => null)));
+  addWideFoods(lib, usda, plate);
+  emit('foods');
+});
+// The diary on screen comes from the database, which is quick; then the file has its say.
+dataReady.then(() => openDiaryFile(engine.db.nutrients)).catch((err) => console.warn('diary file not opened', err));
+// Saving the app downloads all of it again, so it waits for its turn on the line.
+allFoodsReady.catch(() => {}).then(registerApp).catch((err) => console.warn('app not saved for offline use', err));
 
 // ---------------------------------------------------------------------------
 // Worker RPC
 // ---------------------------------------------------------------------------
 let worker = null;
 let workerReady = null;
+/** Set once the threaded runtime has failed here, so the next start does without it. */
+let singleThread = false;
 let rpcId = 0;
 const pending = new Map();
 
 /** A worker error in words the user can act on: a missing model names only a file. */
-const workerError = (m) => new Error(m.unavailable
-  ? 'This needs a model that is not on this device yet. Go online once, then use Settings → Offline models → Download all models.'
-  : m.message);
+const workerError = (m) => Object.assign(new Error(m.unavailable
+  ? 'The camera is not on this device yet. Go online once and take a photo, or use You → Photos without a connection → Save the camera now.'
+  : m.message), { unavailable: m.unavailable });
 
+/** Start the model worker, and once more on a single thread if threads are what failed. */
 function ensureWorker() {
-  if (workerReady) return workerReady;
+  workerReady ??= startWorker().catch((err) => {
+    if (err.unavailable || singleThread) throw err;
+    console.warn('model worker failed to start; trying again on one thread', err);
+    singleThread = true;
+    return startWorker();
+  }).catch((err) => {
+    // Clear the memo so a network blip during the first download does not
+    // leave the app permanently broken until a reload.
+    workerReady = null;
+    throw err;
+  });
+  return workerReady;
+}
+
+function startWorker() {
   worker = new InferenceWorker();
-  workerReady = new Promise((resolve, reject) => {
+  let started = false;
+  const ready = new Promise((resolve, reject) => {
     const fail = (err) => {
-      // Clear the memo so a network blip during the first download does not
-      // leave the app permanently broken until a reload.
-      workerReady = null;
+      // It died in use: the next request starts another, asking less of the device.
+      if (started) { workerReady = null; singleThread = true; }
       worker?.terminate();
       worker = null;
-      state.imageEncoded = false;
       setModelStatus(null);
       for (const { reject: rej } of pending.values()) rej(err);
       pending.clear();
@@ -117,16 +132,14 @@ function ensureWorker() {
       const m = e.data;
       if (m.type === 'progress') {
         const pct = m.total ? (m.loaded / m.total) : 0;
-        setModelStatus(`Downloading ${m.label}… ${(m.loaded / 1e6).toFixed(1)} / ${(m.total / 1e6).toFixed(1)} MB`, pct);
-        setSpinner(`Downloading ${m.label}…`);
+        const text = `Downloading ${m.label}, once: ${(m.loaded / 1e6).toFixed(0)} of ${(m.total / 1e6).toFixed(0)} MB`;
+        setModelStatus(text, pct);
+        setSpinner(text, pct);
       } else if (m.type === 'ready') {
         setModelStatus(null);
-        resolve(m.backend);
-      } else if (m.type === 'sam-encoding') {
-        setSpinner('Measuring portion…');
-      } else if (m.type === 'auto-progress') {
-        // interim notification, not the RPC result — must not resolve pending
-        setSpinner(`Scanning the plate… ${m.done}/${m.total}`);
+        started = true;
+        checkPhotosReady();
+        resolve();
       } else if (m.type === 'error' && m.id == null) {
         fail(workerError(m));
       } else if (pending.has(m.id)) {
@@ -138,11 +151,12 @@ function ensureWorker() {
     };
     worker.onerror = (e) => fail(new Error(e.message || 'inference worker crashed'));
   });
-  worker.postMessage({ type: 'init', webgpu: new URLSearchParams(location.search).has('webgpu') });
-  return workerReady;
+  worker.postMessage({ type: 'init', singleThread });
+  return ready;
 }
 
-function rpc(msg, transfer = []) {
+async function rpc(msg, transfer = []) {
+  await ensureWorker();
   return new Promise((resolve, reject) => {
     const id = ++rpcId;
     pending.set(id, { resolve, reject });
@@ -153,7 +167,11 @@ function rpc(msg, transfer = []) {
 // The pixel buffer is copied here and handed over, so the worker gets zero-copy
 // receipt while the page keeps its own image intact for the canvas.
 const rawToMsg = (raw) => ({ data: raw.data.buffer.slice(0), width: raw.width, height: raw.height });
-const rpcImage = (msg) => rpc(msg, msg.image ? [msg.image.data] : []);
+/** What the camera makes of an image: the whole photo, or a piece of it. */
+const recognize = async (raw, whole = false) => {
+  const image = rawToMsg(raw);
+  return (await rpc({ type: 'recognize', image, whole }, [image.data])).result;
+};
 
 function setModelStatus(text, pct) {
   const node = $('model-status');
@@ -161,8 +179,10 @@ function setModelStatus(text, pct) {
   node.hidden = false;
   fill(node, el('div', null, text), pct != null && el('progress', { max: 1, value: pct }));
 }
-function setSpinner(text) {
+function setSpinner(text, progress = null) {
   const busy = text != null;
+  $('spinner-progress').hidden = progress == null;
+  if (progress != null) $('spinner-progress').value = progress;
   $('view-analyze').setAttribute('aria-busy', String(busy));
   if (!busy) { $('analyze-spinner').hidden = true; return; }
   $('spinner-text').textContent = text;
@@ -193,11 +213,15 @@ addEventListener('paste', (e) => {
 let stream = null;
 let facing = 'environment';
 async function openCamera() {
+  closeCamera(); // a second tap must not leave the first camera running
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 } } });
     $('camera-video').srcObject = stream;
     await goTo('camera');
   } catch {
+    // iOS ignores the click below when the permission question took too long to
+    // answer, so say what to do as well.
+    toast('No camera access. Use “Choose a photo” instead.', { ms: 5000 });
     $('file-input').setAttribute('capture', 'environment');
     $('file-input').click();
     $('file-input').removeAttribute('capture');
@@ -209,6 +233,7 @@ $('btn-cam-cancel').onclick = () => history.back();
 $('btn-cam-flip').onclick = () => { facing = facing === 'environment' ? 'user' : 'environment'; closeCamera(); openCamera(); };
 $('btn-shutter').onclick = () => {
   const video = $('camera-video');
+  if (!video.videoWidth) return; // no picture yet
   const c = document.createElement('canvas');
   c.width = video.videoWidth; c.height = video.videoHeight;
   c.getContext('2d').drawImage(video, 0, 0);
@@ -222,19 +247,16 @@ $('btn-shutter').onclick = () => {
 const state = {
   raw: null,
   candidates: [],
-  isFood: true,
   selectedId: null,
-  seg: null,
-  plate: null,
-  portion: null,
-  userGrams: null,
-  servingLabel: null,
-  imageEncoded: false,
-  meal: null,
+  grams: null,
+  portionSet: false, // whether the person has changed it
+  meal: null, // { items: [{ id, grams, prob, candidates }] } once there is more than one food
   saveDate: null,
 };
 
 let pendingPhotoContext = null;
+/** Date and meal of the photo on screen, so trying again keeps them. */
+let pendingSave = null;
 
 function beginPhotoFlow(context = {}) {
   pendingPhotoContext = {
@@ -248,16 +270,12 @@ function discardAnalysis() {
   state.raw = null;
   state.candidates = [];
   state.selectedId = null;
-  state.seg = null;
-  state.plate = null;
-  state.portion = null;
-  state.userGrams = null;
-  state.servingLabel = null;
-  state.imageEncoded = false;
   state.meal = null;
   state.saveDate = null;
   pendingPhotoContext = null;
   $('btn-resume-analysis').hidden = true;
+  analysisRun++; // whatever is still running for that photo no longer counts
+  setSpinner(null);
 }
 
 /** Bumped per photo, so a slow side-dish check cannot land on the next one. */
@@ -269,47 +287,52 @@ async function startAnalysis(blob) {
   pendingPhotoContext = null;
   await goTo('analyze', { history: view() === 'camera' ? 'replace' : 'push' });
   resetResultUI();
+  state.candidates = [];
   state.saveDate = context.date;
+  pendingSave = context;
   $('save-slot').value = context.slot;
   setSpinner('Preparing photo…');
-  state.raw = await toRawImage(blob, { fitSide: ANALYSIS_SIDE });
-  // Everything measured from the previous photo is now meaningless. Leaving
-  // `seg` behind made runPortionEstimation reuse the old mask (it only
-  // segments when seg is empty), and leaving `plate` behind let a plate from
-  // the previous photo scale a picture that has none.
-  state.seg = null;
-  state.plate = null;
-  state.portion = null;
+  let raw;
+  try {
+    raw = await toRawImage(blob, { fitSide: ANALYSIS_SIDE });
+  } catch (err) {
+    if (run !== analysisRun) return;
+    console.warn('photo could not be decoded', err);
+    state.raw = null;
+    $('correction').hidden = true;
+    $('photo-canvas').width = $('photo-canvas').height = 0;
+    setSpinner(null);
+    showError('This browser cannot open that photo. iPhone HEIC photos often fail outside Safari: use a JPEG or PNG, or take the picture with the Camera button.');
+    return;
+  }
+  if (run !== analysisRun) return;
+  state.raw = raw;
   state.selectedId = null;
-  state.userGrams = null;
-  state.servingLabel = null;
-  state.imageEncoded = false;
   drawPhoto();
   try {
-    setSpinner('Loading models…');
-    await Promise.all([ensureWorker(), dataReady]);
+    setSpinner('Getting ready…');
+    await Promise.all([ensureWorker(), allFoodsReady]);
     setSpinner('Identifying food…');
-    const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(state.raw), whole: true });
-    state.candidates = result.top.filter((t) => engine.food(t.id));
-    state.isFood = result.isFood;
+    const [result] = await Promise.all([recognize(state.raw, true), learnOwnPortions()]);
+    if (run !== analysisRun) return;
+    state.seen = result.seen;
     $('nonfood-warning').hidden = result.isFood;
-    renderCandidates();
-    // One dish, from the whole photograph. Splitting the plate into separate
-    // items is offered (btn-split-plate) rather than done automatically,
-    // because measured over the benchmark it invents food that is not on the
-    // plate — 16 phantom dishes across 20 photos — and does so *confidently*:
-    // the invented ones score 0.26–0.99 against 0.40–1.00 for the real ones, so
-    // no confidence threshold can tell them apart. Reading the whole frame is
-    // the stable half of the pipeline and it is what the user sees first.
-    if (state.candidates.length) {
-      await selectFood(state.candidates[0].id);
+    state.candidates = mainFirst(result.top.filter((t) => foodById(t.id)));
+    const found = foodsIn(result, foodById, ownPortion);
+    if (found.length > 1) {
+      state.meal = { items: found.map((t) => ({ ...t, candidates: state.candidates.slice(0, 5) })) };
+      showMealCard();
+    } else if (state.candidates.length) {
+      selectFood(found[0].id, found[0].grams);
     }
     setSpinner(null);
+    if (state.meal || result.plate) return;
     // The main dish is on screen now; side dishes join it when found.
     await addSideDishes(run);
   } catch (err) {
+    if (run !== analysisRun) return;
     setSpinner(null);
-    showError(`Analysis failed: ${err.message}`);
+    showError(err.unavailable ? err.message : `Analysis failed: ${err.message}`, () => { pendingPhotoContext = pendingSave; startAnalysis(blob); });
     console.error(err);
   }
 }
@@ -330,7 +353,7 @@ async function addSideDishes(run) {
   const args = {
     image: state.raw,
     mainId,
-    classify: async (img) => (await rpcImage({ type: 'recognize', image: rawToMsg(img) })).result,
+    classify: recognize,
     foodById: (id) => engine.food(id),
   };
   // The user may have moved on: a new photo, another dish, or saved.
@@ -339,15 +362,16 @@ async function addSideDishes(run) {
   const add = (found) => {
     if (!found.length) return;
     const sides = found.map((c) => ({
-      id: c.id, grams: c.grams, prob: c.prob, region: null, companion: true,
+      id: c.id, grams: c.grams, prob: c.prob,
       candidates: [{ id: c.id, name: engine.food(c.id).name, prob: c.prob }],
     }));
     if (!meal) {
-      if (state.meal) return; // the user split the plate themselves
+      if (state.meal) return; // the user added something themselves
       meal = {
+        hold: DISH_HOLD,
         items: [{
-          id: mainId, grams: currentGrams(), prob: state.candidates[0]?.prob ?? 1,
-          candidates: state.candidates.slice(0, 5), region: null,
+          id: mainId, grams: state.grams, prob: state.candidates[0]?.prob ?? 1,
+          candidates: state.candidates.slice(0, 5),
         }, ...sides],
       };
       state.meal = meal;
@@ -372,10 +396,12 @@ async function addSideDishes(run) {
   }
 }
 
-function showError(text) {
+/** @param {string} text @param {(() => void)|null} [retry] offered as a button when trying again can help */
+function showError(text, retry = null) {
   const node = $('nonfood-warning');
-  node.textContent = text;
+  fill(node, text, retry && el('button.wide', { onclick: retry }, 'Try again'));
   node.hidden = false;
+  if (!state.candidates.length) $('photo-hint').hidden = true; // nothing to tap for yet
 }
 
 function resetResultUI() {
@@ -387,16 +413,11 @@ function resetResultUI() {
   $('search-results').hidden = true;
   $('search-input').value = '';
   $('meal-card').hidden = true;
+  $('plate-actions').hidden = true;
   $('correction').hidden = false;
-  $('btn-whole-plate').disabled = false;
-  $('btn-whole-plate').hidden = false;
-  // Offered again for the new photo; hidden while there is no result to split.
-  $('plate-offer').hidden = true;
-  $('btn-split-plate').disabled = false;
-  $('btn-save').textContent = 'Add to diary';
+  $('btn-save').disabled = false;
+  $('photo-hint').hidden = false;
   state.meal = null;
-  const octx = $('overlay-canvas').getContext('2d');
-  octx.clearRect(0, 0, octx.canvas.width, octx.canvas.height);
 }
 
 function drawPhoto() {
@@ -404,143 +425,97 @@ function drawPhoto() {
   const canvas = $('photo-canvas');
   canvas.width = raw.width; canvas.height = raw.height;
   canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(raw.data), raw.width, raw.height), 0, 0);
-  const ov = $('overlay-canvas');
-  ov.width = raw.width; ov.height = raw.height;
 }
 
 function renderCandidates() {
-  fill($('candidates'), state.candidates.slice(0, 5).map((c) => el('button', {
+  // Guesses under 3% are noise, but always leave an alternative to tap.
+  const shown = state.candidates.slice(0, 5).filter((c, i) => i < 2 || c.prob >= 0.03 || c.id === state.selectedId);
+  fill($('candidates'), shown.map((c) => el('button', {
     class: `candidate${c.id === state.selectedId ? ' selected' : ''}`,
     'aria-pressed': c.id === state.selectedId,
-    onclick: () => selectFood(c.id),
+    onclick: () => chooseMain(c.id),
   },
-  el('b', null, engine.food(c.id)?.name ?? c.name),
-  el('span.pct', null, `${(c.prob * 100).toFixed(0)}%`),
-  el('span.conf-track', null, el('span.conf-fill', { style: `width:${Math.min(100, c.prob * 100)}%` })))));
+  el('b', null, foodById(c.id)?.name ?? c.name))));
 }
 
-async function selectFood(id, { point = null } = {}) {
+/** The user says which dish it is: price it, and look for the sides that dish comes with. */
+async function chooseMain(id) {
+  if (id === state.selectedId) return;
+  const run = ++analysisRun;
+  selectFood(id);
+  await addSideDishes(run);
+}
+
+function selectFood(id, grams = sizeOf(id)) {
   state.selectedId = id;
-  state.servingLabel = null;
+  state.grams = grams;
+  state.portionSet = false;
   renderCandidates();
-  await runPortionEstimation(point);
-  renderNutritionCard();
-  // There is a result to split now, so offer it — unless the plate is already
-  // split, in which case the card's own rescan button is the way back.
-  $('plate-offer').hidden = !!state.meal;
-}
-
-async function runPortionEstimation(point) {
-  const { raw } = state;
-  const foodRec = engine.food(state.selectedId);
-  const prior = foodRec?.prior ?? {};
-  try {
-    // A tap says "this food, here", so it is worth segmenting. Without one the
-    // portion is the food's typical serving and nothing is segmented at all.
-    //
-    // Scaling a portion by how much of the plate a mask covers was measured to
-    // carry more noise than information: the mask swings up to 6.5x across
-    // re-encodings of the identical photograph — changes no eye can see — and
-    // the plate ellipse it is measured against moves with it. Bounding how far
-    // that reading may move the answer, over the whole benchmark:
-    //
-    //   maxFactor   in band   mean err   mean spread   worst spread
-    //   2.5 (was)     13/20      15.8%          8.1%          53.8%
-    //   1.4           15/20      13.3%          7.2%          41.4%
-    //   1.0 (none)    14/20      13.7%          2.1%          22.0%
-    //
-    // Four times steadier for one photo of accuracy, which is noise at n=20.
-    // It also takes ~8 SAM prompts and the encode out of the common path, so
-    // the answer arrives in about a second instead of ten.
-    if (point) {
-      if (!state.seg || point) {
-        setSpinner(state.imageEncoded ? 'Refining portion…' : 'Measuring portion…');
-        state.seg = await segmentAt(point);
-        drawOverlay();
-      }
-      const estimator = new PortionEstimator({ plateDiameterCm: plateCm() });
-      state.portion = estimator.estimate({
-        areaPx: foodAreaPx(state.seg.mask, raw.width, raw.height, state.seg.areaPx),
-        imageWidth: raw.width,
-        imageHeight: raw.height,
-        plate: state.plate,
-        prior,
-      });
-    } else {
-      state.portion = new PortionEstimator().estimate({
-        areaPx: 0, imageWidth: raw.width, imageHeight: raw.height, prior,
-      });
-    }
-  } catch (err) {
-    console.warn('portion estimation failed, using serving prior', err);
-    const s = prior.servingG ?? 250;
-    state.portion = {
-      grams: s, low: Math.round(s / 2), high: Math.round(s * 2), method: 'serving-prior', failed: err.message,
-    };
-  } finally {
-    setSpinner(null);
-  }
   renderPortion();
+  renderNutritionCard();
 }
 
-/** Outline whatever is under a tap. The worker needs the photo once, so the first tap sends it. */
-async function segmentAt(point) {
-  const first = !state.imageEncoded;
-  const m = await rpcImage({
-    type: 'segment',
-    image: first ? rawToMsg(state.raw) : undefined,
-    detectPlate: first,
-    points: [point],
-  });
-  state.imageEncoded = true;
-  // Only a run that actually looked for a plate may set it — and when one
-  // did look, "no plate" is an answer, not a reason to keep the old one.
-  if (first) state.plate = m.plate ?? null;
-  return { mask: new Uint8Array(m.mask), areaPx: m.areaPx, bbox: m.bbox };
-}
-
-const plateCm = () => Number(localStorage.getItem('plateCm') ?? 26);
-
-function drawOverlay() {
-  const { raw, seg } = state;
-  const viewImg = { data: new Uint8ClampedArray(raw.data), width: raw.width, height: raw.height };
-  // The first dish colour, not a literal: a hard-coded green here disagreed
-  // with the badge the plate list draws for the same region.
-  const [dish] = REGION_COLORS;
-  overlayMask(seg.mask, viewImg, dish, 0.14);
-  outlineMask(seg.mask, viewImg, dish, Math.max(2, Math.round(raw.width / 320)));
-  const octx = $('overlay-canvas').getContext('2d');
-  octx.putImageData(new ImageData(viewImg.data, raw.width, raw.height), 0, 0);
-  if (state.plate) {
-    const p = state.plate;
-    octx.strokeStyle = 'rgba(255,255,255,.85)';
-    octx.setLineDash([10, 8]);
-    octx.lineWidth = Math.max(2, raw.width / 300);
-    octx.beginPath();
-    octx.ellipse(p.cx, p.cy, p.rx, p.ry, 0, 0, Math.PI * 2);
-    octx.stroke();
-    octx.setLineDash([]);
+/** What this person has had of each food lately: a better guess than what people have in general. */
+const own = new Map();
+async function learnOwnPortions() {
+  const lately = new Map();
+  for (const e of await listMeals(500).catch(() => [])) { // newest first
+    const grams = (e.servingGrams ?? 0) * (e.servings ?? 1);
+    const list = lately.get(e.foodId) ?? [];
+    if (e.foodId && grams > 0 && list.length < 5) lately.set(e.foodId, [...list, grams]);
   }
+  own.clear();
+  for (const [id, list] of lately) if (list.length > 1) own.set(id, list.sort((a, b) => a - b)[Math.floor(list.length / 2)]);
+}
+const ownPortion = (id) => own.get(id) ?? null;
+
+/** How much of one food there is, judged from what is usual and what the photo looks like. */
+const sizeOf = (id) => withAmounts([{ id }], state.seen, foodById, { own: ownPortion, hold: foodById(id)?.kind === 'plate' ? PLATE_HOLD : DISH_HOLD })[0].grams;
+
+/** Drinks are not on the plate, so not on the scale. */
+const isDrink = (id) => { const f = foodById(id); return f?.kind === 'plate' && /^1 (glass|cup|can)$/.test(f.portions?.[0]?.[0] ?? ''); };
+
+/**
+ * The foods changed, or their weight is known: judge the amounts again, all together. What
+ * the person has set stays. On canteen plates, right names alone bring calories from 31% off
+ * to 26%, and the weight of the plate brings vitamins and minerals from 45% to 17%
+ * (eval/results/WEIGHED_PLATES.md).
+ */
+function refit(meal) {
+  const { weight } = meal;
+  const all = meal.items;
+  const some = weight ? all.filter((it) => !isDrink(it.id)) : all;
+  const fitted = withAmounts(some, weight && some.length < all.length ? null : state.seen, foodById, { own: ownPortion, hold: meal.hold ?? PLATE_HOLD, weight });
+  some.forEach((it, i) => { it.grams = fitted[i].grams; });
 }
 
-// Tap-to-refine; in whole-plate mode a tap ADDS the item under the finger.
-$('overlay-canvas').addEventListener('click', async (e) => {
-  if (!state.raw) return;
+/** Put a food on the plate, which until now may have been a single dish. */
+function addToPlate(item) {
+  if (!state.meal) {
+    state.meal = { hold: DISH_HOLD, items: state.selectedId ? [{ id: state.selectedId, grams: state.grams, set: state.portionSet, prob: 1, candidates: state.candidates.slice(0, 5) }] : [] };
+  }
+  state.meal.items.push(item);
+  refit(state.meal);
+  showMealCard();
+}
+
+/** Something was missed: look again where the finger is, and add what is there. */
+$('photo-canvas').addEventListener('click', async (e) => {
+  if (!state.raw || !(state.selectedId || state.meal)) return;
+  const run = ++analysisRun;
   const rect = e.currentTarget.getBoundingClientRect();
   const x = (e.clientX - rect.left) / rect.width * state.raw.width;
   const y = (e.clientY - rect.top) / rect.height * state.raw.height;
-  if (state.meal) { await addMealItemAt(x, y); return; }
-  setSpinner('Analyzing that spot…');
+  const side = Math.round(Math.min(state.raw.width, state.raw.height) * 0.45);
+  setSpinner('Looking there…');
   try {
-    const side = Math.round(Math.min(state.raw.width, state.raw.height) * 0.6);
-    const region = crop(state.raw, Math.round(x - side / 2), Math.round(y - side / 2), side, side);
-    const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(region) });
-    state.candidates = result.top.filter((t) => engine.food(t.id));
-    state.isFood = result.isFood;
-    $('nonfood-warning').hidden = result.isFood;
-    state.seg = null; // force re-segmentation from the tapped point
-    renderCandidates();
-    if (state.candidates.length) await selectFood(state.candidates[0].id, { point: { x, y } });
+    const result = await recognize(crop(state.raw, Math.round(x - side / 2), Math.round(y - side / 2), side, side));
+    if (run !== analysisRun) return;
+    const top = result.top.filter((t) => foodById(t.id));
+    const here = new Set(state.meal ? state.meal.items.map((it) => it.id) : [state.selectedId]);
+    const news = top.find((t) => !here.has(t.id));
+    if (!news || (here.has(top[0]?.id) && news.prob < 0.3)) { toast(top[0] ? `${foodById(top[0].id).name} is on the list already` : 'Nothing new there'); return; }
+    addToPlate({ id: news.id, prob: news.prob, candidates: top.slice(0, 5) });
   } catch (err) {
     console.error(err);
     showError(`Could not read that spot: ${err.message}`);
@@ -548,35 +523,6 @@ $('overlay-canvas').addEventListener('click', async (e) => {
     setSpinner(null);
   }
 });
-
-async function addMealItemAt(x, y) {
-  setSpinner('Adding that item…');
-  $('nonfood-warning').hidden = true;
-  try {
-    const region = await segmentAt({ x, y });
-    if (!region.bbox) return;
-    // Same crop the automatic pass uses, from the same helper — tapping a spot
-    // should not name it differently from finding it.
-    const cropped = regionCrop(state.raw, region.bbox);
-    const { result } = await rpcImage({ type: 'recognize', image: rawToMsg(cropped) });
-    const candidates = result.top.filter((t) => engine.food(t.id));
-    if (!candidates.length) return;
-    const estimator = new PortionEstimator({ plateDiameterCm: plateCm() });
-    const est = estimator.estimate({
-      areaPx: foodAreaPx(region.mask, state.raw.width, state.raw.height, region.areaPx),
-      imageWidth: state.raw.width, imageHeight: state.raw.height,
-      plate: state.plate, prior: engine.food(candidates[0].id).prior,
-    });
-    state.meal.items.push({ id: candidates[0].id, grams: est.grams, prob: candidates[0].prob, candidates, region });
-    drawMealOverlay();
-    renderMeal();
-  } catch (err) {
-    console.error(err);
-    showError(`Could not add that dish: ${err.message}`);
-  } finally {
-    setSpinner(null);
-  }
-}
 
 // Manual correction search over every food source
 $('search-input').addEventListener('input', async (e) => {
@@ -592,16 +538,10 @@ $('search-input').addEventListener('input', async (e) => {
       $('search-input').value = '';
       $('nonfood-warning').hidden = true;
       if (state.meal) {
-        const f = foodById(h.id);
-        state.meal.items.push({
-          id: h.id, grams: f.prior?.servingG ?? 100, prob: 1,
-          candidates: [{ id: h.id, name: f.name, prob: 1 }], region: null,
-        });
-        drawMealOverlay();
-        renderMeal();
+        addToPlate({ id: h.id, prob: 1, candidates: [] });
         return;
       }
-      state.candidates = [{ id: h.id, name: h.name, prob: 1, sources: { manual: true } }, ...state.candidates.filter((c) => c.id !== h.id)];
+      state.candidates = [{ id: h.id, name: h.name, prob: 1 }, ...state.candidates.filter((c) => c.id !== h.id)];
       selectFood(h.id);
     },
   }, h.name)));
@@ -610,50 +550,26 @@ $('search-input').addEventListener('input', async (e) => {
 // ---------------------------------------------------------------------------
 // Portion + nutrition rendering
 // ---------------------------------------------------------------------------
-function currentGrams() { return state.userGrams ?? state.portion?.grams ?? 100; }
-
-/** Food pixels that actually lie on the plate — bleed outside the rim is background. */
-function foodAreaPx(mask, w, h, fallbackAreaPx) {
-  if (state.plate && state.plate.confidence >= MIN_PLATE_CONFIDENCE && mask) {
-    return maskAreaInsideEllipse(mask, w, h, state.plate);
-  }
-  return fallbackAreaPx;
-}
-
 function renderPortion() {
   const card = $('portion-card');
   card.hidden = false;
-  const p = state.portion;
-  const methodTag = $('portion-method');
-  if (state.userGrams != null) {
-    methodTag.textContent = 'manual';
-    methodTag.className = 'tag';
-    $('portion-note').textContent = 'Portion set manually.';
-  } else if (p.method === 'plate-scale') {
-    methodTag.textContent = `plate-scaled · ±${Math.round((p.high / p.grams - 1) * 100)}%`;
-    methodTag.className = 'tag';
-    $('portion-note').textContent = `Estimated from the detected plate (${plateCm()} cm) and food area ≈ ${p.areaCm2} cm². Adjust if needed.`;
-  } else {
-    methodTag.textContent = 'typical serving';
-    methodTag.className = 'tag warn';
-    $('portion-note').textContent = p.failed
-      ? `Could not measure this one, so it is a typical serving. ${p.failed}`
-      : 'No plate found for scale — showing a typical serving. Adjust to match your portion.';
-  }
-  const item = { id: state.selectedId, grams: currentGrams() };
-  fill($('single-portion-control'), portionControl(item, foodById(state.selectedId), (_changed, unit) => {
-    state.userGrams = item.grams;
-    state.servingLabel = unit?.label ?? null;
-    $('portion-method').textContent = 'manual';
-    $('portion-method').className = 'tag';
-    $('portion-note').textContent = 'Portion set manually.';
+  $('plate-actions').hidden = false;
+  const kcal = (foodById(state.selectedId)?.per100g?.kcal ?? 0) * state.grams / 100;
+  // Amounts people eat of one dish run from about half the usual to twice it.
+  $('portion-note').textContent = state.portionSet ? ''
+    : `Judged from one photo${kcal >= 20 ? `: it could be ${fmt.kcal(kcal / 2)}, it could be ${fmt.energy(kcal * 2)}` : ''}. Set what you had.`;
+  const item = { id: state.selectedId, grams: state.grams };
+  fill($('single-portion-control'), portionControl(item, foodById(state.selectedId), () => {
+    state.grams = item.grams;
+    state.portionSet = true;
+    $('portion-note').textContent = '';
     renderNutritionCard();
   }, { gramsId: 'portion-grams' }));
 }
 
 const CARD_NODES = () => ({
   card: $('nutrition-card'), tag: $('confidence-tag'), kcal: $('kcal-value'),
-  range: $('kcal-range'), macros: $('macro-bars'), micros: $('micro-table'),
+  macros: $('macro-bars'), micros: $('micro-table'),
   hero: $('kcal-hero'), title: $('nutrition-title'),
 });
 
@@ -661,177 +577,67 @@ function renderNutritionCard() {
   if (state.meal) { renderMealNutrition(); return; }
   const id = state.selectedId;
   if (!id) return;
-  const grams = currentGrams();
-  const manual = state.userGrams != null;
-  const p = state.portion ?? { grams, low: grams, high: grams };
-  const r = engine.forPortionRange(id, manual ? { grams, low: grams, high: grams } : { grams: p.grams, low: p.low, high: p.high });
+  const grams = state.grams;
+  const r = nutrientsFor(foodById(id), grams);
   if (!r) return;
 
   const conf = state.candidates.find((c) => c.id === id)?.prob ?? 1;
-  const level = confidenceLevel(conf);
   const kcal = r.nutrients.kcal;
+  $('save-kcal').textContent = kcal ? fmt.energy(kcal.value) : '';
   const nodes = CARD_NODES();
   nodes.title.textContent = 'Nutrition';
   fillNutritionCard(nodes, r.nutrients, {
-    kcalRange: kcal && !manual && kcal.low !== kcal.high ? `(${fmt.kcal(kcal.low)}–${fmt.kcal(kcal.high)})` : '',
-    confText: state.candidates[0]?.sources?.manual ? 'manual' : `${level} confidence · ${(conf * 100).toFixed(0)}%`,
+    confText: `Not sure about this one. Check the name above.`,
     confWarn: confidenceNeedsReview(conf),
   });
 }
 
 // ---------------------------------------------------------------------------
-// Whole-plate mode
+// Several foods
 // ---------------------------------------------------------------------------
-$('btn-whole-plate').onclick = () => analyzeWholePlate();
-// Same action from the single-dish view, where the plate card is not on screen
-// yet and the button inside it cannot be reached.
-$('btn-split-plate').onclick = () => analyzeWholePlate();
-$('btn-add-dish').onclick = () => openAddDish((id) => {
-  const f = foodById(id);
-  state.meal.items.push({
-    id, grams: f.prior?.servingG ?? 100, prob: 1,
-    candidates: [{ id, name: f.name, prob: 1 }], region: null,
-  });
-  drawMealOverlay();
-  renderMeal();
-});
-
-async function analyzeWholePlate({ auto = false } = {}) {
-  if (!state.raw) return;
-  const btn = $('btn-whole-plate');
-  btn.disabled = true;
-  try {
-    setSpinner('Loading models…');
-    await Promise.all([ensureWorker(), dataReady]);
-    setSpinner('Scanning the whole plate…');
-    const detectPlate = !state.imageEncoded;
-    const m = await rpcImage({
-      type: 'segment-auto',
-      image: detectPlate ? rawToMsg(state.raw) : undefined,
-      detectPlate,
-      plate: state.plate,
-      width: state.raw.width,
-      height: state.raw.height,
-    });
-    state.imageEncoded = true;
-    if (detectPlate) state.plate = m.plate ?? null;
-
-    const items = await buildPlate({
-      image: state.raw,
-      regions: m.regions.map((r) => ({ ...r, mask: new Uint8Array(r.mask) })),
-      dominant: m.dominant ? { ...m.dominant, mask: new Uint8Array(m.dominant.mask) } : null,
-      imageTop: state.candidates,
-      plate: state.plate,
-      classify: async (img) => (await rpcImage({ type: 'recognize', image: rawToMsg(img) })).result,
-      foodById: (id) => engine.food(id),
-      estimator: new PortionEstimator({ plateDiameterCm: plateCm() }),
-      onProgress: (done, total) => setSpinner(`Identifying item ${Math.min(done + 1, total)} of ${total}…`),
-    });
-    if (!items.length) {
-      btn.disabled = false;
-      if (auto) {
-        if (state.candidates.length) await selectFood(state.candidates[0].id);
-      } else {
-        showError('Couldn’t isolate separate items — tap each food in the photo instead.');
-      }
-      return;
-    }
-    state.meal = { items };
-    // The rescan button now lives inside the plate card as a secondary action,
-    // so it stays available: a bad scan is exactly when you want to retry.
-    btn.disabled = false;
-    showMealCard();
-  } catch (err) {
-    console.error(err);
-    btn.disabled = false;
-    if (auto) {
-      if (state.candidates.length) await selectFood(state.candidates[0].id).catch(() => {});
+$('btn-add-dish').onclick = () => openAddDish((id) => addToPlate({ id, prob: 1, candidates: [] }));
+$('btn-weigh').onclick = () => askWeight({
+  title: 'What does it weigh?',
+  hint: state.meal ? 'All the food together, without plate and drinks. It is divided over the foods in the list, so first put their names right.' : 'The food alone, without the plate.',
+  grams: state.meal ? state.meal.weight : state.grams,
+  onSet: (grams) => {
+    if (state.meal) {
+      state.meal.weight = grams;
+      state.meal.items.forEach((it) => { it.set = false; });
+      refit(state.meal);
+      renderMeal();
     } else {
-      showError(`Whole-plate analysis failed: ${err.message}`);
+      state.grams = grams;
+      state.portionSet = true;
+      renderPortion();
+      renderNutritionCard();
     }
-  } finally {
-    setSpinner(null);
-  }
-}
+  },
+});
 
 /** Swap the single-dish view for the plate card showing state.meal. */
 function showMealCard() {
   fill($('candidates'));
   $('portion-card').hidden = true;
   $('nonfood-warning').hidden = true;
-  // The plate is split; the offer to split it has nothing left to do. The
-  // rescan button inside the plate card takes over from here.
-  $('plate-offer').hidden = true;
   // Every dish name is now its own "change this" button, so the free-text
   // correction box below the list has nothing left to correct.
   $('correction').hidden = true;
-  drawMealOverlay();
   renderMeal();
-}
-
-function drawMealOverlay() {
-  const { raw, meal } = state;
-  const viewImg = { data: new Uint8ClampedArray(raw.data), width: raw.width, height: raw.height };
-  // Tint faintly, then outline: the point of the overlay is to show what was
-  // measured, and a heavy fill hides the very food the user is checking.
-  meal.items.forEach((it, i) => {
-    if (!it.region) return;
-    overlayMask(it.region.mask, viewImg, REGION_COLORS[i % REGION_COLORS.length], 0.14);
-  });
-  const stroke = Math.max(2, Math.round(raw.width / 320));
-  meal.items.forEach((it, i) => {
-    if (it.region) outlineMask(it.region.mask, viewImg, REGION_COLORS[i % REGION_COLORS.length], stroke);
-  });
-  const octx = $('overlay-canvas').getContext('2d');
-  octx.putImageData(new ImageData(viewImg.data, raw.width, raw.height), 0, 0);
-  const fontPx = Math.max(16, Math.round(raw.width / 40));
-  octx.font = `800 ${fontPx}px system-ui`;
-  octx.textAlign = 'center';
-  octx.textBaseline = 'middle';
-  meal.items.forEach((it, i) => {
-    if (!it.region?.bbox) return;
-    const b = it.region.bbox;
-    const cx = (b.x0 + b.x1) / 2, cy = (b.y0 + b.y1) / 2;
-    const [r, g, bl] = REGION_COLORS[i % REGION_COLORS.length];
-    octx.beginPath();
-    octx.arc(cx, cy, fontPx * 0.85, 0, Math.PI * 2);
-    octx.fillStyle = `rgb(${r},${g},${bl})`;
-    octx.fill();
-    octx.fillStyle = '#fff';
-    octx.fillText(String(i + 1), cx, cy + 1);
-  });
 }
 
 function renderMeal() {
   const meal = state.meal;
   $('meal-card').hidden = false;
-  $('meal-count').textContent = `${meal.items.length} item${meal.items.length > 1 ? 's' : ''}`;
+  $('plate-actions').hidden = false;
   renderPlate($('meal-items'), meal, {
-    onChanged: ({ rerender = false } = {}) => {
-      if (!meal.items.length) { resetResultUI(); drawPhoto(); return; }
-      drawMealOverlay();
-      if (rerender) renderMeal(); else renderMealNutrition();
+    onChanged: ({ refit: again = false } = {}) => {
+      if (!meal.items.length) { resetResultUI(); return; }
+      if (again) { refit(meal); renderMeal(); } else { meal.weight = null; renderMealNutrition(); }
     },
-    reestimate: (it) => reestimateItem(it),
   });
   renderMealNutrition();
 }
-
-/** Grams for a dish the user just renamed: re-measure its mask under the new food's priors. */
-function reestimateItem(it) {
-  const food = foodById(it.id);
-  if (!it.region) return food?.prior?.servingG ?? 100;
-  return new PortionEstimator({ plateDiameterCm: plateCm() }).estimate({
-    areaPx: foodAreaPx(it.region.mask, state.raw.width, state.raw.height, it.region.areaPx),
-    imageWidth: state.raw.width,
-    imageHeight: state.raw.height,
-    plate: state.plate,
-    prior: food.prior,
-    dishCount: state.meal?.items.length ?? 1,
-  }).grams;
-}
-
-const itemKcal = (it) => fmt.energy((foodById(it.id).per100g.kcal ?? 0) * it.grams / 100);
 
 function renderMealNutrition() {
   const meal = state.meal;
@@ -842,8 +648,10 @@ function renderMealNutrition() {
   // The summary carries the number people came for, above the detail. It
   // updates on every portion tap, so it has to be cheap to redraw.
   $('plate-kcal').textContent = fmt.kcal(v('kcal'));
+  $('save-kcal').textContent = fmt.energy(v('kcal'));
   document.querySelector('.plate-kcal-unit').textContent = EU();
-  $('meal-count').textContent = `${meal.items.length} item${meal.items.length > 1 ? 's' : ''}`;
+  $('meal-count').textContent = `${meal.items.length} food${meal.items.length > 1 ? 's' : ''}`;
+  $('meal-basis').textContent = meal.weight ? `, ${meal.weight} g on the scale divided over them.` : ', amounts judged from one photo. Set what you had.';
   const macros = [['Protein', 'protein'], ['Carbs', 'carbs'], ['Fat', 'fat']];
   fill($('plate-macros'), macros.map(([label, key]) => el('span.plate-macro', { style: `--macro: ${MACRO_COLORS[key]}` },
     el('b', null, `${fmt.g(v(key))} g`), el('span', null, label))));
@@ -856,9 +664,23 @@ function renderMealNutrition() {
 // ---------------------------------------------------------------------------
 // Save the photo analysis into the diary
 // ---------------------------------------------------------------------------
-$('btn-save').onclick = async () => {
+$('btn-save').onclick = () => savePhoto().catch((err) => {
+  console.error(err);
+  $('btn-save').disabled = false;
+  toast(`Could not save: ${err.message}`, { ms: 6000 });
+});
+
+/** A weight as the diary keeps it, "2 × 1 slice", so it can be stepped later. */
+function asServing(f, grams) {
+  const u = bestServing(servingsFor(f), grams, f.name);
+  return { servingLabel: `1 ${u.label}`, servingGrams: u.grams, servings: Math.round(u.count * 100) / 100 };
+}
+
+async function savePhoto() {
   // A side-dish check still in flight must not swap the card after this.
   analysisRun++;
+  $('btn-save').disabled = true; // a second tap would log it all again
+  const ids = [];
   const thumb = await makeThumb(state.raw);
   const slot = $('save-slot').value;
   const date = state.saveDate ?? diaryDate();
@@ -868,31 +690,34 @@ $('btn-save').onclick = async () => {
     for (const [i, it] of state.meal.items.entries()) {
       const f = foodById(it.id);
       const r = nutrientsFor(f, it.grams);
-      await saveMeal(makeEntry({
+      ids.push(await saveMeal(makeEntry({
         foodId: it.id, foodName: f.name, brand: f.brand, date, slot,
-        servingLabel: 'measured portion', servingGrams: it.grams, servings: 1,
+        ...asServing(f, it.grams),
         nutrients: r.nutrients, source: 'photo', thumb: i === 0 ? thumb : null, ts: Date.now() + i,
-      }));
+      })));
     }
-    toast(`${state.meal.items.length} items added to ${mealWord(slot)}`);
   } else {
     const id = state.selectedId;
-    const grams = currentGrams();
+    const grams = state.grams;
     const f = foodById(id);
     const r = nutrientsFor(f, grams);
-    await saveMeal(makeEntry({
+    ids.push(await saveMeal(makeEntry({
       foodId: id, foodName: f.name, brand: f.brand, date, slot,
-      servingLabel: state.servingLabel ?? 'measured portion', servingGrams: grams, servings: 1,
+      ...asServing(f, grams),
       nutrients: r.nutrients, source: 'photo', thumb, ts: Date.now(),
-    }));
-    toast(`${f.name} added to ${mealWord(slot)}`);
+    })));
   }
-  state.saveDate = date;
+  const what = state.meal ? `${ids.length} items` : foodById(state.selectedId).name;
+  discardAnalysis();
+  setDiaryDate(date);
   emit('diary', { date });
-  $('btn-save').textContent = 'Added';
-  setTimeout(() => { $('btn-save').textContent = 'Add to diary'; }, 1600);
-  renderRecent();
-};
+  await goTo('diary', { history: 'replace' });
+  toast(`${what} added to ${mealWord(slot)}`, {
+    ms: 6000,
+    action: 'Undo',
+    onAction: async () => { await deleteMeals(ids); emit('diary', { date }); },
+  });
+}
 
 function makeThumb(raw) {
   const c = document.createElement('canvas');
@@ -927,8 +752,6 @@ async function renderRecent() {
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
-$('setting-plate').value = String(plateCm());
-$('setting-plate').onchange = (e) => { localStorage.setItem('plateCm', e.target.value); };
 $('setting-theme').value = themePref();
 $('setting-theme').onchange = (e) => { localStorage.setItem('theme', e.target.value); applyTheme(); };
 
@@ -1026,6 +849,7 @@ function renderGoalSummary() {
 }
 
 function saveProfileForm() {
+  localStorage.setItem('profileSet', '1');
   const num = (id) => (($(id).value ?? '') === '' ? null : Number($(id).value));
   // Typed in the shown units; stored metric and in kcal.
   const kg = (id) => (num(id) == null ? null : Math.round(fromWeightUnit(num(id)) * 100) / 100);
@@ -1157,18 +981,16 @@ function downloadFile(contents, type, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
-/** Diary CSV — a readable report, not a restorable backup. */
-async function exportDiary() {
-  await dataReady;
-  const entries = (await listMeals(20000)).map(normalizeEntry);
-  if (!entries.length) { toast('Nothing logged yet'); return; }
-  downloadFile(toCSV(entries, engine.db.nutrients), 'text/csv', `nutrilens-diary-${dateKey()}.csv`);
-  toast(`${entries.length} entries exported`);
-}
-$('btn-export').onclick = exportDiary;
-$('more-export').onclick = exportDiary;
+$('btn-export').onclick = () => saveCopy().catch((err) => toast(`Could not save: ${err.message}`, { ms: 5000 }));
+$('diary-file').onchange = async (event) => {
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if (file) openDiaryText(file.name, await file.text());
+};
+// Whatever the file changed is on screen already; the theme is not a screen.
+on('profile', () => { applyTheme(); $('setting-theme').value = themePref(); });
 
-const BACKUP_PREFS = ['theme', 'plateCm', 'profile', 'fasting', 'routines'];
+const BACKUP_PREFS = ['profileSet', 'theme', 'profile', 'fasting', 'routines'];
 $('btn-backup').onclick = async () => {
   try {
     const preferences = Object.fromEntries(BACKUP_PREFS.map((key) => [key, localStorage.getItem(key)]));
@@ -1198,6 +1020,7 @@ $('restore-file').onchange = async (event) => {
               if (value == null) localStorage.removeItem(key); else localStorage.setItem(key, value);
             }
             closeSheet({ all: true });
+            await saveDiaryFile();
             location.reload();
           } catch (err) { toast(`Restore failed: ${err.message}`, { ms: 6000 }); }
         },
@@ -1223,7 +1046,7 @@ async function appSaved() {
 /**
  * Save the app and all model files into Cache Storage, directly from the page;
  * rejects if any of them could not be kept. Deliberately NOT delegated to the
- * service worker: SWs are terminated by the browser mid-download on ~100 MB
+ * service worker: SWs are terminated by the browser mid-download on large
  * files, and page-side caching also works on the very first visit before the
  * SW controls the page.
  */
@@ -1247,7 +1070,7 @@ function swPrefetch(onProgress) {
 }
 
 /**
- * The barcode table is small next to the models (~4 MB against ~180 MB), so it
+ * The barcode table is small (~4 MB), so it
  * is fetched in the background on the first online visit rather than behind a
  * button: the first scan should work even if that scan happens offline.
  */
@@ -1264,8 +1087,12 @@ async function refreshBarcodeDbStatus() {
       : 'Barcodes: the offline table downloads the next time you are online.';
   }
 }
-const saveBarcodes = () => { if (navigator.onLine) warmBarcodeDb().catch(() => {}); };
-dataReady.then(() => (globalThis.requestIdleCallback ?? setTimeout)(saveBarcodes));
+const saveBarcodes = () => {
+  if (!navigator.onLine) return;
+  warmBarcodeDb().catch(() => {});
+  replaceRetiredModels().catch(() => {}); // the next visit tries again
+};
+allFoodsReady.then(() => (globalThis.requestIdleCallback ?? setTimeout)(saveBarcodes));
 // An update has just taken over, and may have brought a new table.
 navigator.serviceWorker?.addEventListener('controllerchange', saveBarcodes);
 // Whatever the first visit could not download gets another chance.
@@ -1279,7 +1106,7 @@ async function refreshPrefetchButton() {
     const reg = await navigator.serviceWorker?.getRegistration();
     const ready = !!reg?.active && await modelsSaved(Object.values(MODELS));
     btn.disabled = ready;
-    btn.textContent = ready ? 'Available offline' : 'Download all models';
+    btn.textContent = ready ? 'Available offline' : 'Save the camera now';
   } catch { /* Cache Storage unavailable: leave the button as it is */ }
 }
 
@@ -1306,12 +1133,29 @@ const RENDERERS = {
   diary: renderToday,
   nutrition: renderNutrition,
   progress: renderProgress,
+  more: () => { renderYourFile(); return renderYou(); },
   myfoods: renderMyFoods,
   home: renderRecent,
   settings: () => { loadProfileForm(); refreshStorageStatus(); refreshBarcodeDbStatus(); refreshPrefetchButton(); },
 };
 
+/** Start the models while the photo is being taken, if they are on this device already. */
+async function warmUp() {
+  if (await checkPhotosReady()) ensureWorker().catch(() => {});
+}
+
+/** Is the recognition model on this device? Kept as a plain flag because a camera
+ *  or file picker has to open within the tap that asked for it. */
+let photosReady = false;
+async function checkPhotosReady() {
+  photosReady = await modelsSaved([MODELS.recognizer]).catch(() => false);
+  $('first-photo-note').hidden = photosReady;
+  return photosReady;
+}
+checkPhotosReady();
+
 async function goTo(name, { history: historyMode = 'push' } = {}) {
+  if (name === 'home' || name === 'camera') warmUp();
   if (name !== 'barcode') closeBarcodeScanner();
   if (name !== 'camera') closeCamera();
   show(name, { history: historyMode });
@@ -1320,25 +1164,26 @@ async function goTo(name, { history: historyMode = 'push' } = {}) {
   await RENDERERS[name]?.();
 }
 
-for (const btn of document.querySelectorAll('.tab-btn')) {
-  btn.onclick = () => goTo(btn.dataset.view, { history: 'replace' });
+for (const btn of document.querySelectorAll('.tab-btn, .switch button')) {
+  // Leaving the diary adds a step back to it; moving between the others does not,
+  // so Android's Back button returns to the diary instead of leaving the app.
+  btn.onclick = () => goTo(btn.dataset.view, { history: view() === 'diary' && btn.dataset.view !== 'diary' ? 'push' : 'replace' });
 }
 initTodayActions({
   navigate: goTo,
-  startPhoto: beginPhotoFlow,
+  startSettings: () => { $('goals-details').open = true; goTo('settings'); },
+  // Straight to the camera or the gallery, once there is no download to explain first.
+  takePhoto: (context) => { if (photosReady) { pendingPhotoContext = context; openCamera(); } else beginPhotoFlow(context); },
+  choosePhoto: (context) => { if (photosReady) { pendingPhotoContext = context; $('file-input').click(); } else beginPhotoFlow(context); },
   startBarcode: openBarcodeScanner,
 });
 
-$('btn-add').onclick = () => openAddMenu();
-$('btn-settings').onclick = () => goTo('settings');
+$('btn-add').onclick = () => openAdd();
+$('btn-photo').onclick = () => openCameraMenu();
 $('btn-back').onclick = () => { discardAnalysis(); goTo('home', { history: 'replace' }); };
 $('btn-resume-analysis').onclick = () => goTo('analyze');
 
 $('more-myfoods').onclick = () => goTo('myfoods');
-$('more-photo').onclick = () => beginPhotoFlow({ date: diaryDate(), slot: suggestSlot() });
-$('more-barcode').onclick = () => openBarcodeScanner({ date: diaryDate(), slot: suggestSlot() });
-$('more-exercise').onclick = () => openExerciseSheet({ date: diaryDate() });
-$('more-weight').onclick = () => openWeightSheet();
 $('more-settings').onclick = () => goTo('settings');
 
 initBarcodeView(() => ({ date: diaryDate(), slot: suggestSlot() }), goTo);
@@ -1352,6 +1197,16 @@ addEventListener('popstate', (event) => {
 
 // Keep the diary date honest across midnight and long-lived tabs.
 on('diary', () => { if (view() === 'home') renderRecent(); });
+
+/** There is a diary to lose now, so ask the browser not to clear it when space runs low. */
+let persistAsked = false;
+on('diary', async () => {
+  if (persistAsked) return;
+  persistAsked = true;
+  try {
+    if ((await listMeals(1)).length && !await navigator.storage.persisted()) await navigator.storage.persist();
+  } catch { /* not offered by this browser */ }
+});
 addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   if (diaryDate() < dateKey()) { setDiaryDate(dateKey()); if (view() === 'diary') renderToday(); }

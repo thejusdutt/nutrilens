@@ -68,7 +68,7 @@ export async function openBarcodeScanner(ctx) {
   }
 
   const native = await nativeDetector();
-  status.textContent = native ? 'Point at a barcode' : 'Point at a barcode (software decoder)';
+  status.textContent = 'Point at a barcode';
   running = true;
   scanLoop(video, native, ctx);
 }
@@ -129,7 +129,7 @@ async function scanLoop(video, native, ctx) {
  * @param {{date:string, slot:string}} ctx
  */
 export async function handleCode(barcode, ctx) {
-  await navigate('home', { history: 'replace' });
+  await navigate('diary', { history: 'replace' });
   const cached = await cachedProduct(barcode);
   if (cached) { openProduct(cached, barcode, ctx, 'from your device'); return; }
 
@@ -219,11 +219,11 @@ export function initBarcodeView(getContext, navigateTo) {
   navigate = navigateTo;
   $('scan-cancel').onclick = () => {
     closeBarcodeScanner();
-    navigate('home', { history: 'replace' });
+    navigate('diary', { history: 'replace' });
   };
   $('scan-manual').onclick = async () => {
     closeBarcodeScanner();
-    await navigate('home', { history: 'replace' });
+    await navigate('diary', { history: 'replace' });
     openManualEntry(getContext());
   };
 }

@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
-  makeEntry, normalizeEntry, rescaleEntry, dayTotals, remaining, macroEnergy,
+  makeEntry, normalizeEntry, rescaleEntry, dayTotals, gaps, remaining, macroEnergy,
   streak, shiftDate, dateRange, weightProjection, rankFrequent, rankRecent,
-  perServing, toCSV, totalGrams, SLOTS,
+  perServing, totalGrams, SLOTS,
 } from '../src/index.js';
 
 const NUT = { kcal: { name: 'Calories', unit: 'kcal' }, protein: { name: 'Protein', unit: 'g' } };
@@ -203,22 +203,19 @@ describe('recipes and saved meals', () => {
   });
 });
 
-describe('CSV export', () => {
-  it('writes one row per entry plus a daily total row', () => {
-    const csv = toCSV([entry(), entry({ slot: 'dinner', nutrients: { kcal: 100, protein: 1 } })], NUT, ['kcal', 'protein']);
-    const lines = csv.split('\n');
-    expect(lines[0]).toBe('Date,Meal,Food,Brand,Serving,Servings,Grams,Calories (kcal),Protein (g)');
-    expect(lines).toHaveLength(4);
-    expect(lines[3]).toContain('TOTAL');
-    expect(lines[3].endsWith('389,12.8')).toBe(true);
+describe('gaps', () => {
+  const day = [
+    { foodName: 'Rice', kcal: 200, nutrients: { kcal: 200, iron: 1, vitC: 0 } },
+    { foodName: 'Crisps', kcal: 150, nutrients: { kcal: 150 } },
+    { foodName: 'Quick add', kcal: 400, nutrients: { kcal: 400 } },
+    { foodName: 'Black coffee', kcal: 2, nutrients: { kcal: 2 } },
+  ];
+  it('names the nutrients a day undercounts, and the foods behind it', () => {
+    const { partial, foods } = gaps(day, ['kcal', 'iron', 'vitC']);
+    expect([...partial]).toEqual(['iron', 'vitC']);
+    expect(foods).toEqual(['Quick add', 'Crisps']);
   });
-  it('quotes fields containing commas or quotes', () => {
-    const csv = toCSV([entry({ foodName: 'Pizza, "large"' })], NUT, ['kcal']);
-    expect(csv).toContain('"Pizza, ""large"""');
-  });
-  it('groups by date in calendar order', () => {
-    const csv = toCSV([entry({ date: '2026-07-25' }), entry({ date: '2026-07-24' })], NUT, ['kcal']);
-    const dates = csv.split('\n').slice(1).map((l) => l.split(',')[0]);
-    expect(dates).toEqual(['2026-07-24', '2026-07-24', '2026-07-25', '2026-07-25']);
+  it('a measured zero is not a gap', () => {
+    expect(gaps(day.slice(0, 1), ['iron', 'vitC'])).toEqual({ partial: new Set(), foods: [] });
   });
 });

@@ -20,7 +20,7 @@ const i = args.indexOf('--per-class');
 const PER_CLASS = i >= 0 ? Number(args[i + 1]) : 15;
 
 const API = 'https://commons.wikimedia.org/w/api.php';
-const UA = 'NutriLens-eval/1.0 (offline food recognition eval; contact: dutt.thejus@gmail.com)';
+const UA = 'food-photo-eval/1.0';
 
 /**
  * cuisine → classes; each class: canonical vocab id, Commons category, search

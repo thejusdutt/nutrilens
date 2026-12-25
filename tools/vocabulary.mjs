@@ -200,8 +200,8 @@ export const VOCABULARY = [
   // of pale coarse paste reads as a creamy soup, and on a tight crop chowder
   // won at 0.53 against 0.36 here. So they say thick, coarse and ground, and
   // that it is a dip beside a dosa rather than a bowl of soup.
-  { id: 'coconut-chutney', name: 'Coconut chutney', cat: 'snack', syn: ['white coconut chutney', 'south indian coconut chutney', 'thick white coconut chutney paste in a small bowl', 'coarse ground white coconut dip with mustard seeds', 'small bowl of coconut chutney served beside a dosa'], mix: [['Coconut, fresh', 0.45], ['water', 0.55]], h: 2, rho: 1.0, serve: 40 },
-  { id: 'green-chutney', name: 'Green chutney', cat: 'snack', syn: ['coriander mint chutney', 'bright green indian chutney dip'], mix: [['Cilantro, raw', 0.5], ['water', 0.5]], h: 2, rho: 1.0, serve: 30 },
+  { id: 'coconut-chutney', name: 'Coconut chutney', cat: 'snack', spoon: true, syn: ['white coconut chutney', 'south indian coconut chutney', 'thick white coconut chutney paste in a small bowl', 'coarse ground white coconut dip with mustard seeds', 'small bowl of coconut chutney served beside a dosa'], mix: [['Coconut, fresh', 0.45], ['water', 0.55]], h: 2, rho: 1.0, serve: 40 },
+  { id: 'green-chutney', name: 'Green chutney', cat: 'snack', spoon: true, syn: ['coriander mint chutney', 'bright green indian chutney dip'], mix: [['Cilantro, raw', 0.5], ['water', 0.5]], h: 2, rho: 1.0, serve: 30 },
   // The savoury South Indian chutneys served beside a dosa. Absent from the
   // vocabulary until now, which meant the orange bowl in a dosa photo had no
   // right answer available: its best chutney candidate was the sweet mango
@@ -212,9 +212,9 @@ export const VOCABULARY = [
   // Composed rather than looked up: FNDDS has no South Indian chutney at all.
   // Shares are by mass of the finished paste, tempering oil included, which is
   // most of the energy in all three.
-  { id: 'tomato-chutney', name: 'Tomato chutney', cat: 'snack', syn: ['south indian tomato chutney', 'thakkali chutney', 'bowl of thick orange red tomato chutney', 'orange indian chutney served with dosa'], mix: [['Tomatoes, raw', 0.5], ['Onions, raw', 0.12], ['Vegetable oil, NFS', 0.06], ['water', 0.32]], h: 2, rho: 1.0, serve: 35 },
-  { id: 'onion-chutney', name: 'Onion chutney', cat: 'snack', syn: ['south indian onion chutney', 'vengaya chutney', 'brown red onion chutney for dosa'], mix: [['Onions, raw', 0.55], ['Vegetable oil, NFS', 0.06], ['Tamarind', 0.03], ['water', 0.36]], h: 2, rho: 1.0, serve: 35 },
-  { id: 'peanut-chutney', name: 'Peanut chutney', cat: 'snack', syn: ['groundnut chutney', 'verkadalai chutney', 'thick creamy tan peanut chutney', 'beige brown south indian peanut chutney'], mix: [['Peanuts, roasted, unsalted', 0.35], ['Vegetable oil, NFS', 0.04], ['Tamarind', 0.03], ['water', 0.58]], h: 2, rho: 1.05, serve: 35 },
+  { id: 'tomato-chutney', name: 'Tomato chutney', cat: 'snack', spoon: true, syn: ['south indian tomato chutney', 'thakkali chutney', 'bowl of thick orange red tomato chutney', 'orange indian chutney served with dosa'], mix: [['Tomatoes, raw', 0.5], ['Onions, raw', 0.12], ['Vegetable oil, NFS', 0.06], ['water', 0.32]], h: 2, rho: 1.0, serve: 35 },
+  { id: 'onion-chutney', name: 'Onion chutney', cat: 'snack', spoon: true, syn: ['south indian onion chutney', 'vengaya chutney', 'brown red onion chutney for dosa'], mix: [['Onions, raw', 0.55], ['Vegetable oil, NFS', 0.06], ['Tamarind', 0.03], ['water', 0.36]], h: 2, rho: 1.0, serve: 35 },
+  { id: 'peanut-chutney', name: 'Peanut chutney', cat: 'snack', spoon: true, syn: ['groundnut chutney', 'verkadalai chutney', 'thick creamy tan peanut chutney', 'beige brown south indian peanut chutney'], mix: [['Peanuts, roasted, unsalted', 0.35], ['Vegetable oil, NFS', 0.04], ['Tamarind', 0.03], ['water', 0.58]], h: 2, rho: 1.05, serve: 35 },
   { id: 'sambar', name: 'Sambar', cat: 'soup', syn: ['sambhar', 'south indian sambar lentil vegetable stew'], fndds: ['Sambar, vegetable stew'], serve: 150 },
   { id: 'yogurt-plain', name: 'Yogurt (curd)', cat: 'dessert', syn: ['plain yogurt', 'curd', 'dahi', 'bowl of white yogurt'], fndds: ['Yogurt, NFS'], rho: 1.03, h: 2.5, serve: 100 },
 

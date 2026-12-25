@@ -1,46 +1,22 @@
 # Testing Documentation
 
-Seven layers, each answering a different question. All of them exercise the code
-that ships; only the dataset fetch in layer 6 needs the network.
+Each layer answers a different question, and all of them exercise the code that ships.
 
 ## 1. Unit tests — "is the math right?" (`npm test`)
 
-373 vitest cases in 28 files, across every package plus the app:
+354 vitest cases across every package and the app, in about ten seconds. The ones that
+carry weight:
 
-- **image-preprocess** (13): resize correctness (solid-colour invariance, seam
-  interpolation, aspect preservation), crop/pad geometry, tensor normalization
-  (NCHW + NHWC), Sobel edge response, box blur invariants, Otsu separation.
-- **food-recognition** (15): softmax properties + temperature, fusion behaviour —
-  closed-set dominance on agreement, zero-shot rescue of out-of-set foods when
-  the closed-set head is unsure, non-food rejection — and the shipped linear
-  probe's shape, class list and trusted set.
-- **food-segmentation** (7): connected components, hole filling, bbox, mask
-  cleaning, overlay tinting.
-- **portion-estimator** (18): ellipse recovery from synthetic points, RANSAC rim
-  detection on a rendered plate (and null on blank images), determinism of the
-  seeded fit, plate-scale gram math, foreshortening, serving-prior fallback.
-- **plate-analyzer** (46): region proposal geometry, dedupe, absorption,
-  merge-to-a-fixed-point, the global prior and its floor, portion methods.
-- **nutrition-engine** (25): linear scaling, %DV, portion ranges, aggregation,
-  household measures, fuzzy search, malformed-DB rejection, plus two suites that
-  run against the **real built data** — `shipped-db` (238 USDA foods) and
-  `shipped-library` (1,744 library dishes).
-- **exactness** (10, also under nutrition-engine): every food × every nutrient ×
-  11 portion sizes recomputed against an independent oracle; no NaN, no
-  negative, no infinity.
-- **diary** (32), **exercise-db** (15), **barcode** (18), **off-food** (27),
-  **charts** (24): serving maths and streaks, METs and ACSM energy, EAN/UPC
-  encode–decode round trips, Open Food Facts unit scaling, the packed barcode
-  table (round trip, plus a gate over every shipped row: sorted, Atwater-
-  consistent, under 5 MB), SVG chart strings, and `app/test/no-network.test.js`
-  (no shipped file names an external origin).
-- **claude-nutrition** (14): the build-time estimate/cross-verify/adjudicate
-  logic — Atwater and range validation, fat reconciliation, agreement scoring.
-- **app** (68): the tick-scale readout, the icon set, serving wording, and what
-  keeps the app working offline (the service worker, saved models, the barcode table).
-- **provenance** (8): every shipped per-100 g value traced back to the FNDDS
-  CSVs, or to the recorded overlay for a corrected food. Skips itself when
-  `tools/data/` is absent.
+- **provenance**: every shipped per-100 g value traced back to the USDA files, or to the
+  recorded overlay for a corrected food. Skips itself when `tools/data/` is absent.
+- **exactness**: every food × every nutrient × 11 portion sizes against an independent
+  calculation; no NaN, no negative, no infinity.
+- **food-recognition**: how the heads read their files, the gate between them, and the
+  amounts: kept when they add up, larger on a fuller plate, never beyond four times.
+- **diary, CSV, units, goals**: serving maths, streaks, and a diary that survives a round
+  trip through its file.
+- **offline**: the service worker, saved models and the barcode table, without a browser.
+- **no-network**: no shipped file names another origin.
 
 ## 2. Nutrition in the browser — "does the screen show what the engine computed?"
 
@@ -54,55 +30,28 @@ The oracle scales as `per100g * (grams / 100)`. Written `p * g / 100` it differs
 by one ULP and flips `toFixed(2)` at a `…5` boundary — which is how a test that
 should be exact starts disagreeing about iron by 0.01.
 
-## 3. Photo pipeline — "does the number match what a person sees?"
+## 3. The camera — "does the number match what a person sees?"
 
-`npm run test:vision` (`eval/vision-bench.mjs`) is the benchmark the app is
-judged on: 20 photographed plates through the shipping pipeline end to end —
-recognition, region proposals, naming, portion, nutrition — scored against
-human ground truth in `eval/vision-truth.json`.
+Five measurements, because no one of them is the whole truth:
 
-Truth is stated as a **band** per field, never a point value: portion estimation
-from one uncalibrated photo is genuinely uncertain, and an exact target would
-reward overfitting to twenty photos. A full run in the shipping configuration
-writes `eval/results/VISION_BENCH.md`; a filtered or re-tuned run refuses to,
-so an experiment cannot leave its numbers under the shipped ones.
+| | question | truth |
+|---|---|---|
+| `eval/daily-photos.mjs` | photos people took of what they ate: calories and macros right? | estimates by eye, written down before any output was seen |
+| `eval/weighed-plates.mjs` | canteen plates: how right, and what do names and a scale add? | a scale |
+| `npm run test:vision` | 85 plates from 13 cuisines: dish names and calories | bands read by a person |
+| `tools/camera/heads.py` | thousands of photos kept out of training: right food? | the label of the photo |
+| `npm run test:stability` | the same photo saved five ways: same answer? | itself |
 
-It scores the **default** flow — one dish per photo. `--split` scores the
-opt-in plate breakdown and is treated as a tuned run, so it cannot overwrite the
-report. If the app's default ever changes again, this is the thing to change
-with it: a harness measuring a screen the user has to ask for is measuring the
-wrong product, in the same way that measuring a resolution nobody uploads did.
+All but the fourth run the app's own code through `eval/lib/pipeline.mjs`. A benchmark
+once kept a private copy of the pipeline for an hour, went stale, and reported numbers for a
+path the app had stopped taking.
 
-The pipeline itself lives in `eval/lib/pipeline.mjs` and is imported by both
-this harness and the stability one. That module exists because they must not
-measure different code — and it did not work the first time: the benchmark kept
-a private copy for an hour and went stale, reporting numbers for a path the app
-had already stopped taking. Extracting the module was not the fix; migrating
-every caller was.
+`eval/daily-photos.mjs` has two halves. The first was looked at while the camera was being
+built and its thresholds chosen. The second, `--sealed`, was scored once, at the end; it is the
+number to believe. 22 of the people in it appear in no training photo at all.
 
-## 3b. Stability — "is it the same number twice?"
-
-`npm run test:stability` (`eval/stability.mjs`) asks a different question from
-the benchmark: not whether the answer is right, but whether it holds still. Each
-photo is re-encoded five ways — lossless PNG, JPEG at q95/q85/q75, and a 1%
-resize. None of those change what is on the plate, so none of them should change
-what is logged.
-
-It found that they did, badly: portions were scaled by a segmentation mask that
-swung up to 6.5× across those variants, moving calories by up to 67% on one
-photo. Portions are now the food's typical serving with no mask involved, and
-seventeen of twenty photos give an identical answer every time.
-
-Two standards, deliberately:
-
-- **portions must not move at all** on a photo whose dish did not change (2%).
-  Any wobble means something has started scaling by an unstable measurement
-  again, which is the regression this file exists to prevent;
-- **dish-name flips are pinned at the current three**, not accepted. They are
-  classifier near-ties (`biryani`/`poha`, `kung-pao-chicken`/`general-tso-chicken`).
-  The pass message prints the count so it cannot be read as all-clear, and a
-  fourth fails the build. Relaxing this to make the build green is how a real
-  defect becomes invisible.
+Truth from a photo is stated with room: from one picture, a person cannot tell 150 g of rice from
+180 either.
 
 ## 4. Tracker flows — "does the diary actually work?"
 
@@ -120,24 +69,17 @@ empty.
 
 1. serves the build (starts its own `vite preview`),
 2. uploads a fixture photo through the real file input,
-3. waits through model download → recognition → segmentation → portion →
-   nutrition, polling visible UI state,
+3. waits for the camera to download and read it, polling what is on screen,
 4. asserts the top candidate, kcal > 0, ≥4 macro rows, ≥10 micro rows, the
-   non-food banner hidden, the service worker registered, **and that the photo
-   was analysed at `ANALYSIS_SIDE`** — `toRawImage` is browser-only, so this is
-   the only place that resize can be checked at all,
-5. saves to the diary and asserts the diary renders the entries,
+   non-food banner hidden, the service worker registered, and that the photo
+   was analysed at `ANALYSIS_SIDE`,
+5. saves to the diary and asserts the diary renders the entry,
 6. captures `eval/results/browser-smoke.png`.
 
-Verified on the beignets fixture: top-1 "Beignets", 473 kcal as one dish, 25
-micronutrient rows, analysed at 1280, service worker active. It then taps
-*Split the plate* and asserts that path still reaches the plate card (2 dishes,
-500 kcal) — opt-in behaviour that no browser test would otherwise touch — PASS.
-
 `npm run test:offline` proves the offline claim. It installs the app, opens it a
-second time, downloads the models, then closes Chrome and opens it again with
+second time, downloads the camera, then closes Chrome and opens it again with
 every host name unresolvable. The app has to open, draw every screen, resolve a
-barcode, analyse a photo and split its plate.
+barcode, analyse a photo and add what is tapped in it.
 
 It serves the build the way Cloudflare Pages does, and takes a URL, because the
 host is part of the result: `node eval/offline-test.mjs
@@ -156,8 +98,7 @@ visit that does, a new barcode table that has not arrived, a model that fails to
 download once, a full disk, an Android phone without Google's barcode library,
 a phone that an old version locked out.
 `app/test/offline.test.js` checks the same rules without a browser, in
-milliseconds. Use `--only <regex>` to run some of the scenarios; the two that
-read photos take over a minute, the rest about twenty seconds.
+milliseconds. Use `--only <regex>` to run some of the scenarios.
 
 The build itself is the first check: `tools/postbuild.mjs` fails when a file in
 it would be missing offline, or when a model changed but the name it is saved
@@ -170,11 +111,6 @@ which is exactly what happened. Smoke failed on it; the offline test did not,
 because it only checked that a dish had been *named*, and reported "Beignets,
 0 kcal" as a pass. It now fails a run that reports no energy.
 
-That fixture is 512 px and reaches the pipeline at 1280, which is why these
-numbers differ from the 440 kcal recorded before: same food, measured off a
-larger canvas. The whole-image label is unaffected — 100% beignets at either
-size.
-
 The offline tests start their own server on a free port. The other browser layers
 share port 5199 and **reuse whatever is already serving
 it** rather than starting a second one, so run them one at a time. The catch is
@@ -184,30 +120,18 @@ a server from another session, possibly weeks old. If a browser test behaves
 strangely, check for stray node processes holding 5199 before suspecting the
 app.
 
-## 6. Statistical evaluation — "how accurate is recognition, really?"
+## 6. The diary file — "is the CSV really the diary?"
 
-`npm run eval:fetch && node eval/fetch-commons.mjs && npm run eval && npm run
-eval:report` measures top-1/top-5 per head and fused, expected calibration error
-with a reliability table, false-non-food rate, per-class and per-cuisine
-breakdowns, latency percentiles, and a cuisine-balanced fusion sweep — over the
-Food-101 validation subsample (2,523 images), the extended Indian set (259
-images), and the Wikimedia Commons cuisine sets (361 images). Raw per-image head
-outputs are kept in `eval/results/*.jsonl` so fusion changes can be re-scored
-without re-running inference. Reports: `eval/results/ACCURACY_REPORT.md`,
-`eval/results/PERFORMANCE_REPORT.md`.
+`npm run test:file` (`eval/diary-file-e2e.mjs`): a lost database rebuilt from the file, a
+figure changed in a spreadsheet, a diary opened on another phone, two diaries added
+together twice, replacing and undoing, and that nothing leaves the device.
 
-Measured 2026-07-17: Food-101 fused 90.4% top-1 / 98.4% top-5, ECE 0.015;
-per-cuisine top-1 from Japanese 92.6% down to Mexican 70.0%, with top-5 staying
-87–99% throughout.
-
-Never let two `run-eval` processes overlap — they append to the same jsonl and
-the lines interleave.
+`npm run test:mobile` runs the app as two phones, and `npm run test:parity` goes through
+the MyFitnessPal table row by row.
 
 ## What is deliberately not tested
 
 - Pixel-exact golden-image tests of ONNX outputs (fragile across ORT versions);
   the statistical eval catches real regressions instead.
-- Portion-estimate ground truth from a public dataset: none pairs food photos
-  with weighed masses and plate sizes. Layer 3 substitutes human-read bands, and
-  the module is otherwise validated by unit tests on synthetic geometry plus the
-  explicit uncertainty design (ranges, method tags, adjustable portions).
+- A real iPhone or Android phone. The browser suites emulate their screens, touch and
+  slow processors in Chrome; Safari itself is not covered.

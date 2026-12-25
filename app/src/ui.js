@@ -77,16 +77,21 @@ export function show(name, { silent = false, history: historyMode = 'push' } = {
     const node = $(`view-${v}`);
     if (node) node.hidden = v !== name;
   }
-  for (const btn of document.querySelectorAll('.tab-btn')) {
-    const active = btn.dataset.view === name;
+  // A tab stays lit on the pages behind it: `data-also` names them.
+  for (const btn of document.querySelectorAll('.tab-btn, .switch button')) {
+    const active = btn.dataset.view === name || !!btn.dataset.also?.split(' ').includes(name);
     btn.classList.toggle('active', active);
     if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
   }
+  $('insights-switch').hidden = name !== 'nutrition' && name !== 'progress';
+  $('ask').hidden = name !== 'diary';
+  // One thing at a time: the camera and a result have their own way out.
+  $('dock').hidden = ['camera', 'barcode', 'analyze'].includes(name);
   if (historyMode !== 'none') {
     const method = historyMode === 'replace' ? 'replaceState' : 'pushState';
     history[method]({ ...(history.state ?? {}), view: name, sheetDepth: 0 }, '', location.href);
   }
-  document.querySelector('main')?.scrollTo?.({ top: 0 });
+  scrollTo({ top: 0 });
   if (!silent) for (const fn of listeners) fn(name);
 }
 
@@ -111,7 +116,7 @@ export const enterKey = (fn) => (event) => {
 /**
  * Open a bottom sheet. Each depth gets a history entry, so Android Back closes
  * one nested sheet at a time before it navigates away from the current view.
- * @param {{title:string, body:Node, actions?:Node, onClose?:Function}} spec
+ * @param {{title:string, body:Node, actions?:Node, focus?:HTMLElement, onClose?:Function}} spec
  */
 export function openSheet(spec) {
   sheetStack.push({ ...spec, opener: document.activeElement, id: `sheet-title-${++sheetId}` });
@@ -145,7 +150,7 @@ export function restoreSheetDepth(depth = 0) {
 export const sheetDepth = () => sheetStack.length;
 
 function setBackgroundInert(value) {
-  for (const node of [$('view-root'), document.querySelector('.topbar'), document.querySelector('.tabbar')]) {
+  for (const node of [$('view-root'), $('dock')]) {
     if (node) node.inert = value;
   }
 }
@@ -176,7 +181,8 @@ function renderSheet() {
     el('div.sheet-backdrop', { onclick: () => closeSheet() }),
     el('div.sheet', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': spec.id, tabindex: '-1' },
       el('div.sheet-head', null,
-        el('button.icon-btn', {
+        el('button', {
+          class: sheetStack.length > 1 ? 'icon-btn back' : 'icon-btn',
           onclick: () => closeSheet(),
           'aria-label': sheetStack.length > 1 ? 'Back' : 'Close',
         }, sheetStack.length > 1 ? '‹' : el('span.i', { html: CLOSE_MARK })),
@@ -184,7 +190,7 @@ function renderSheet() {
         spec.actions ?? el('span.sheet-spacer')),
       el('div.sheet-body', null, spec.body)),
   );
-  queueMicrotask(() => focusSheet(spec.lastFocus));
+  queueMicrotask(() => focusSheet(spec.lastFocus ?? spec.focus));
 }
 
 addEventListener('keydown', (event) => {
@@ -202,6 +208,8 @@ addEventListener('keydown', (event) => {
 /** Brief message, optionally with one reversible action. */
 export function toast(text, { ms = 2200, action, onAction } = {}) {
   const host = $('toast-host');
+  // One at a time: with two on screen, an older "Undo" undoes the wrong thing.
+  host.replaceChildren();
   let finished = false;
   let acting = false;
   const dismiss = () => {
@@ -273,11 +281,16 @@ export const fmt = {
  * read custom properties, so the two have to be kept in step by hand, and a
  * mismatch shows up as a legend swatch that disagrees with its own bar.
  */
-export const MACRO_COLORS = {
-  protein: '#8c2c58', carbs: '#a85b0c', fat: '#5e7233', fiber: '#2c6b5c', sugars: '#6b4a9e',
-};
-/** Meal slots, in the order they are eaten: dawn through night. */
-export const SLOT_COLORS = ['#c98a2b', '#a85b0c', '#6b4a9e', '#2c6b5c'];
+export const MACRO_COLORS = Object.fromEntries(
+  ['protein', 'carbs', 'fat', 'fiber', 'sugars'].map((k) => [k, `var(--m-${k})`]),
+);
+/** Meal slots, in the order they are eaten. */
+export const SLOT_COLORS = ['var(--m-carbs)', 'var(--m-protein)', 'var(--m-fat)', 'var(--m-sugars)'];
+/** A figure against its goal: name, amount, and how full. */
+export const meter = ({ label, value, goal, text }) => el('div.meter', null,
+  el('span', null, label),
+  el('span.val', null, text),
+  goal > 0 && el('span.bar', null, el('span', { class: value > goal ? 'fill out' : 'fill', style: `width:${Math.min(100, (value / goal) * 100).toFixed(1)}%` })));
 /**
  * Read a design token as a literal colour.
  *

@@ -6,7 +6,7 @@
  *  - models that changed have a new cache name, or devices keep the old ones.
  */
 import {
-  readdirSync, rmSync, existsSync, readFileSync, writeFileSync,
+  readdirSync, rmSync, existsSync, readFileSync, statSync, writeFileSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname, relative } from 'node:path';
@@ -39,10 +39,10 @@ for (const url of assets) {
 const NOT_PRECACHED = [
   /^\/(sw\.js|_headers|404\.html)$/, // the worker itself, and files for the host
   /^\/(models\/|data\/barcodes-)/, // the app saves these into the model cache
-  /^\/ort\/(?!.*asyncify)/, // ONNX Runtime variants this app does not load (checked below)
 ];
 for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile()) continue;
+  if (statSync(join(entry.parentPath, entry.name)).size > 25 * 1024 * 1024) problems.push(`${entry.name} is over the 25 MiB Cloudflare Pages takes`);
   const path = `/${relative(dist, join(entry.parentPath, entry.name)).replaceAll('\\', '/')}`;
   const url = path === '/index.html' ? '/' : path;
   if (!assets.includes(url) && !NOT_PRECACHED.some((re) => re.test(url))) {
@@ -52,7 +52,11 @@ for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true }))
 
 const bundle = readdirSync(join(dist, 'assets')).filter((f) => f.endsWith('.js'))
   .map((f) => readFileSync(join(dist, 'assets', f), 'utf8')).join('\n');
-const runtime = new Set(bundle.match(/ort-wasm[\w.-]*\.(?:wasm|mjs)/g)?.filter((f) => existsSync(join(dist, 'ort', f))));
+const named = new Set(bundle.match(/ort-wasm[\w.-]*\.(?:wasm|mjs)/g));
+for (const f of named) {
+  if (/asyncify|jsep|jspi/.test(f)) problems.push(`the bundle loads ${f}, which crashes Safari on iOS 26.2: import 'onnxruntime-web/wasm' instead`);
+}
+const runtime = new Set([...named].filter((f) => existsSync(join(dist, 'ort', f))));
 if (!runtime.size) problems.push('the bundle names no file in /ort: check how ONNX Runtime finds its wasm now');
 for (const f of runtime) {
   if (!assets.includes(`/ort/${f}`)) problems.push(`the app loads /ort/${f}: add it to SHELL_ASSETS in app/public/sw.js`);
@@ -64,15 +68,16 @@ const record = existsSync(recordPath) ? JSON.parse(readFileSync(recordPath, 'utf
 const files = {};
 for (const url of Object.values(MODELS)) {
   if (existsSync(fileOf(url))) files[url] = createHash('sha256').update(readFileSync(fileOf(url))).digest('hex');
-  else console.warn(`${url} is not in the build (npm run fetch-assets): photo analysis will not work`);
+  else console.warn(`${url} is not in the build: photo analysis will not work`);
 }
 if (record.cache === MODEL_CACHE) {
   for (const [url, sha] of Object.entries(files)) {
-    if (record.files[url] !== sha) {
+    if (record.files[url] && record.files[url] !== sha) {
       problems.push(`${url} changed, but devices that saved it under "${MODEL_CACHE}" would keep the old one: rename MODEL_CACHE in app/src/model-cache.js`);
     }
   }
-} else if (Object.keys(files).length === Object.keys(MODELS).length) {
+}
+if (Object.keys(files).some((url) => !record.files?.[url]) && !problems.length) {
   writeFileSync(recordPath, `${JSON.stringify({ cache: MODEL_CACHE, files }, null, 2)}\n`);
   console.log(`recorded the models saved as ${MODEL_CACHE}; commit tools/model-fingerprints.json`);
 }

@@ -20,7 +20,7 @@ import { toImage } from '@nutrilens/barcode';
 import { createDistServer } from '../tools/serve-dist.mjs';
 import { MODELS } from '../app/src/model-cache.js';
 import {
-  openBrowser, assertNoNetwork, workerSettled, lookUpBarcode, analysePhoto, tapPhoto, splitPlate,
+  openBrowser, assertNoNetwork, workerSettled, lookUpBarcode, analysePhoto, tapPhoto,
 } from './lib/browser.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,8 +30,6 @@ const only = arg('--only') ? new RegExp(arg('--only'), 'i') : null;
 
 const COLA = '5449000000996';
 const BEIGNETS = join(root, 'eval/data/smoke_0_beignets.jpg');
-const BURGER = join(root, 'eval/data/web/burger-fries/3.jpg');
-const SAM = [MODELS.segmentEncoder, MODELS.segmentDecoder];
 const table = JSON.parse(readFileSync(join(dist, 'data/barcodes.json'), 'utf8'));
 
 const scenarios = [];
@@ -97,7 +95,7 @@ const waitSaved = (page, path, timeout = 60000) => page.waitForFunction(
   (p) => caches.match(p).then(Boolean), { timeout, polling: 250 }, path,
 ).then(() => true, () => false);
 
-/** Press "Download all models" and return what the button says at the end. */
+/** Press "Save the camera now" and return what the button says at the end. */
 async function pressDownload(page) {
   await page.evaluate(() => document.getElementById('btn-prefetch').click());
   const label = await page.waitForFunction(() => /Available offline|Failed.*/.exec(document.getElementById('btn-prefetch').textContent)?.[0],
@@ -111,37 +109,24 @@ scenario('after one photo online, photos work offline', async ({ open, check }) 
   await workerSettled(online.page);
   const first = await analysePhoto(online.page, BEIGNETS);
   check('first photo, online', first.kcal > 0, first);
-  const kept = await Promise.all(SAM.map((url) => waitSaved(online.page, url, 15000)));
-  check('the models for tapping and splitting were saved along with it', kept.every(Boolean), kept);
+  check('the camera was saved along with it', await waitSaved(online.page, MODELS.recognizer, 15000));
 
   const { page } = await open({ offline: true });
   const photo = await analysePhoto(page, BEIGNETS);
   check('photo, offline', photo.kcal > 0, photo);
   const tapped = await tapPhoto(page);
-  check('tap to measure a dish, offline', tapped.kcal > 0 && !tapped.portion.includes('Could not'), tapped);
-
+  check('tapping a food in it, offline', tapped.kcal > 0 && !tapped.message, tapped);
 });
 
-scenario('a model that failed to download can be fetched again', async ({ site, open, check }) => {
-  for (const url of SAM) site.files.set(url, { drop: true });
+scenario('a camera that failed to download can be fetched again', async ({ site, open, check }) => {
+  site.files.set(MODELS.recognizer, { drop: true });
   const { page } = await open();
-  const photo = await analysePhoto(page, BEIGNETS);
-  check('the photo is read without it', photo.kcal > 0, photo);
-  const split = await splitPlate(page);
-  check('splitting the plate says what is missing', !split.split && /Download all models/.test(split.message), split);
-  const failed = await tapPhoto(page);
-  check('so does measuring a tapped dish', /Could not measure.*Download all models/.test(failed.portion), failed);
+  const failed = await analysePhoto(page, BEIGNETS);
+  check('the photo says what is missing', /Save the camera now/.test(failed.message), failed);
   site.files.clear();
-  const retried = await tapPhoto(page);
-  check('measuring works once the download does', retried.kcal > 0 && !retried.portion.includes('Could not'), retried);
+  const retried = await analysePhoto(page, BEIGNETS);
+  check('the next photo is read once the download works', retried.kcal > 0 && !retried.message, retried);
   check('and nothing claims to be downloading still', retried.downloading === null, retried.downloading);
-
-  // A new photo, whose plate comes from the side-dish check: the segmentation
-  // model has only ever seen the photo before it.
-  const plate = await analysePhoto(page, BURGER);
-  check('a burger comes with its fries', plate.split && plate.dishes.length === 2, plate);
-  const added = await tapPhoto(page);
-  check('a tap adds the dish under it', added.dishes.length === 3, added);
 });
 
 scenario('the app opens again after the first visit', async ({ open, check }) => {
@@ -183,7 +168,7 @@ scenario('a phone that an old version locked out gets back in', async ({ site, o
   // The fix is out, but its largest file does not get through yet.
   site.release = 'new';
   site.files.clear();
-  site.files.set('/ort/ort-wasm-simd-threaded.asyncify.wasm', { drop: true });
+  site.files.set('/ort/ort-wasm-simd-threaded.wasm', { drop: true });
   const locked = await open();
   check('and not a second time', locked.version === null, locked.version);
   const back = await open();
@@ -235,6 +220,8 @@ scenario('barcodes keep working when an update changes the table', async ({ site
   site.files.set(newTable, { body: readFileSync(join(dist, oldTable)), type: 'application/octet-stream' });
   const online = await open();
   check('the new table is fetched once online', await waitSaved(online.page, newTable));
+  // It is deleted after the new one is saved, so give that a moment.
+  for (let i = 0; i < 20 && await saved(online.page, oldTable); i++) await new Promise((r) => { setTimeout(r, 250); });
   check('and replaces the previous one', !(await saved(online.page, oldTable)));
 });
 
@@ -253,7 +240,7 @@ scenario('a photo with no models on the device says what to do', async ({ open, 
   await workerSettled((await open()).page);
   const { page } = await open({ offline: true });
   const photo = await analysePhoto(page, BEIGNETS);
-  check('the message names the fix', /Download all models/.test(photo.message), photo);
+  check('the message names the fix', /Save the camera now/.test(photo.message), photo);
 });
 
 scenario('scanning works while Android has no barcode library yet', async ({ open, check, profile }) => {
@@ -280,7 +267,9 @@ scenario('scanning works while Android has no barcode library yet', async ({ ope
       };
     }),
   });
-  await page.evaluate(() => document.getElementById('more-barcode').click());
+  await page.evaluate(() => document.getElementById('btn-photo').click());
+  await page.waitForSelector('#add-barcode');
+  await page.evaluate(() => document.getElementById('add-barcode').click());
   const sheet = await page.waitForSelector('.sheet .detail-summary', { timeout: 20000 })
     .then(() => page.$eval('.sheet', (n) => n.textContent), () => null);
   check('our own decoder reads it', sheet?.includes(COLA), sheet ?? 'still looking after 20 s');
@@ -292,7 +281,7 @@ scenario('a full disk is not reported as "Available offline"', async ({ site, op
   await workerSettled(page);
   const cdp = await page.createCDPSession();
   const { usage } = await cdp.send('Storage.getUsageAndQuota', { origin: base });
-  await cdp.send('Storage.overrideQuotaForOrigin', { origin: base, quotaSize: usage + 6e6 });
+  await cdp.send('Storage.overrideQuotaForOrigin', { origin: base, quotaSize: usage + 2e6 });
   const full = await pressDownload(page);
   check('the button reports the failure', full.startsWith('Failed'), full);
   await cdp.send('Storage.overrideQuotaForOrigin', { origin: base });

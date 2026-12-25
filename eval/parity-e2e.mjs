@@ -135,7 +135,7 @@ const closeSheets = async () => {
 };
 const tab = async (view) => {
   await closeSheets();
-  await clickIn(`.tab-btn[data-view="${view}"]`);
+  await clickIn(`[data-view="${view}"]`);
   await sleep(400);
 };
 const diary = () => ev(() => ({
@@ -157,12 +157,16 @@ const diary = () => ev(() => ({
     detail: r.querySelector('.de-name span')?.textContent.trim(),
     kcal: Number(r.querySelector('.de-kcal').textContent.replace(/\D/g, '')),
   })),
-  streak: document.getElementById('streak-chip')?.textContent.trim(),
 }));
 const all = (d) => Object.values(d.sections).flat();
 const openSheetFor = async (slot) => {
   await ev((s) => document.querySelector(`.meal-section[data-slot="${s}"] .meal-log`).click(), slot);
   await page.waitForSelector('.sheet .logfood', { timeout: 8000 });
+};
+/** Tap a diary line, which opens what it was. */
+const openEntry = async (name) => {
+  await ev((n) => [...document.querySelectorAll('.meals .de-name')].find((r) => r.querySelector('b').textContent.trim() === n).click(), name);
+  await page.waitForSelector('#detail-servings');
 };
 const search = async (q) => { await setValue('.sheet input[type="search"]', q); await sleep(300); };
 const openRow = (name) => ev((n) => {
@@ -187,7 +191,7 @@ async function logFood(slot, name, { servings = 1, grams = null } = {}) {
   await page.waitForSelector('#detail-serving');
   const s = await pickServing(grams);
   await setValue('#detail-servings', servings);
-  await ev(() => document.querySelector('.sheet .sheet-save').click());
+  await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
   await sleep(700);
   return s.grams * servings;
 }
@@ -214,7 +218,7 @@ try {
   });
 
   await run('goals', async () => {
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await page.waitForSelector('#p-sex');
     for (const [sel, v] of [['#p-sex', PROFILE.sex], ['#p-age', PROFILE.age], ['#p-height', PROFILE.heightCm],
       ['#p-weight', PROFILE.weightKg], ['#p-activity', PROFILE.activity], ['#p-rate', PROFILE.rate],
@@ -225,24 +229,24 @@ try {
     await tab('diary');
     check('goal reaches the diary', (await diary()).goal, goalKcal);
     // Custom calorie goal overrides the computed one.
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setValue('#p-custom', 1650);
     await tab('diary');
     check('a custom calorie goal overrides the computed one', (await diary()).goal, 1650);
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setValue('#p-custom', '');
     await tab('diary');
     check('clearing the custom goal restores the computed one', (await diary()).goal, goalKcal);
   });
 
   await run('macro goals', async () => {
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setValue('#p-carbs', 40); await setValue('#p-protein', 30); await setValue('#p-fat', 30);
     await tab('diary');
     const macroTargets = await ev(() => document.getElementById('macros-card')?.textContent);
     const want = { carbs: Math.round(goalKcal * 0.4 / 4), protein: Math.round(goalKcal * 0.3 / 4), fat: Math.round(goalKcal * 0.3 / 9) };
     for (const [k, g] of Object.entries(want)) truthy(`percent macros: ${k} target ${g} g shown`, macroTargets?.includes(String(g)));
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await ev(() => document.getElementById('p-mode-grams').click());
     await setValue('#p-carbs-g', 150); await setValue('#p-protein-g', 120); await setValue('#p-fat-g', 55);
     await tab('diary');
@@ -279,7 +283,7 @@ try {
       return 100;
     });
     await setValue('#detail-servings', 1.5);
-    await ev(() => document.querySelector('.sheet .sheet-save').click());
+    await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
     await sleep(700);
     const d = await diary();
     const after = d.sections.breakfast.filter((r) => r.name === 'Idli');
@@ -292,7 +296,7 @@ try {
     await ev(() => [...document.querySelectorAll('.meal-section[data-slot="breakfast"] .de-name')].find((n) => n.querySelector('b').textContent.trim() === 'Idli').click());
     await page.waitForSelector('#detail-servings');
     await setByLabel('Meal', 'snacks');
-    await ev(() => document.querySelector('.sheet .sheet-save').click());
+    await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
     await sleep(700);
     let d = await diary();
     check('moved out of breakfast', d.sections.breakfast.some((r) => r.name === 'Idli'), false);
@@ -301,7 +305,7 @@ try {
     await ev(() => [...document.querySelectorAll('.meal-section[data-slot="snacks"] .de-name')].find((n) => n.querySelector('b').textContent.trim() === 'Idli').click());
     await page.waitForSelector('#detail-servings');
     await setByLabel('Date', YESTERDAY);
-    await ev(() => document.querySelector('.sheet .sheet-save').click());
+    await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
     await sleep(700);
     d = await diary();
     check('moved off today', all(d).some((r) => r.name === 'Idli'), false);
@@ -322,7 +326,8 @@ try {
 
   await run('copy meals', async () => {
     // Yesterday has the idli in snacks; copy it into today's snacks.
-    await ev(() => document.querySelector('.meal-section[data-slot="snacks"] .icon-btn.small').click());
+    await openSheetFor('snacks');
+    await clickText('Copy a meal', '.sheet');
     await page.waitForSelector('#copy-from-day');
     await ev((y) => { const i = document.querySelector('.sheet input[type="date"]'); i.value = y; i.dispatchEvent(new Event('change', { bubbles: true })); }, YESTERDAY);
     await clickIn('#copy-from-day');
@@ -330,7 +335,7 @@ try {
     const d = await diary();
     check('copy from yesterday brings the item to today', d.sections.snacks.some((r) => r.name === 'Idli'), true);
     // Copy today's snacks to tomorrow's dinner.
-    await ev(() => document.querySelector('.meal-section[data-slot="snacks"] .icon-btn.small').click());
+    await ev(() => document.querySelector('.meal-section[data-slot="snacks"] .meal-name').click());
     await page.waitForSelector('#copy-to-day');
     await ev((t) => {
       const inputs = document.querySelectorAll('.sheet input[type="date"]');
@@ -360,7 +365,18 @@ try {
     await sleep(700);
     const q = all(await diary()).find((r) => r.name === 'Canteen thali (estimate)');
     check('quick add logs the calories', q?.kcal, 320);
-    truthy('quick add keeps protein, carbs and fat', q?.detail?.includes('P 20') && q?.detail?.includes('C 30') && q?.detail?.includes('F 12'));
+    await openEntry('Canteen thali (estimate)');
+    const macros = await ev(() => [...document.querySelectorAll('.sheet .macro-row .val')].map((n) => parseFloat(n.textContent)));
+    check('quick add keeps protein, carbs and fat', macros, [20, 30, 12]);
+    // Two of it is twice as much, and saving does not lose the numbers.
+    await setValue('#detail-servings', 2);
+    await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
+    await sleep(600);
+    check('a quick add can be edited', all(await diary()).find((r) => r.name === 'Canteen thali (estimate)')?.kcal, 640);
+    await openEntry('Canteen thali (estimate)');
+    await setValue('#detail-servings', 1);
+    await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
+    await sleep(600);
   });
 
   await run('custom food lifecycle', async () => {
@@ -373,7 +389,7 @@ try {
     await setByLabel('Calories', 90); await setByLabel('Protein', 3); await setByLabel('Carbs', 12); await setByLabel('Fat', 3);
     await clickText('Create food', '.sheet');
     await page.waitForSelector('#detail-serving', { timeout: 8000 });
-    await ev(() => document.querySelector('.sheet .sheet-save').click());
+    await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
     await sleep(700);
     let row = (await diary()).sections.lunch.find((r) => r.name === 'Café Crème — ಕಾಫಿ');
     check('a unicode-named custom food logs per its label', row?.kcal, 90);
@@ -402,7 +418,7 @@ try {
     const g1 = await logFood('breakfast', 'Dosa (plain)', { servings: 1 });
     const g2 = await logFood('breakfast', 'Sambar', { servings: 1 });
     const want = kcalOf('dosa', g1) + kcalOf('sambar', g2);
-    await ev(() => document.querySelector('.meal-section[data-slot="breakfast"] .icon-btn.small').click());
+    await ev(() => document.querySelector('.meal-section[data-slot="breakfast"] .meal-name').click());
     await sleep(300);
     await clickText('reusable meal', '.sheet');
     await page.waitForSelector('#mb-name');
@@ -414,16 +430,14 @@ try {
     await search('Tiffin');
     await openRow('Tiffin');
     await page.waitForSelector('#detail-serving');
-    await ev(() => document.querySelector('.sheet .sheet-save').click());
+    await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
     await sleep(700);
     const t = (await diary()).sections.dinner.find((r) => r.name === 'Tiffin');
     near('logging the saved meal matches the meal it was saved from', t?.kcal, want, 1);
   });
 
   await run('exercise', async () => {
-    await clickIn('#btn-add');
-    await page.waitForSelector('#add-exercise');
-    await clickIn('#add-exercise');
+    await clickIn('#log-exercise');
     await page.waitForSelector('#ex-search');
     await setValue('#ex-search', 'Weight');
     await sleep(300);
@@ -461,20 +475,22 @@ try {
     await clickIn('#btn-complete');
     await sleep(500);
     truthy('completing shows a five-week projection', (await text('#projection'))?.length > 10);
-    truthy('streak counts today', (await diary()).streak?.includes('streak'));
+    await tab('more');
+    await page.waitForSelector('#streak-chip');
+    truthy('the You screen counts the days in a row', /days? in a row/.test(await text('#streak-chip')));
+    await tab('diary');
   });
 
   await run('weight and progress', async () => {
-    await clickIn('#btn-add');
-    await page.waitForSelector('#add-weight');
-    await clickIn('#add-weight');
+    await tab('progress');
+    await clickIn('#log-weight');
     await page.waitForSelector('#weight-input');
     await setValue('#weight-input', 67.4);
     await clickText('Save', '.sheet');
     await sleep(600);
     await tab('progress');
     const summary = await text('#weight-summary');
-    truthy('progress shows the logged weight', summary?.includes('67.4'));
+    truthy('progress shows the logged weight', (await text('#progress-root .big-figure')) === '67.4' && summary?.length > 0);
     truthy('progress shows a weight chart', await ev(() => !!document.querySelector('#weight-chart svg, #weight-chart')));
   });
 
@@ -484,13 +500,13 @@ try {
     await tab('nutrition');
     const pageText = await ev(() => document.getElementById('nutrition-root').textContent);
     truthy('nutrition shows today\'s food calories', pageText.includes(d.food.toLocaleString()) || pageText.includes(String(d.food)));
-    truthy('nutrition breaks calories down by meal', /Calories by meal/i.test(pageText));
+    truthy('nutrition breaks calories down by meal', await ev(() => document.querySelectorAll('#meal-split .legend-row').length > 0));
     truthy('nutrition has a week view', /week/i.test(pageText));
   });
 
   await run('units', async () => {
     const setSel = (id, v) => setValue(`#${id}`, v);
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await page.waitForSelector('#u-weight');
     // Pounds: the stored kilograms must not change, only what is shown.
     const kgBefore = await ev(() => JSON.parse(localStorage.getItem('profile')).weightKg);
@@ -504,16 +520,20 @@ try {
     await tab('progress');
     truthy('progress speaks pounds', (await text('#weight-summary'))?.includes('lb'));
     await tab('diary');
-    truthy('the diary weight field is in pounds', (await ev(() => document.getElementById('weight-kg').getAttribute('aria-label'))).includes('lb'));
+    truthy('the diary weight field is in pounds', (await ev(() => document.querySelector('label[for="weight-kg"]').textContent)).includes('lb'));
     // Kilojoules: every energy figure ×4.184, nothing stored changes.
     const kcalGoal = (await diary()).goal;
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setSel('u-energy', 'kJ');
     await tab('diary');
     const d = await diary();
     near('the goal is shown in kJ', d.goal, Math.round(kcalGoal * 4.184), 1);
     truthy('the readout names kJ', (await ev(() => document.querySelector('.readout-unit').textContent)).includes('kJ'));
-    truthy('entries show kJ', await ev(() => [...document.querySelectorAll('.de-kcal')].every((n) => n.textContent.includes('kJ'))));
+    const inKj = await ev(() => ({
+      rows: [...document.querySelectorAll('.meals .de-kcal')].reduce((s, n) => s + Number(n.textContent.replace(/\D/g, '')), 0),
+      food: Number(document.getElementById('rem-food').textContent.replace(/\D/g, '')),
+    }));
+    near('entries are in kJ too: they add up to the day', inKj.rows, inKj.food, 10);
     // A quick add typed in kJ is stored as kcal.
     await clickIn('#btn-add'); await page.waitForSelector('#add-quick'); await clickIn('#add-quick');
     await page.waitForSelector('#qa-kcal');
@@ -524,21 +544,22 @@ try {
     const kjRow = all(await diary()).find((r) => r.name === 'kJ test');
     check('1000 kJ typed shows as 1000 kJ', kjRow?.kcal, 1000);
     // Back to kcal and kg for the sections that follow.
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setSel('u-energy', 'kcal');
     await setSel('u-weight', 'kg');
     await sleep(300);
     await tab('diary');
     near('and it is 239 kcal underneath', all(await diary()).find((r) => r.name === 'kJ test')?.kcal, 239, 1);
-    await ev(() => [...document.querySelectorAll('.diary-entry')].find((r) => r.querySelector('b').textContent.trim() === 'kJ test').querySelector('.de-del').click());
+    await openEntry('kJ test');
+    await clickIn('.sheet .de-del');
     await sleep(500);
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setValue('#p-weight', PROFILE.weightKg);
     await tab('diary');
   });
 
   await run('meal names and goals', async () => {
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await page.waitForSelector('#m-name-lunch');
     await setValue('#m-name-lunch', 'Midday');
     for (const [s, v] of [['breakfast', 25], ['lunch', 35], ['dinner', 30], ['snacks', 10]]) await setValue(`#m-pct-${s}`, v);
@@ -546,13 +567,13 @@ try {
     await tab('diary');
     const d = await diary();
     check('a renamed meal shows its new name', await ev(() => document.querySelector('.meal-section[data-slot="lunch"] h3').textContent.trim()), 'Midday');
-    check('its log button follows', await ev(() => document.querySelector('.meal-section[data-slot="lunch"] .meal-log').textContent.trim()), '＋ Log midday');
+    check('its log button follows', await ev(() => document.querySelector('.meal-section[data-slot="lunch"] .meal-log').getAttribute('aria-label')), 'Log midday');
     const head = await ev(() => document.querySelector('.meal-section[data-slot="breakfast"] .kcal').textContent);
-    truthy(`breakfast shows its 25% goal of ${Math.round(d.goal * 0.25)} (got "${head}")`, head.includes(`/ ${Math.round(d.goal * 0.25).toLocaleString()}`));
+    truthy(`breakfast shows its 25% goal of ${Math.round(d.goal * 0.25)} (got "${head}")`, head.includes(`of ${Math.round(d.goal * 0.25).toLocaleString()}`));
     await openSheetFor('lunch');
     truthy('the meal picker in the log sheet uses the new name', await ev(() => [...document.querySelectorAll('.sheet select option')].some((o) => o.textContent === 'Midday')));
     await closeSheets();
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setValue('#m-name-lunch', '');
     for (const s of ['breakfast', 'lunch', 'dinner', 'snacks']) await setValue(`#m-pct-${s}`, '');
     await tab('diary');
@@ -560,27 +581,26 @@ try {
   });
 
   await run('net carbs and nutrient goals', async () => {
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await ev(() => { const c = document.getElementById('p-netcarbs'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });
     await tab('diary');
-    truthy('the macro card says net carbs', (await ev(() => document.getElementById('day-macros').textContent)).includes('Net carbs'));
-    await clickIn('#btn-settings');
+    truthy('the macro card says net carbs', (await ev(() => document.getElementById('macros-card').textContent)).includes('Net carbs'));
+    await clickIn('#more-settings');
     await ev(() => { const c = document.getElementById('p-netcarbs'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); });
     await page.waitForSelector('#n-goal-fiber', { timeout: 8000 });
     check('the fibre goal placeholder is the Daily Value', await ev(() => document.getElementById('n-goal-fiber').placeholder), '28');
     await setValue('#n-goal-fiber', 35);
     await tab('nutrition');
-    await ev(() => document.querySelector('.tab[data-tab="nutrients"]').click());
     await sleep(400);
     const fibreRow = await ev(() => [...document.querySelectorAll('#nutrition-root tr')].find((r) => /fib/i.test(r.textContent))?.textContent);
     truthy(`the nutrients table uses the fibre goal of 35 g (row: "${fibreRow}")`, fibreRow?.includes('35'));
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setValue('#n-goal-fiber', '');
   });
 
   await run('goals by weekday', async () => {
     const normal = (await diary()).goal;
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await page.waitForSelector('#w-kcal-4');
     await setValue('#w-kcal-4', 1800); // 1 Oct 2026 is a Thursday
     await tab('diary');
@@ -590,7 +610,7 @@ try {
     check('and not on Friday', (await diary()).goal, normal);
     await ev(() => document.querySelector('[aria-label="Previous day"]').click());
     await sleep(300);
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     await setValue('#w-kcal-4', '');
     await tab('diary');
     check('clearing it restores the everyday goal', (await diary()).goal, normal);
@@ -603,10 +623,13 @@ try {
     await page.waitForSelector('#detail-time');
     await setValue('#detail-time', '08:30');
     await setValue('#detail-repeat', 2);
-    await ev(() => document.querySelector('.sheet .sheet-save').click());
+    await ev(() => document.querySelector('.sheet .sheet-foot .primary').click());
     await sleep(900);
     const poha = (await diary()).sections.breakfast.find((r) => r.name === 'Poha');
-    truthy(`the entry shows the time it was eaten (got "${poha?.detail}")`, poha?.detail?.includes('08:30'));
+    truthy('the food was logged', poha);
+    await openEntry('Poha');
+    check('the entry keeps the time it was eaten', await ev(() => document.getElementById('detail-time').value), '08:30');
+    await closeSheets();
     for (const n of [1, 2]) {
       await ev(() => document.querySelector('[aria-label="Next day"]').click());
       await sleep(400);
@@ -669,7 +692,6 @@ try {
     for (const r of all(d)) byName.set(r.name, (byName.get(r.name) ?? 0) + r.kcal);
     const topName = [...byName].sort((a, b) => b[1] - a[1])[0][0];
     await tab('nutrition');
-    await ev(() => document.querySelector('.tab[data-tab="foods"]').click());
     await sleep(400);
     check('top foods by calories starts with the biggest', await ev(() => document.querySelector('#top-foods li b')?.textContent), topName);
     await setValue('#rank-by', 'protein');
@@ -700,18 +722,19 @@ try {
     truthy('CSV export produced a file', got);
     if (got) {
       const lines = got.trim().split(/\r?\n/);
-      const header = lines[0].split(',');
+      const header = lines[0].replace(/^\ufeff/, '').split(',');
       const dateCol = header.findIndex((h) => /date/i.test(h));
       const kcalCol = header.findIndex((h) => /^"?(energy|calories|kcal)/i.test(h));
+      const kindCol = header.indexOf('Kind'); const nameCol = header.indexOf('Name');
       const cells = (l) => l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map((c) => c.replace(/,$/, '').replace(/^"|"$/g, '').replaceAll('""', '"'));
       const today = lines.slice(1).map(cells).filter((c) => c[dateCol] === TODAY);
-      const foods = today.filter((c) => c[1] !== 'TOTAL');
-      const total = today.find((c) => c[1] === 'TOTAL');
+      const foods = today.filter((c) => c[kindCol] === 'Food');
+      const total = today.find((c) => c[kindCol] === 'Day');
       check('CSV has one row per food logged today', foods.length, all(d).length);
       const sum = Math.round(foods.reduce((s, c) => s + Number(c[kcalCol] || 0), 0));
       near('CSV food rows sum to the diary total', sum, d.food, all(d).length);
-      check('CSV TOTAL row equals the diary total', Number(total?.[kcalCol]), d.food);
-      truthy('CSV keeps a unicode food name intact', foods.some((c) => c[2] === 'Café Crème — ಕಾಫಿ'));
+      check('CSV day row equals the diary total', Number(total?.[kcalCol]), d.food);
+      truthy('CSV keeps a unicode food name intact', foods.some((c) => c[nameCol] === 'Café Crème — ಕಾಫಿ'));
     }
     void csv;
   });
@@ -731,19 +754,25 @@ try {
     // Wipe everything the app stores, then restore from the file.
     await ev(async () => {
       localStorage.clear();
+      await caches.delete('diary-file'); // or the app brings the diary back from its file
       const dbs = await indexedDB.databases();
       await Promise.all(dbs.map((x) => new Promise((r) => { const q = indexedDB.deleteDatabase(x.name); q.onsuccess = q.onerror = q.onblocked = r; })));
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#rem-goal');
     check('the wipe really emptied the diary', all(await diary()).length, 0);
-    await clickIn('#btn-settings');
+    await clickIn('#more-settings');
     const input = await page.$('#restore-file');
     await input.uploadFile(file);
     await page.waitForSelector('.sheet');
+    // The app reloads itself when it is done. A mark on the page tells the old one from the
+    // new; a question asked in between gets no answer, so ask again.
+    await ev(() => { window.beforeRestore = true; });
     await clickText('Replace and restore', '.sheet');
-    await page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
-    await page.waitForSelector('#rem-goal');
+    for (let i = 0; i < 60; i++) {
+      if (await ev(() => !window.beforeRestore && !!document.getElementById('rem-goal')).catch(() => false)) break;
+      await sleep(250);
+    }
     await sleep(500);
     const after = await diary();
     check('restore brings back every diary entry', JSON.stringify(after.sections), JSON.stringify(before.sections));
@@ -771,7 +800,7 @@ try {
   await run('photo to diary', async () => {
     await tab('diary');
     const before = all(await diary()).length;
-    await clickIn('#btn-add');
+    await clickIn('#btn-photo');
     await page.waitForSelector('#add-photo');
     await clickIn('#add-photo');
     await sleep(800);

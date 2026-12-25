@@ -137,7 +137,6 @@ try {
         kcal: Number(r.querySelector('.de-kcal').textContent.replace(/\D/g, '')),
       })),
     ])),
-    streak: document.getElementById('streak-chip')?.textContent.trim(),
   }));
   const openSheetFor = async (slot) => {
     await page.evaluate((s) => document.querySelector(`.meal-section[data-slot="${s}"] .meal-log`).click(), slot);
@@ -154,8 +153,10 @@ try {
   }, name);
 
   // ---- 1. empty state and goals -------------------------------------------
+  await clickIn('.tab-btn[data-view="more"]');
+  await page.waitForSelector('#streak-chip');
   check('starts with an empty-streak prompt', (await text('#streak-chip')).includes('start a streak'), true);
-  await clickIn('#btn-settings');
+  await clickIn('#more-settings');
   await page.waitForSelector('#p-sex');
   for (const [sel, v] of [['#p-sex', PROFILE.sex], ['#p-age', PROFILE.age], ['#p-height', PROFILE.heightCm],
     ['#p-weight', PROFILE.weightKg], ['#p-activity', PROFILE.activity], ['#p-rate', PROFILE.rate],
@@ -204,7 +205,10 @@ try {
   check('entry shows count × serving', d.sections.breakfast[0].detail.startsWith(`2 × ${serving.label}`), true);
   check('food total follows', d.food, pizzaKcal);
   check('remaining recomputed', d.left, goalKcal - pizzaKcal);
-  check('streak starts at one day', d.streak.includes('1-day streak'), true);
+  await clickIn('.tab-btn[data-view="more"]');
+  await page.waitForFunction(() => /^1\s*day in a row/.test(document.getElementById('streak-chip').textContent), { timeout: 5000 });
+  await clickIn('.tab-btn[data-view="diary"]');
+  await sleep(400);
 
   // ---- 3. edit that entry --------------------------------------------------
   await page.evaluate(() => document.querySelector('.meal-section[data-slot="breakfast"] .de-name').click());
@@ -217,7 +221,9 @@ try {
   check('editing does not duplicate it', d.sections.breakfast.length, 1);
 
   const beforeUndo = JSON.stringify(d.sections.breakfast);
-  await clickIn('.meal-section[data-slot="breakfast"] .de-del');
+  await clickIn('.meal-section[data-slot="breakfast"] .de-name');
+  await page.waitForSelector('.sheet .de-del');
+  await clickIn('.sheet .de-del');
   await page.waitForSelector('.toast-action');
   await sleep(250);
   check('single delete removes the entry before Undo', (await diary()).sections.breakfast.length, 0);
@@ -225,7 +231,7 @@ try {
   await sleep(700);
   check('Undo restores the exact diary entry', JSON.stringify((await diary()).sections.breakfast), beforeUndo);
 
-  await clickIn('.meal-section[data-slot="breakfast"] .icon-btn.small');
+  await clickIn('.meal-section[data-slot="breakfast"] .meal-name');
   await page.waitForSelector('.sheet');
   await clickText('Clear breakfast', '.sheet');
   await page.waitForSelector('.sheet');
@@ -249,7 +255,11 @@ try {
   d = await diary();
   const quick = Object.values(d.sections).flat().find((r) => r.name === 'Office cake');
   check('quick add logs calories with no food record', quick?.kcal, 250);
-  check('quick add carries the macros given', quick?.detail.includes('P 12'), true);
+  await page.evaluate(() => [...document.querySelectorAll('.meals .de-name')].find((r) => r.querySelector('b').textContent === 'Office cake').click());
+  await page.waitForSelector('.sheet .macro-row');
+  check('quick add carries the macros given', (await text('.sheet .macro-row .val')).startsWith('12.0 g'), true);
+  await clickIn('.sheet-head .icon-btn');
+  await sleep(300);
 
   // ---- 5. custom food from a label ----------------------------------------
   await openSheetFor('lunch');
@@ -332,12 +342,9 @@ try {
   near('logging one recipe serving is a quarter of the pot', dal?.kcal, Math.round(recipeTotalKcal / 4), 2);
 
   // ---- 7. barcode → packaged product --------------------------------------
-  await clickIn('#btn-add');
+  await clickIn('#btn-photo');
   await page.waitForSelector('#add-barcode');
-  await page.evaluate(() => document.querySelector('.sheet-backdrop').click());
-  await sleep(200);
-  await clickIn('.tab-btn[data-view="more"]');
-  await clickIn('#more-barcode');
+  await clickIn('#add-barcode');
   await sleep(1200);
   // No camera in headless: the scanner falls back to manual entry.
   await page.waitForSelector('#manual-barcode', { timeout: 15000 });
@@ -359,7 +366,7 @@ try {
   check('scanned product logs the label serving', colaRow?.kcal, colaKcal);
 
   // ---- 8. exercise, credited back -----------------------------------------
-  await page.evaluate(() => document.querySelector('#exercise-section .meal-log').click());
+  await page.evaluate(() => document.querySelector('#log-exercise').click());
   await page.waitForSelector('#ex-search');
   await setValue('#ex-search', 'Running (10');
   await sleep(250);
@@ -412,11 +419,11 @@ try {
   // what time of day the suite happened to run, since quick add and barcode
   // both file into whichever meal is current.
   const breakfastToday = (await diary()).sections.breakfast;
-  await page.evaluate(() => document.querySelector('.meal-section[data-slot="breakfast"] .icon-btn.small').click());
+  await page.evaluate(() => document.querySelector('.meal-section[data-slot="breakfast"] .meal-name').click());
   await page.waitForSelector('.sheet .stack');
   await clickIn('#copy-to-day');   // target date is prefilled with tomorrow
   await sleep(700);
-  await page.evaluate(() => [...document.querySelectorAll('.diary-date-nav .icon-btn')].at(-1).click());
+  await page.evaluate(() => document.querySelector('[aria-label="Next day"]').click());
   await sleep(700);
   const tomorrow = await diary();
   check('copied meal lands on the next day, entry for entry',
@@ -427,22 +434,18 @@ try {
 
   // ---- 11. nutrition dashboard --------------------------------------------
   await clickIn('.tab-btn[data-view="nutrition"]');
-  await page.waitForSelector('#cal-pie');
+  await page.waitForSelector('#meal-split');
   const pie = await page.evaluate(() => ({
-    center: document.querySelector('#cal-pie .ch-center').textContent.trim(),
-    legend: [...document.querySelectorAll('#cal-pie ~ .legend .legend-row')].map((r) => r.lastChild.textContent.trim()),
+    center: document.getElementById('span-kcal').textContent.trim(),
+    legend: [...document.querySelectorAll('#meal-split .legend-row')].map((r) => r.lastChild.textContent.trim()),
   }));
   const legendKcal = pie.legend.map((t) => Number(t.replace(/ kcal.*/, '').replace(/\D/g, '')));
   d = await page.evaluate(() => ({ food: Number(document.getElementById('rem-goal') ? 0 : 0) })).then(() => diaryFood(page));
   check('calorie pie centre equals the day total', Number(pie.center.replace(/\D/g, '')), d);
   check('meal legend adds up to the day total', legendKcal.reduce((s, v) => s + v, 0), d);
-  await clickText('Nutrients', '#nutrition-root');
   await page.waitForSelector('.nutrient-table');
   const nutrientRows = await page.$$eval('.nutrient-table tbody tr', (rows) => rows.length);
   check('nutrient table covers every tracked nutrient', nutrientRows, Object.keys(db.nutrients).length);
-  // Week view lives on the Calories tab; the Nutrients tab is a table.
-  await clickText('Calories', '#nutrition-root');
-  await sleep(300);
   await clickText('Week', '#nutrition-root');
   await page.waitForSelector('#cal-week', { timeout: 8000 });
   const week = await page.evaluate(() => ({
@@ -455,8 +458,8 @@ try {
   check('week view marks the calorie goal', week.goalLine, true);
 
   // ---- 12. weight and progress --------------------------------------------
-  await clickIn('.tab-btn[data-view="progress"]');
-  await page.waitForSelector('#weight-chart');
+  await clickIn('.switch [data-view="progress"]');
+  await page.waitForSelector('#log-weight');
   await clickIn('#log-weight');
   await page.waitForSelector('#weight-input');
   await setValue('#weight-input', 79.4);
@@ -464,7 +467,7 @@ try {
   await sleep(900);
   const weightSummary = await text('#weight-summary');
   check('progress summary reflects the new weigh-in',
-    weightSummary.includes('79.4') && weightSummary.includes('75'), true);
+    (await text('#progress-root .big-figure')) === '79.4' && weightSummary.includes('75'), true);
   check('weight chart plots the point', await page.$eval('#weight-chart', (n) => n.innerHTML.includes('<circle')), true);
 
   // ---- review-specific accessibility checks --------------------------------
@@ -480,7 +483,8 @@ try {
     date: document.querySelector('.diary-date-nav .icon-btn').getBoundingClientRect().height,
     meal: document.querySelector('.meal-log').getBoundingClientRect().height,
     water: document.getElementById('water-plus').getBoundingClientRect().height,
-    delete: document.querySelector('.de-del')?.getBoundingClientRect().height ?? 44,
+    entry: document.querySelector('.de-name').getBoundingClientRect().height,
+    photo: document.getElementById('btn-photo').getBoundingClientRect().height,
   }));
   check('touch viewport activates coarse-pointer styles', targets.coarse, true);
   for (const [name, size] of Object.entries(targets).filter(([name]) => name !== 'coarse')) {
@@ -500,7 +504,7 @@ async function diaryFood(page) {
   await page.waitForSelector('#rem-food');
   const food = Number((await page.$eval('#rem-food', (n) => n.textContent)).replace(/\D/g, ''));
   await page.evaluate(() => document.querySelector('.tab-btn[data-view="nutrition"]').click());
-  await page.waitForSelector('#cal-pie');
+  await page.waitForSelector('#span-kcal');
   return food;
 }
 

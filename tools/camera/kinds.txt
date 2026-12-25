@@ -1,0 +1,45 @@
+# Foods that are each other's alternative in a photo: a slice is toast or white bread, not both.
+White bread, Bread roll, Braided loaf, Wholemeal bread, Rye bread, Sourdough bread, Fruit bread, Toast, Wholemeal toast, Olive bread, Pretzel bread, Crispbread, Rusks, Crackers, Bagel, Pita bread, Naan
+Coffee, Espresso, Coffee with milk, Cappuccino, Cocoa with milk, Hot chocolate, Tea, Herbal tea, Milk, Soy milk, Kefir
+Cola, Zero-sugar cola, Iced tea, Squash, Orange juice, Apple juice, Smoothie, Cocktail
+Water, Water with lemon
+Beer, Red wine, White wine, Rosé wine, Sparkling wine
+Yogurt, Greek yogurt, Cottage cheese, Sour cream, Custard, Whipped cream
+Cream cheese, Soft cheese, Goat cheese, Mozzarella, Feta, Halloumi
+Hard cheese, Cheddar, Blue cheese, Parmesan
+Green salad, Mixed salad, Greek salad, Caprese salad, Spinach
+Tomato, Cooked tomato, Sun-dried tomatoes
+Carrot, Cooked carrots
+Bell pepper, Cooked peppers
+Red cabbage, Cabbage, Coleslaw, Sauerkraut
+Pizza, Pizza with vegetables, Pizza with ham, Flammkuchen
+Cooked ham, Cured ham, Salami, Meatloaf
+Bacon, Sausage
+Boiled egg, Scrambled eggs, Egg whites, Omelette, Spanish omelette
+Chicken breast, Chicken leg, Chicken wings, Chicken nuggets, Cordon bleu, Pork, Beef, Lamb
+Minced beef, Beef tartare, Meatballs, Bolognese sauce, Chilli con carne
+Salmon, White fish, Fried fish
+Tuna, Anchovies
+White rice, Brown rice, Fried rice, Risotto, Paella
+Spaghetti, Pasta, Wholemeal pasta, Filled pasta, Noodles, Rice noodles, Gnocchi, Lasagne
+Couscous, Tabbouleh, Quinoa
+Boiled potatoes, Baked potato, Mashed potatoes, Rösti, Potato gratin, Potato salad, Potato and tuna salad
+Lentils, Dal, Beans, Chickpeas
+Vegetable soup, Pumpkin soup, Tomato soup, Broth, Miso soup, Gazpacho
+Muesli, Bircher muesli, Porridge, Corn flakes, Granola
+Pancakes, Crêpe, Waffle
+Orange, Mandarin, Grapefruit
+Peach, Apricots, Persimmon
+Melon, Watermelon
+Strawberries, Raspberries
+Jam, Honey, Maple syrup
+Chocolate spread, Peanut butter, Almond butter
+Mixed nuts, Almonds, Walnuts, Cashews, Hazelnuts, Peanuts
+Dark chocolate, Milk chocolate, Praline
+Biscuits, Chocolate biscuits, Macaroons
+Chocolate cake, Brownie, Muffin, Loaf cake, Carrot cake, Cheesecake, Tiramisu
+Ice cream, Sorbet, Chocolate mousse
+Olive oil, Vinaigrette, Salad dressing
+Tomato sauce, Ketchup
+Black olives, Green olives
+Croissant, Chocolate croissant, Ham croissant, Puff pastry
