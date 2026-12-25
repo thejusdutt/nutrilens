@@ -1,3 +1,4 @@
+import { amounts, tidy } from './amounts.js';
 import { eightBits, logit } from './layer.js';
 
 /**
@@ -5,39 +6,36 @@ import { eightBits, logit } from './layer.js';
  *
  * Two opinions about the same photo, both small layers over features the recognition
  * model has already computed. One says which of 291 plain foods are there: it learned
- * from the photos of a food diary with every item named. The other says how many
- * calories the plate holds: it learned from plates weighed on a scale.
- *
- * A photo has no ruler in it, so neither is trusted alone. The foods come in the
- * amounts people usually eat, and the calorie sense pulls them all up or down part of
- * the way (`pull`), never beyond a third or three times. On photos of daily life the
- * two together are off by much less than either (eval/results/DAILY_PHOTOS.md).
+ * from food diaries with every item named. The other says how many calories, how much
+ * protein, carbohydrate and fat the whole photo holds: it learned from plates weighed on
+ * a scale and from photos of daily life looked at one by one. `amounts` fits the first to
+ * the second.
  *
  * File format (tools/camera/heads.py): `plate.json` holds { inputs, scale, hidden,
- * foods: [{ id, grams, kcal }], minProb, most, pull, everyday: [4] }, where kcal is that of
- * the usual grams. `plate.bin` holds, for d inputs, n foods and h hidden units, float32
- * scale[n], bias[n], scale[h], bias[h], then scale and bias of the calories and of
- * "everyday", then int8 weights input→food [n × d], input→hidden [h × d],
- * hidden→calories [h], input→everyday [d].
+ * foods: [{ id, kind, grams, per100g: [kcal, protein, carbs, fat] }], minProb, second, most,
+ * hold, floor, everyday: [4] }. `plate.bin` holds, for d inputs, n foods and h hidden units, float32
+ * scale[n], bias[n], scale[h], bias[h], scale[4], bias[4], scale[1], bias[1], then int8
+ * weights input→food [n × d], input→hidden [h × d], hidden→the four [4 × h],
+ * input→everyday [d].
  */
 export class PlateHead {
   constructor(meta, buffer) {
     const { inputs: d, hidden: h } = meta; const n = meta.foods.length;
-    if (buffer.byteLength !== (2 * n + 2 * h + 4) * 4 + n * d + h * d + h + d) throw new Error('plate head does not match its description');
+    if (buffer.byteLength !== (2 * n + 2 * h + 10) * 4 + n * d + h * d + 4 * h + d) throw new Error('plate head does not match its description');
     Object.assign(this, meta);
     this.byId = new Map(meta.foods.map((f) => [f.id, f]));
     let at = 0;
     const floats = (k) => { at += k * 4; return new Float32Array(buffer, at - k * 4, k); };
     const ints = (k) => { at += k; return new Int8Array(buffer, at - k, k); };
-    const sides = [n, h, 1, 1].map((k) => [floats(k), floats(k)]);
-    [this.toFood, this.toHidden, this.toKcal, this.toEveryday] = [n * d, h * d, h, d].map((k, i) => eightBits(...sides[i], ints(k)));
+    const sides = [n, h, 4, 1].map((k) => [floats(k), floats(k)]);
+    [this.toFood, this.toHidden, this.toSeen, this.toEveryday] = [n * d, h * d, 4 * h, d].map((k, i) => eightBits(...sides[i], ints(k)));
   }
 
   /**
    * @param {Float32Array} features what the recognition model saw
    * @param {number} [dishProb] how sure the dish head is of its first answer
-   * @returns {{foods:{id:string, prob:number}[], kcal:number, everyday:number}} every food, likeliest
-   *   first; the calories of the whole plate; and how likely this is a plate of plain things
+   * @returns {{foods:{id:string, prob:number}[], seen:number[], everyday:number}} every food, likeliest
+   *   first; calories, protein, carbohydrate and fat of the whole photo; and how likely this is a plate of plain things
    *   rather than one dish with a name
    */
   read(features, dishProb = 0.5) {
@@ -48,30 +46,34 @@ export class PlateHead {
     // The look of the photo, and how well either opinion fits it.
     const signs = [logit(dishProb), logit(foods[0].prob), logit(foods[1].prob), Math.log(foods.reduce((s, f) => s + f.prob, 0.05))];
     const lean = this.toEveryday(x)[0] + signs.reduce((s, v, i) => s + v * this.everyday[i], 0);
-    return { foods, kcal: Math.exp(this.toKcal(this.toHidden(x).map((v) => Math.max(0, v)))[0]), everyday: 1 / (1 + Math.exp(-lean)) };
+    const seen = Array.from(this.toSeen(this.toHidden(x).map((v) => Math.max(0, v))), (v) => Math.max(0, Math.exp(v) - this.floor));
+    return { foods, seen, everyday: 1 / (1 + Math.exp(-lean)) };
   }
 
   /**
    * The foods worth listing, each with an amount.
    * @returns {{id:string, prob:number, grams:number}[]}
    */
-  serve({ foods, kcal }) {
-    const there = foods.filter((f) => f.prob >= this.minProb).slice(0, this.most);
-    const usual = there.reduce((s, f) => s + this.byId.get(f.id).kcal, 0);
-    const size = howMuch(usual, kcal, this.pull);
-    return there.map(({ id, prob }) => {
-      const f = this.byId.get(id);
-      // Calories say nothing about how much water or tea there is.
-      return { id, prob, grams: tidy(f.grams * (f.kcal < 5 ? 1 : size)) };
-    });
+  serve({ foods, seen }) {
+    const there = this.#listed(foods);
+    const grams = amounts(there.map((f) => this.byId.get(f.id)), seen, this.hold);
+    return there.map((f, i) => ({ ...f, grams: tidy(grams[i]) }));
+  }
+
+  /**
+   * A slice may be toast or white bread, not both: of foods that are each other's
+   * alternative, the likeliest stands for all, and is as likely as any of them being there.
+   */
+  #listed(foods) {
+    const none = new Map(); // kind → the chance that nothing of the kind is there
+    for (const f of foods) { const { kind } = this.byId.get(f.id); none.set(kind, (none.get(kind) ?? 1) * (1 - f.prob)); }
+    const first = new Set();
+    const list = [];
+    for (const f of foods) {
+      const { kind } = this.byId.get(f.id);
+      if (!first.has(kind)) { first.add(kind); list.push({ id: f.id, prob: 1 - none.get(kind) }); } else if (f.prob >= this.second) list.push(f);
+    }
+    // One food at the least: someone took a photo of something.
+    return list.sort((a, b) => b.prob - a.prob).slice(0, this.most).filter((f, i) => !i || f.prob >= this.minProb);
   }
 }
-
-/** How much larger or smaller than usual a helping is, when `seen` calories are expected and `usual` are ordinary. */
-export function howMuch(usual, seen, pull) {
-  if (!(usual >= 8) || !(seen > 0)) return 1;
-  return Math.min(3, Math.max(1 / 3, ((seen + 10) / (usual + 10)) ** pull));
-}
-
-/** Grams nobody would mistake for a measurement. */
-export const tidy = (g) => (g < 20 ? Math.max(1, Math.round(g)) : g < 100 ? Math.round(g / 5) * 5 : Math.round(g / 10) * 10);

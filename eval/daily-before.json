@@ -1,0 +1,30 @@
+{
+ "about": "What the 85 MB camera before this one scored on the photos of daily-truth.json, at commit 46ef485.",
+ "photos": {
+  "n": 56,
+  "kcal": 51,
+  "protein": 64,
+  "carb": 54,
+  "fat": 70,
+  "near": 21,
+  "total": 6
+ },
+ "sealed": {
+  "n": 57,
+  "kcal": 49,
+  "protein": 56,
+  "carb": 59,
+  "fat": 71,
+  "near": 26,
+  "total": 14
+ },
+ "strangers": {
+  "n": 23,
+  "kcal": 41,
+  "protein": 46,
+  "carb": 50,
+  "fat": 56,
+  "near": 12,
+  "total": -12
+ }
+}

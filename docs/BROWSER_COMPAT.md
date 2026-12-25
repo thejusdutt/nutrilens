@@ -31,8 +31,7 @@ Notes:
 - **iOS storage**: Safari deletes a site's saved data after 7 days of use without a
   visit; Home Screen apps are exempt and keep their own storage. The diary screen
   says so in a Safari tab.
-- **Graceful degradation order**: threaded WASM → single-thread WASM. SlimSAM/portion stage is lazy; if it fails, the app falls
-  back to typical-serving portions and stays functional.
+- **Graceful degradation order**: threaded WASM → single-thread WASM.
 - Private/incognito windows may block service workers or IndexedDB; the app
   still analyzes photos (models re-download each visit; history disabled by
   the browser).

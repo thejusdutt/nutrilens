@@ -1,16 +1,7 @@
 /**
- * Model byte loading, shared by the page and the inference worker.
- *
- * Both sides need identical behaviour — cache-first through Cache Storage,
- * manifest-aware reassembly of split model files, and validation of what was
- * reassembled — so the logic lives here once. It used to be copied into both
- * places and the copies drifted: the page-side one skipped the length check,
- * so a short part response left zero padding in the buffer, cached it under
- * the plain URL, and the worker then trusted those corrupt bytes forever.
- *
- * public/sw.js does not import this: it is a classic service worker and only
- * *serves* these caches, it never writes model bytes (browsers terminate
- * service workers mid-transfer on large bodies).
+ * Loading and saving the camera model and the barcode table, for the page and the
+ * inference worker alike. public/sw.js only serves what is saved here: browsers may stop
+ * a service worker in the middle of a large download.
  */
 
 /**
@@ -100,47 +91,11 @@ const store = (cache, url, bytes) => cache.put(url, new Response(bytes, {
 /** @private */
 async function download(url, onProgress) {
   try {
-    const manifest = await readManifest(url);
-    return manifest
-      ? await fetchParts(url, manifest, onProgress)
-      : await fetchWhole(url, onProgress);
+    return await stream(url, onProgress);
   } catch (err) {
     // fetch reports every kind of lost connection as a bare TypeError.
     throw err instanceof TypeError ? new ModelUnavailableError(url, err) : err;
   }
-}
-
-/**
- * Look for a `<url>.manifest.json` written by tools/split-models.mjs — static
- * hosts with per-file size caps (Cloudflare Pages: 25 MiB) serve the big models
- * pre-split. The manifest is validated rather than detected by 404: SPA-mode
- * hosts answer any missing path with index.html + HTTP 200, which would
- * otherwise get parsed as model bytes.
- * @private
- */
-async function readManifest(url) {
-  const res = await fetch(`${url}.manifest.json`, { cache: 'no-store' });
-  if (!res.ok) return null; // whole-file host
-  const m = await res.json().catch(() => null);
-  return Number.isInteger(m?.parts) && Number.isInteger(m?.size) ? m : null;
-}
-
-/** @private Reassemble `<url>.pNN` parts into the original bytes. */
-async function fetchParts(url, manifest, onProgress) {
-  const buf = new Uint8Array(manifest.size);
-  let off = 0;
-  for (let i = 0; i < manifest.parts; i++) {
-    const res = await fetch(`${url}.p${String(i).padStart(2, '0')}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`${url} part ${i}: HTTP ${res.status}`);
-    const part = new Uint8Array(await res.arrayBuffer());
-    buf.set(part, off);
-    off += part.length;
-    onProgress?.(off, manifest.size);
-  }
-  // Must be exact: a short part leaves zeroes behind, and caching that would
-  // hand every later load a silently corrupt model.
-  if (off !== manifest.size) throw new Error(`${url}: reassembled ${off} of ${manifest.size} bytes`);
-  return buf;
 }
 
 /**
@@ -150,7 +105,7 @@ async function fetchParts(url, manifest, onProgress) {
  * Length is deliberately NOT checked against Content-Length here — on hosts
  * that compress responses it reports the encoded size, not the decoded one.
  */
-async function fetchWhole(url, onProgress) {
+async function stream(url, onProgress) {
   const res = await fetch(url, { cache: 'no-store' });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   // SPA hosts answer a missing file with index.html and HTTP 200. Saved under

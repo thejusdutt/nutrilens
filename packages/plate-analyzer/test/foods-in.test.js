@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DISH_PULL, foodsIn } from '../src/index.js';
+import { foodsIn } from '../src/index.js';
 
 const foods = { idli: { per100g: { kcal: 120 }, prior: { servingG: 120 } }, sambar: { per100g: { kcal: 86 }, prior: { servingG: 150 } }, vada: { per100g: { kcal: 240 }, prior: { servingG: 90 } } };
 const byId = (id) => foods[id] ?? null;
@@ -11,9 +11,10 @@ describe('foodsIn', () => {
 
   it('gives one dish its usual serving, more when the photo looks like more', () => {
     const top = [{ id: 'idli', prob: 0.8 }];
-    expect(foodsIn({ top, plate: null, kcal: null }, byId)).toEqual([{ id: 'idli', prob: 0.8, grams: 120 }]);
-    const [big] = foodsIn({ top, plate: null, kcal: 600 }, byId);
-    expect(big.grams).toBe(Math.round(120 * (610 / 154) ** DISH_PULL / 10) * 10);
+    expect(foodsIn({ top, plate: null, seen: null }, byId)).toEqual([{ id: 'idli', prob: 0.8, grams: 120 }]);
+    const [big] = foodsIn({ top, plate: null, seen: [600, 16, 118, 4] }, byId);
+    expect(big.grams).toBeGreaterThan(150);
+    expect(big.grams).toBeLessThan(400);
   });
 
   it('puts the main dish before its side, and nothing where nothing is known', () => {

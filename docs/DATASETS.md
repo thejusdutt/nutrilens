@@ -42,79 +42,37 @@ Values are USDA's to the digit, and a nutrient USDA has no figure for stays empt
 SR rows for one brand's product are left out: a barcode is the better source.
 Public domain.
 
-## Training photos for the dish head
+## Training photos for the camera
 
-`tools/camera/fetch.py` downloads Food500Cap (ISIA Food-500), three sets of
-Vietnamese, Indian and Malaysian dishes and the Food-101 validation split from
-Hugging Face. No photo ships, only a matrix of weights. The Indian set is CC BY
-4.0; **the others state no licence**, so check them before commercial use.
+Fetched by `tools/camera/fetch.py`. No photo ships, only what was learned from them. What
+their licences allow: [MODELS.md](MODELS.md#licences).
 
-## Evaluation datasets
+| set | used for | photos |
+|---|---|---|
+| Food500Cap (ISIA Food-500) | world dishes | 25,000 |
+| Vietnamese, Indian, Malaysian dishes; Food-101 validation split | dishes | 53,000 |
+| fruit, vegetables, everyday foods | dishes | 4,500 |
+| Food Recognition 2022 (MyFoodRepo, a Swiss food diary) | the plain foods on a plate | 42,000 |
+| FoodNExTDB (AI4Food), labelled by nutritionists | the same, in Spain | 9,000 |
+| Nutrition5k, Flavoria, Food Portion Benchmark | weight, calories, macros from a scale | 24,000 |
 
-### Nutrition5k (Google Research, CC BY 4.0)
+The counts include the photos kept back for tuning and testing, about a sixth.
 
-Canteen plates photographed from above with every ingredient weighed. Used by
-`eval/weighed-plates.mjs` as the only ground truth here that came off a scale.
+## Photos the camera is judged on
 
-### Food-101 (ethz/food101)
+Never trained on, near copies removed:
 
-- Official validation split (250 verified images × 101 classes).
-- We evaluate on a stratified subsample of 25/class = **2,523 images**
-  (2 failed downloads), fetched through the HF datasets-server `/filter` API —
-  no 5 GB archive needed. `--per-class` raises this to the full split.
-- License: research dataset (Bossard et al., ETH Zürich 2014); used for
-  evaluation only, never shipped.
+- 9,017 dish photos, from the same collections as the training ones;
+- 3,791 food diary photos with every item named;
+- Nutrition5k plates (Google Research, CC BY 4.0): every ingredient weighed;
+- 113 photos drawn at random from FoodNExTDB, in two halves, with calories and macros
+  estimated by eye (`eval/daily-truth.json`). The photos the same person took just before
+  and after are kept out of training too, and 22 people altogether;
+- 85 photographed plates from 13 cuisines, most of them Wikimedia Commons photos listed with
+  their licences in `eval/web-sources.json` and fetched by `node eval/fetch-web-set.mjs`.
 
-### Extended vocabulary set (rajistics/indian_food_images)
+## What we did not use
 
-- 13 classes with faithful mappings onto our canonical vocabulary
-  (naan, chapati, chana-masala, dal, fried-rice, idli, jalebi, dosa, dumplings,
-  pakora, samosa, pizza, hamburger), 20 images each = **259 images**.
-- Purpose: measure the zero-shot head + fusion on foods **outside** Food-101 —
-  the scenario the open-vocabulary design exists for.
-- Classes without a faithful canonical equivalent (kulfi, paani_puri, chai,
-  kaathi_rolls, momos→dumplings is the loosest accepted mapping) were excluded
-  or mapped conservatively.
-
-### Cuisine sets (Wikimedia Commons)
-
-- 2026-07-17: 26 classes with no faithful Food-101/HF mapping — Mexican
-  (enchiladas, tamales, fajitas, chilaquiles, taquitos, refried beans, Mexican
-  rice, pozole, burrito bowl), Spanish (tortilla española, gazpacho, croquetas,
-  patatas bravas, empanadas), Chinese (chow mein, sweet-and-sour pork, kung
-  pao chicken, mapo tofu, congee, wonton soup, General Tso chicken, baozi),
-  extra Indian (biryani, vada, gulab jamun, paratha) — 15 images/class,
-  **361 images**, fetched by `eval/fetch-commons.mjs`.
-- Sourcing: prefer members of a curated Commons category, fall back to a
-  File-namespace search. Both are filtered through a per-class title regex
-  (e.g. `/empanad/i`) before download — unfiltered search results contain
-  real label noise (a search for "empanada food" once returned a pumpkin pie).
-  Requests are paced (~400 ms) with exponential backoff on HTTP 429; Commons
-  throttles unauthenticated bursts hard enough that an unpaced fetch silently
-  drops most of a class.
-- Purpose: measure cuisines Food-101 barely covers (Mexican: only 6 classes;
-  Spanish: 2; Chinese: 5) end-to-end, not just the Indian set.
-- Reproduce: `node eval/fetch-commons.mjs [--per-class 15]` →
-  `eval/data/cuisine/<cuisine>/<id>/*.jpg`.
-
-### What we did not use
-
-- Fruits-360: studio images on white backgrounds — would inflate fruit accuracy
-  unrealistically.
-- UNIMIB2016/UECFood: detection-oriented, tiny, license friction; our pipeline
-  is not detector-based.
-
-## Reproduction
-
-```bash
-npm run eval:fetch                     # ~2,800 images into eval/data/
-node eval/fetch-commons.mjs            # +361 cuisine images into eval/data/cuisine/
-npm run eval                           # both heads over every image (--set all is the default)
-npm run eval:report                    # markdown reports incl. per-cuisine + fusion sweep
-node eval/run-eval.mjs --swin-variant q4f16   # A/B the 52.7 MB quantization
-```
-
-Never run two `eval` processes concurrently against the same `eval/results/*.jsonl` —
-`run-eval.mjs` appends, so overlapping runs interleave rows from different
-label-embedding versions into one file with no way to tell them apart after
-the fact.
+- Fruits-360: studio pictures on white, which would flatter fruit.
+- MM-Food-100K: 100,000 phone photos with portions and exactly what is missing here, but for
+  non-commercial use and on a server this project's build machine may not reach.

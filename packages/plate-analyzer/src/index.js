@@ -2,16 +2,16 @@
  * From what the camera says to a list of foods with amounts. The app and every
  * evaluation go through here, so a score is a score of what people get.
  */
-import { howMuch, tidy } from '@nutrilens/food-recognition';
+import { amounts, tidy } from '@nutrilens/food-recognition';
 import { mainFirst } from './companions.js';
 
 export * from './companions.js';
 
-/** How far the look of the whole photo moves the helping of a single dish. */
-export const DISH_PULL = 0.35;
+/** How firmly a dish is held to its usual serving: the camera learned size on plain food, not on dishes. */
+export const DISH_HOLD = 2;
 
 /**
- * @param {{top:{id:string, prob:number}[], plate:object[]|null, kcal:number|null}} result of FoodRecognizer.recognize
+ * @param {{top:{id:string, prob:number}[], plate:object[]|null, seen:number[]|null}} result of FoodRecognizer.recognize
  * @param {(id:string) => object|null} foodById
  * @returns {{id:string, prob:number, grams:number}[]} the foods on an everyday plate, or the one dish
  */
@@ -21,6 +21,7 @@ export function foodsIn(result, foodById) {
   if (!main) return [];
   const food = foodById(main.id);
   const usual = food.prior?.servingG ?? 250;
-  const size = result.kcal ? howMuch((food.per100g?.kcal ?? 0) * usual / 100, result.kcal, DISH_PULL) : 1;
-  return [{ id: main.id, prob: main.prob, grams: size === 1 ? usual : tidy(usual * size) }];
+  const per100g = ['kcal', 'protein', 'carbs', 'fat'].map((k) => food.per100g?.[k] ?? 0);
+  const [grams] = amounts([{ grams: usual, per100g }], result.seen, DISH_HOLD);
+  return [{ id: main.id, prob: main.prob, grams: grams === usual ? usual : tidy(grams) }];
 }

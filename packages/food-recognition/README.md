@@ -1,47 +1,30 @@
 # @nutrilens/food-recognition
 
-Food recognition for the browser (and Node) on ONNX Runtime, combining:
+Naming the food in a photo and judging how much there is, with one small ONNX model, in the
+browser or in Node.
 
-- **`SwinFoodClassifier`** — a closed-set head wrapping any image-classification
-  ONNX model; NutriLens ships Swin-Base fine-tuned on Food-101
-  (92.1% top-1, Apache-2.0, `onnx-community/swin-finetuned-food101-ONNX`).
-- **`ZeroShotFoodClassifier`** — an open-vocabulary CLIP-style head. Ships the
-  MobileCLIP-S2 *vision tower only* (69 MB fp16); label text embeddings are
-  precomputed at build time with prompt ensembling, so the vocabulary is
-  extensible without retraining **or** shipping a text encoder/tokenizer.
-- **`FusionScorer` / `FoodRecognizer`** — confidence-adaptive log-linear late
-  fusion over the union label space, with non-food rejection via probe labels
-  ("a person", "an empty plate", …).
-
-Why fusion? Food-101 misses everyday foods (plain rice, biryani, dosa, raw
-fruit…). The zero-shot head covers an arbitrary vocabulary at lower per-class
-accuracy; fusion keeps the fine-tuned head's accuracy where it applies and
-falls back gracefully where it doesn't — measurably better than either head
-alone (see the NutriLens ACCURACY_REPORT).
-
-## Usage
+- **`ZeroShotFoodClassifier`** compares a photo with a list of names (CLIP style). The text
+  vectors are computed beforehand, so adding a food needs no training.
+- **`DishHead`** names the dishes it learned from photos, and leaves the rest to the first.
+- **`PlateHead`** lists the plain foods on an everyday plate, and judges the calories,
+  protein, carbohydrate and fat of the whole photo.
+- **`amounts`** fits usual servings to that judgement.
+- **`FoodRecognizer`** runs the model once and asks all of them.
 
 ```js
-import * as ort from 'onnxruntime-web';  // or onnxruntime-node
-import {
-  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer,
-} from '@nutrilens/food-recognition';
+import * as ort from 'onnxruntime-web/wasm'; // or onnxruntime-node
+import { DishHead, FoodRecognizer, PlateHead, ZeroShotFoodClassifier } from '@nutrilens/food-recognition';
 
-const swin = await SwinFoodClassifier.load(ort, swinModelUrlOrBytes, food101Labels);
-const zs = await ZeroShotFoodClassifier.load(ort, clipVisionModel, {
-  labels, matrix /* Float32Array [n×dim], L2-normalized rows */, dim: 512, logitScale: 100,
-});
-const recognizer = new FoodRecognizer(swin, zs, new FusionScorer(vocab));
+const zeroShot = await ZeroShotFoodClassifier.load(ort, modelBytes, { labels, matrix, dim: 512, logitScale: 100 });
+const camera = new FoodRecognizer(zeroShot, vocab, new DishHead(dishes, dishBytes), new PlateHead(plate, plateBytes));
 
-const { top, isFood, uncertain } = await recognizer.recognize(rawImage);
-// top[0] → { id: 'biryani', name: 'Biryani', prob: 0.83, sources: {...} }
+const { top, plate, seen, isFood } = await camera.recognize(photo, { whole: true });
+// plate: [{ id: 'cam:toast', prob: 0.93, grams: 60 }, …] when it is a plate of things
+// top:   [{ id: 'masala-dosa', prob: 0.88 }, …]         when it is a dish
 ```
 
-`vocab` is an array of `{ id, name, f101: number|null, nonFood?: boolean }`
-**index-aligned with the embedding matrix rows**.
+`vocab` is `[{ id, name, nonFood? }]` in the order of the label vectors. How the model was
+trained is in `tools/camera` and `docs/MODELS.md` of the NutriLens repository.
 
-Fusion parameters (`wSwin`, `oovBias`, `probeMass`, `minConfidence`) are
-constructor options; NutriLens fits them on a validation split (see
-`eval/make-report.mjs`).
-
-MIT license. Depends only on `@nutrilens/image-preprocess` + your ONNX runtime.
+MIT licence (the code; the NutriLens model file has its own terms). Depends on
+`@nutrilens/image-preprocess` and your ONNX runtime.

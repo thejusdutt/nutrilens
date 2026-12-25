@@ -6,7 +6,7 @@
  *  - models that changed have a new cache name, or devices keep the old ones.
  */
 import {
-  readdirSync, rmSync, existsSync, readFileSync, writeFileSync,
+  readdirSync, rmSync, existsSync, readFileSync, statSync, writeFileSync,
 } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname, relative } from 'node:path';
@@ -42,6 +42,7 @@ const NOT_PRECACHED = [
 ];
 for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile()) continue;
+  if (statSync(join(entry.parentPath, entry.name)).size > 25 * 1024 * 1024) problems.push(`${entry.name} is over the 25 MiB Cloudflare Pages takes`);
   const path = `/${relative(dist, join(entry.parentPath, entry.name)).replaceAll('\\', '/')}`;
   const url = path === '/index.html' ? '/' : path;
   if (!assets.includes(url) && !NOT_PRECACHED.some((re) => re.test(url))) {
