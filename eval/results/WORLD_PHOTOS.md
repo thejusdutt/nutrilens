@@ -4,11 +4,11 @@
 
 | Cuisine | Photos | Dish named right | kcal off by | protein | carbs | fat | kcal within 25% or 50 | all together | sides found |
 |---|---|---|---|---|---|---|---|---|---|
-| **All** | 124 | 75% | 21% | 27% | 28% | 30% | 93 | -5% | 23 of 38 |
-| Indian | 34 | 97% | 15% | 25% | 21% | 23% | 28 | +1% | 9 of 11 |
-| World | 72 | 65% | 25% | 26% | 34% | 33% | 50 | -8% | 12 of 24 |
-| Malaysian | 10 | 60% | 22% | 37% | 28% | 27% | 8 | -16% | 2 of 2 |
-| Vietnamese | 8 | 88% | 13% | 20% | 18% | 32% | 7 | +8% | 0 of 1 |
+| **All** | 124 | 76% | 21% | 27% | 27% | 30% | 89 | -3% | 25 of 38 |
+| Indian | 34 | 97% | 18% | 26% | 22% | 29% | 23 | +8% | 10 of 11 |
+| World | 72 | 67% | 22% | 25% | 31% | 30% | 53 | -7% | 13 of 24 |
+| Malaysian | 10 | 60% | 24% | 41% | 29% | 31% | 6 | -16% | 2 of 2 |
+| Vietnamese | 8 | 88% | 16% | 21% | 20% | 29% | 7 | +11% | 0 of 1 |
 
 What these numbers are: the truth is one careful look per photo by Claude, not a scale, and the
 portions the camera learned come from the same eye on other photos. They show that the dish, its

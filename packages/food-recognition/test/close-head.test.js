@@ -30,6 +30,7 @@ describe('looking closer around a dish', () => {
     const h = head();
     const small = [plate, white, white, plate].map((f) => h.read(f));
     expect(h.judge(small, DISH).map((f) => f.id)).toEqual(['cam:coconut-chutney']);
+    expect(h.judge(small, DISH)[0].or.map((f) => f.id)).toEqual(['cam:sambar']); // what else it might be
     expect(h.judge([plate, plate].map((f) => h.read(f)), DISH)).toEqual([]);
   });
 

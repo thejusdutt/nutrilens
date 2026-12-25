@@ -20,7 +20,10 @@ The heads are small layers in `app/public/data`, stored in 8 bits (0.95 MB toget
 
 - **Dish head** (`dishes.bin`): one layer, 563 dishes. Foods it had no photos of are left to
   the zero-shot head by a small learned gate.
-- **Plate head** (`plate.bin`): 349 plain foods, each there or not; calories, protein,
+- **Close head** (`close.bin`, 36 KB): 35 foods that lie beside others, from chutneys and sambar to
+  potato palya, seen from near. It learned from pieces of 947 photos on which every food is
+  marked with its place (`tools/camera/marked.txt`, `close.py`).
+- **Plate head** (`plate.bin`): 358 plain foods, each there or not; calories, protein,
   carbohydrate and fat of the whole photo; and whether this is one dish or a plate of things.
 
 The model itself is 45 MB of full-precision numbers. What is downloaded holds of each only how many
@@ -42,8 +45,9 @@ slow one, half of what it took before; a phone also has an eighth of the code to
    that can.
 2. **One dish**: its usual serving, moved part of the way to what the photo looks like. With
    it goes what the plate head sees beside it, if people serve that beside such a dish
-   (`packages/plate-analyzer/src/beside.js`), and what four closer looks at the
-   corners of the photo add (`around.js`). All of it together is then fitted
+   (`packages/plate-analyzer/src/beside.js`), and what about twenty closer looks at
+   pieces of the photo add (`close-head.js`): a food needs less proof when people have it with such
+   a dish. All of it together is then fitted
    as in 3.
 3. **A plate**: every food it is sure enough of, in the amounts people usually eat. Then all
    the amounts are changed together, as little as possible, until the foods add up to about
@@ -71,6 +75,7 @@ python heads.py <workdir>       # the small layers, and eval/results/{DISH,PLATE
 python train.py <workdir> --pack    # 4 more, with rounded weights and the photos that came later
 python heads.py <workdir>       # the small layers again, after deleting <workdir>/seen1.npz
 python export.py <workdir>      # the 7.5 MB file
+python close.py <workdir>       # what lies beside a dish
 ```
 
 It learned from about 130,000 photos: 69,000 of dishes with a name; 38,000 of a Swiss food
@@ -84,11 +89,14 @@ looked at one by one, by Claude, and written down as foods and grams
 one part of the training data that is. With them, the error on people left out of training
 fell from 51% to 36%.
 
-The same was done for 1,146 photos of dishes from many cuisines (`tools/camera/world-seen.txt`): the
+The same was done for 1,756 photos of dishes from many cuisines (`tools/camera/world-seen.txt`): the
 helping, and what lies beside the dish. Until then dishes came out 27% too low. The usual serving
 of all 616 dishes was judged again one by one (`tools/data/servings.tsv`), and eight estimates in
 the dish library that had left out the broth or the like were corrected
-(`tools/data/library-fixes.json`). Four dishes that had no photos got some: plain dosa, dal, vada
+(`tools/data/library-fixes.json`). Then all 896 records the camera can name were read by one careful reader for
+every macro and the main vitamins and minerals, and what looked wrong was checked by a second:
+54 records were corrected, each with its reference (`tools/data/record-fixes.json`), and eleven were added
+(`library-additions.json`). Four dishes that had no photos got some: plain dosa, dal, vada
 pav and malai kofta.
 
 ## Licences
@@ -105,6 +113,6 @@ Before any commercial use, these need a second look or a replacement:
 | Nutrition5k, Indian dishes | CC BY 4.0 |
 | ONNX Runtime, our build in `tools/engine` | MIT, © Microsoft |
 | Indian foods in 15 classes (bharat-raghunathan/indian-foods-dataset) | CC0 |
-| Indian cuisine photos (Dashyash/indian_cuisine_dataset), three hundred of them looked at | none stated |
+| Indian cuisine photos (Dashyash/indian_cuisine_dataset), nine hundred of them looked at | none stated |
 
 No photo ships with the app. The code in this repository is MIT; the model file is not.

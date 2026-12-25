@@ -356,7 +356,7 @@ async function addSideDishes(run, mainId = state.selectedId) {
     const news = newBeside(before?.items ?? [{ id: mainId }], found, foodById);
     if (!news.length) return;
     const meal = before ?? { items: [theDish(state.candidates[0]?.prob ?? 1)] };
-    meal.items.push(...news.map((c) => ({ ...c, candidates: [{ id: c.id, name: foodById(c.id).name, prob: c.prob }] })));
+    meal.items.push(...news.map(({ or = [], ...c }) => ({ ...c, candidates: [c, ...or].filter((o) => foodById(o.id)).map((o) => ({ id: o.id, name: foodById(o.id).name, prob: o.prob })) })));
     state.meal = meal;
     refit(meal);
     showMealCard();

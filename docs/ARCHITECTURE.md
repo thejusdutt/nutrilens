@@ -18,7 +18,7 @@ At build time, never shipped:
   FNDDS CSV ──build-nutrition-db──► nutrition-db.json (260 foods × 31 nutrients)
   FNDDS + SR Legacy ──build-usda-foods──► usda-foods.json (11,500 more foods)
   recipes × SR Legacy ──build-library-micros──► nutrition-library.json (1,889 dishes)
-  foods.txt ──build-plate-foods──► plate-foods.json (349 plain foods → a USDA record each)
+  foods.txt ──build-plate-foods──► plate-foods.json (358 plain foods → a USDA record each)
   photos ──tools/camera──► the camera model, dishes.bin, plate.bin
   food names ──build-embeddings──► label-embeddings.bin
 ```

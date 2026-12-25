@@ -69,17 +69,20 @@ export class CloseHead {
   /**
    * @param {Float32Array[]} looks what `read` makes of each piece
    * @param {string} dish the name of the dish they surround
-   * @returns {{id:string, prob:number}[]} the foods that are there, likeliest first
+   * @returns {{id:string, prob:number, or:{id:string, prob:number}[]}[]} the foods that are there,
+   *   likeliest first, each with what else it might be
    */
   judge(looks, dish) {
     const group = groupOf(dish);
     const [first, second, company, bias] = this.weights;
     // Kept within what a hundredth of a percent stands for, as when the weights were learned.
     const calm = (v) => Math.max(-9.21, Math.min(9.21, v));
-    return this.foods.map((food, i) => {
+    const all = this.foods.map((food, i) => {
       const [a, b = a] = looks.map((l) => l[i]).sort((p, q) => q - p);
       return { id: food.id, prob: 1 / (1 + Math.exp(-(first * calm(a) + second * calm(b) + company * food.company.at(group) + bias))) };
-    }).filter((f) => f.prob >= this.minProb).sort((p, q) => q.prob - p.prob);
+    }).sort((p, q) => q.prob - p.prob);
+    const or = all.filter((f) => f.prob < this.minProb).slice(0, 5);
+    return all.filter((f) => f.prob >= this.minProb).map((f) => ({ ...f, or }));
   }
 
   /**

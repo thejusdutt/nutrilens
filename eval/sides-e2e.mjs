@@ -23,7 +23,7 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe',
 const CASES = [
   ['eval/data/smoke_0_beignets.jpg', 'Beignets', ['Coffee']],
   ['eval/data/web/burger-fries/3.jpg', 'Hamburger', ['Chips']],
-  ['eval/data/user/masala-dosa-original.png', 'Masala dosa', ['Peanut chutney', 'Coconut chutney']],
+  ['eval/data/extended/samosa/106.jpg', 'Samosa', ['Green chutney', 'Tamarind chutney', 'Tea with milk']],
 ];
 
 let server = null;
