@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as ort from 'onnxruntime-node';
 import {
-  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead,
+  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead, unpackModel,
 } from '@nutrilens/food-recognition';
 import { ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
@@ -94,7 +94,7 @@ export async function createRecognizer(opts = {}) {
 
   const zs = await ZeroShotFoodClassifier.load(
     ort,
-    join(models, 'camera/model.onnx'),
+    await unpackModel(new Uint8Array(readFileSync(join(models, 'camera/model.bin')))),
     { labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale },
     { probe: loadProbe(dataDir, opts.probe), probeAlpha: opts.probeAlpha },
   );

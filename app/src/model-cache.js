@@ -13,14 +13,15 @@ export const MODEL_CACHE = 'nutrilens-models-v1';
 
 /** Every model file the app loads. Photo analysis works offline when all are saved. */
 export const MODELS = {
-  recognizer: '/models/camera/model.onnx',
+  recognizer: '/models/camera/model.bin',
 };
 
 /**
- * Files earlier versions saved and this one does not use: a 93 MB Food-101 classifier,
+ * Files earlier versions saved and this one does not use: the camera as a 13 MB file, a 93 MB Food-101 classifier,
  * the 72 MB model the camera learned from, and one that traced outlines.
  */
 export const RETIRED_MODELS = [
+  '/models/camera/model.onnx',
   '/models/mobileclip-s2/onnx/vision_model_slim.onnx',
   '/models/swin-food101/onnx/model_int8.onnx',
   '/models/swin-food101/config.json',
@@ -59,23 +60,26 @@ export class ModelUnavailableError extends Error {
  *   (total is 0 when the server sends no Content-Length).
  * @returns {Promise<Uint8Array>}
  */
-export async function loadModelBytes(url, onProgress) {
+export const loadModelBytes = (url, onProgress) => oneAtATime(url, async () => {
   const cache = await caches.open(MODEL_CACHE).catch(() => null);
   const hit = cache && await cache.match(url);
   if (hit) return new Uint8Array(await hit.arrayBuffer());
   const bytes = await download(url, onProgress);
   if (cache) await store(cache, url, bytes).catch(() => {});
   return bytes;
-}
+});
 
 /**
  * Make sure a model file is on this device, for later. Unlike loadModelBytes it
  * does not read a saved file back, and it fails when the file cannot be saved.
  */
-export async function saveModel(url, onProgress) {
+export const saveModel = (url, onProgress) => oneAtATime(url, async () => {
   const cache = await caches.open(MODEL_CACHE);
   if (!await cache.match(url)) await store(cache, url, await download(url, onProgress));
-}
+});
+
+/** @private The page and the worker may want the same file at once: the second waits and finds it saved. */
+const oneAtATime = (url, get) => (globalThis.navigator?.locks ? navigator.locks.request(`nutrilens ${url}`, get) : get());
 
 /** Are all of these files on this device? */
 export async function modelsSaved(urls) {

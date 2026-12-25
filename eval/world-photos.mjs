@@ -70,10 +70,10 @@ portions the camera learned come from the same eye on other photos. They show th
 sides and its helping make sense. Against food that was weighed the camera is off by more: see
 WEIGHED_PLATES.md.
 
-What came before, on the same photos: 73% named, kcal off by 33%, 48 within 25% or 50 kcal,
-everything together 27% too low, 8 of 38 sides. The first run after training gave 80%, 22%, 84,
--5% and 17. The rule on what may be listed beside a dish (packages/plate-analyzer/src/beside.js)
-was written after reading that run's lists, so the figures above are a little flattered by it.
+On the same photos the camera of early December 2026 gave 73% named, 33% off, 48 near, -27% and
+8 sides; the one of 25 December 77%, 20%, 89, -7% and 16. That one had a rule (beside.js) written after
+reading a list of this test's sides. Since then nothing was chosen on it: the four looks at the corners
+of a photo (around.js) replaced a search of twelve small pieces, and their thresholds come from 460 other dishes.
 
 A dish that looks like another is still named as the other: rare breads, puddings and rice
 cakes most of all. The app always offers the next guesses and a search.

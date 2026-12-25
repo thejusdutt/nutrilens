@@ -8,6 +8,7 @@ import { mayLieBeside, newBeside } from './beside.js';
 
 export * from './companions.js';
 export * from './beside.js';
+export * from './around.js';
 export { amounts, tidy };
 
 /** How firmly usual amounts are held on to (see `amounts`). The camera learned size on plain food, not on dishes. */
@@ -27,6 +28,9 @@ export const OWN_HOLD = 1;
  */
 export function foodsIn(result, foodById, own = () => null) {
   const known = (list) => list.filter((f) => foodById(f.id));
+  // One plain food that is a dish as well (a dosa) is the dish: those come with sides.
+  const same = result.plate?.length === 1 && known(result.top).find((d) => `cam:${d.id}` === result.plate[0].id);
+  if (same) return withAmounts([same], result.seen, foodById, { own, hold: DISH_HOLD });
   if (result.plate) {
     const list = withAmounts(known(result.plate), result.seen, foodById, { own, hold: PLATE_HOLD });
     if (!result.seen || !(result.dish?.prob >= A_LIKELY_DISH) || !foodById(result.dish.id)) return list;
@@ -42,6 +46,9 @@ export function foodsIn(result, foodById, own = () => null) {
   // A full serving of each would pile up: several foods share what the plate looks like.
   return withAmounts(items, result.seen, foodById, { own, hold: items.length > 1 ? PLATE_HOLD : DISH_HOLD });
 }
+
+/** Is the first of these a dish with a name, which may have sides around it (around.js)? */
+export const isDish = (items) => items.length > 0 && !items[0].id.startsWith('cam:');
 
 /**
  * @param {{id:string, prob:number, grams?:number, set?:boolean}[]} items `set`: the person said how much, so that stays

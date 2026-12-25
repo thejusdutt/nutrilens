@@ -126,21 +126,15 @@ def main(workdir):
         count = np.bincount(y[rows], minlength=len(foods)); w = ((np.median(count) / np.maximum(count, 1))**BALANCE)[y].astype(np.float32)
         return fit(x[rows], y[rows], len(foods), w[rows], start_from(old[rows], old_ids, foods))
 
-    foods = sorted(set(food[train])); assert len(foods) == len(torch.load(os.path.join(workdir, 'camera-whole.pt'), weights_only=True)['dish.bias']); both = [f for f in foods if f in set(old_ids)]; rng.shuffle(both)
+    foods = sorted(set(food[train])); both = [f for f in foods if f in set(old_ids)]; rng.shuffle(both)
     keeps = [foods] + [[f for f in foods if f not in set(both[n::4])] for n in range(4)]  # four stand-ins with a quarter of the known foods hidden
     fitted = [None] + [head_for(k, train) for k in keeps[1:]]
     # What ships is the layer the camera learned its food with: one trained afterwards, on
     # photos the camera knows by heart by then, named 4% fewer of the test photos.
     camera = torch.load(os.path.join(workdir, 'camera-whole.pt'), weights_only=True); scale = 4.; x = x / kept_scale * scale
-    (uq, us, u), c = eight_bits(camera['dish.weight'].numpy().T), camera['dish.bias'].numpy(); logits = x @ u + c
-    # Foods that got photos after the camera was trained: a row each, learned against the rows that are there.
-    z = np.load(os.path.join(workdir, 'indian-views.npz')); new = sorted({n for n, p in zip(z['name'], z['part']) if n and p == 'train'} - set(foods)); fx = z['f'].astype(np.float32) * scale; take = np.isin(z['name'], new) & (z['part'] == 'train'); some = np.random.default_rng(1).permutation(np.where(train)[0])[:25000]
-    X = torch.tensor(np.concatenate([fx[take], x[some]])); Y = torch.tensor(np.concatenate([[len(foods) + new.index(n) for n in z['name'][take]], [foods.index(f) for f in food[some]]])); base = X @ torch.tensor(u) + torch.tensor(c); row = torch.nn.Linear(X.shape[1], len(new)); row.weight.data *= 0; row.bias.data[:] = -5; o = torch.optim.AdamW(row.parameters(), 1e-3, weight_decay=.1); torch.manual_seed(0)
-    rate = torch.where(Y >= len(foods), 3., 1.)
-    for _ in range(12):
-        for j in torch.randperm(len(Y)).split(256):
-            loss = (torch.nn.functional.cross_entropy(torch.cat([base[j], row(X[j])], 1), Y[j], reduction='none', label_smoothing=.05) * rate[j]).mean(); o.zero_grad(); loss.backward(); o.step()
-    was = foods; (uq2, us2, u2), c2 = eight_bits(row.weight.data.numpy().T), row.bias.data.numpy(); uq, us, u, c = np.concatenate([uq, uq2], 1), np.concatenate([us, us2]), np.concatenate([u, u2], 1), np.concatenate([c, c2]); foods = foods + new; logits = x @ u + c
+    (uq, us, u), c = eight_bits(camera['dish.weight'].numpy().T), camera['dish.bias'].numpy()
+    # The foods only the Indian sets have: the camera learned them in its last part, behind the others (labels.py).
+    z = np.load(os.path.join(workdir, 'indian-views.npz')); new = sorted({n for n, p in zip(z['name'], z['part']) if n and p == 'train'} - set(foods)); fx = z['f'].astype(np.float32) * scale; was, foods = foods, foods + new; assert len(foods) == len(c); logits = x @ u + c
     v = np.isin(z['name'], new) & (z['part'] == 'val') & (z['view'] == 0); guess_ = (fx[v] @ u + c).argmax(1); print('new foods:', new, 'named right', {n: f"{np.mean(guess_[z['name'][v] == n] == foods.index(n)):.0%} of {(z['name'][v] == n).sum()}" for n in new}, '; old ones lost to them', f'{np.mean((logits[test]).argmax(1) >= len(was)):.1%}')
     index = {f: i for i, f in enumerate(foods)}
     seen = val & np.isin(food, foods); y = np.array([index.get(f, 0) for f in food])

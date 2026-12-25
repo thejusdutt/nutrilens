@@ -18,6 +18,8 @@ const SHELL_VERSION = '__NUTRILENS_SHELL_VERSION__';
  */
 const MODEL_CACHE = '__NUTRILENS_MODEL_CACHE__';
 const SHELL_CACHE = `nutrilens-shell-${SHELL_VERSION}`;
+/** What each file below has to hash to, stamped by tools/postbuild.mjs; for the page, the mark it carries. */
+const FINGERPRINTS = {};
 
 /**
  * Everything the app needs to run with no network, and nothing it does not:
@@ -85,6 +87,21 @@ async function mendOldPages() {
   }
 }
 
+async function get(url, cache) {
+  const response = await fetch(new Request(url, { cache }));
+  if (!response.ok || response.redirected) throw new Error(`${url}: HTTP ${response.status}`);
+  return [response, await response.arrayBuffer()];
+}
+
+async function isOurs(url, bytes) {
+  const want = FINGERPRINTS[url];
+  if (!want) return true;
+  // The host may add a script of its own to the page, so that one is known by its mark.
+  if (url === '/') return new TextDecoder().decode(bytes).includes(`data-build="${want}"`);
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return [...hash.subarray(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('') === want;
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     await mendOldPages().catch(() => {}); // an old page beyond repair must not stop the new version
@@ -93,10 +110,17 @@ self.addEventListener('install', (event) => {
       // Already saved by an attempt at this same version that a weak network cut
       // short. The cache is named after its contents, so the file is still right.
       if (await cache.match(url)) return;
-      // `reload` prevents a new shell cache being populated from a stale HTTP cache.
-      const response = await fetch(new Request(url, { cache: 'reload' }));
-      if (!response.ok || response.redirected) throw new Error(`${url}: HTTP ${response.status}`);
-      await cache.put(url, response);
+      // The page has just downloaded most of these, and the browser still holds them. What it
+      // holds of an older version does not match, and is asked for again.
+      let [response, bytes] = await get(url, 'default');
+      if (!await isOurs(url, bytes)) [response, bytes] = await get(url, 'reload');
+      // For a minute after a release the network hands out old files among the new, and
+      // names read with the old weights are wrong names. Such a mix is no version.
+      if (!await isOurs(url, bytes)) throw new Error(`${url} is from another version`);
+      // Saved from memory: a clone of a large response read at the same time fails to save.
+      // The headers stay, without them the page loses its threads; these two are about the transfer.
+      const headers = new Headers(response.headers); headers.delete('Content-Encoding'); headers.delete('Content-Length');
+      await cache.put(url, new Response(bytes, { headers }));
     }));
     // All or nothing. A version that is missing a file must not replace the one
     // before it: activating deletes the old files, and offline there is nowhere

@@ -32,11 +32,12 @@ should be exact starts disagreeing about iron by 0.01.
 
 ## 3. The camera — "does the number match what a person sees?"
 
-Six measurements, because no one of them is the whole truth:
+Seven measurements, because no one of them is the whole truth:
 
 | | question | truth |
 |---|---|---|
 | `eval/daily-photos.mjs` | photos people took of what they ate: calories and macros right? | estimates by eye, written down before any output was seen |
+| `eval/everyday-photos.mjs` | the same, 335 photos of 22 people the camera never saw; enough of them to tell versions apart | estimates by eye, half of them sealed |
 | `eval/world-photos.mjs` | 124 dishes from many cuisines: name, sides, helping | estimates by eye; the photos were set aside before training |
 | `eval/weighed-plates.mjs` | canteen plates: how right, and what do names and a scale add? | a scale |
 | `npm run test:vision` | 85 plates from 13 cuisines: dish names and calories | bands read by a person |

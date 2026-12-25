@@ -655,3 +655,495 @@
 470 12 76 13 | Idli, Dosa, Coconut chutney, Tomato chutney |  | a/train-00003-of-00005.parquet:23:64:
 410 9 60 15 | Dosa, Coconut chutney, Tomato chutney | dosa | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:146:5
 480 12 70 17 | Dosa, Sambar, Coconut chutney, Tomato chutney | dosa | b/test-00000-of-00001-75236f054535aed8.parquet:0:283:5
+380 16 52 12 | Porridge, Fresh herbs | Bubur_ayam | advancedcv/Bubur_ayam→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:3:36
+200 17 14 9 | Beans | Natto | advancedcv/Natto→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:13:58
+420 9 58 17 | Aloo masala, Chapati |  | a/train-00000-of-00005.parquet:23:76:
+300 10 50 7 | Idli, Coconut chutney, Sambar, Tomato chutney |  | a/train-00002-of-00005.parquet:20:9:
+320 13 40 12 | Vegetable soup, Pesto | Minestrone | advancedcv/Minestrone→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:7:45
+280 5 32 15 | Coconut |  | a/test-00000-of-00001.parquet:3:19:
+380 38 14 19 | Chicken breast, Radish, Peas, Green salad | Chicken_salad | advancedcv/Chicken_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:25:3
+650 17 80 29 | Poori, Chana masala, Tomato, Onion |  | a/train-00003-of-00005.parquet:20:32:
+420 12 42 23 | Pakora, Ketchup |  | a/train-00004-of-00005.parquet:2:70:
+480 7 52 27 | Onion rings | Onion_ring | advancedcv/Onion_ring→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:15:77
+420 11 60 15 | Vada pav, Onion, Tomato chutney, Green chutney |  | a/test-00000-of-00001.parquet:12:73:
+290 9 50 6 | Naan |  | a/train-00001-of-00005.parquet:4:59:
+300 5 36 15 | Biscuits | Peanut_butter_cookie | advancedcv/Peanut_butter_cookie→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:22:70
+800 20 108 32 | Vada pav, Green chutney |  | a/train-00000-of-00005.parquet:15:51:
+430 11 64 14 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00004-of-00005.parquet:8:20:
+320 9 44 12 |  |  | a/train-00001-of-00005.parquet:2:74:
+350 60 6 9 | Crab, Shrimp, Lemon | Plateau_de_fruits_de_mer | advancedcv/Plateau_de_fruits_de_mer→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:27:2
+380 14 40 18 | Pakora, Green chutney |  | a/train-00002-of-00005.parquet:14:58:
+520 24 72 15 | Fried rice, Shrimp |  | a/test-00000-of-00001.parquet:17:2:
+330 4 42 16 | Biscuits | Carrot_cake_cookie | advancedcv/Carrot_cake_cookie→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:12:22
+260 6 36 10 | Tea with milk, Biscuits |  | a/train-00000-of-00005.parquet:2:57:
+280 8 26 16 | Custard | Cheese_pudding | advancedcv/Cheese_pudding→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:18:90
+680 16 94 27 | Pav bhaji, Bread roll, Butter, Onion, Lemon, Fresh herbs |  | a/train-00002-of-00005.parquet:13:33:
+320 9 50 9 | Naan |  | a/train-00003-of-00005.parquet:23:45:
+620 35 16 46 | Pork, Cabbage | Pig's_trotters | advancedcv/Pig's_trotters→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:25:19
+320 12 38 13 |  |  | a/train-00000-of-00005.parquet:11:7:
+430 8 42 26 | Cheesecake, Whipped cream, Fruit compote | Cheesecake | advancedcv/Cheesecake→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:19:65
+120 4 15 5 | Tea with milk |  | a/train-00001-of-00005.parquet:25:20:
+60 2 9 2 | Pickles, Cucumber | Pickled_cucumber | advancedcv/Pickled_cucumber→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:23:90
+300 7 16 23 |  | Mirchi_ka_salan | advancedcv/Mirchi_ka_salan→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:7:69
+420 6 60 17 |  | Cheese_roll | advancedcv/Cheese_roll→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:19:39
+400 6 46 21 | Cherries, Whipped cream | Cherry_cake | advancedcv/Cherry_cake→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:20:24
+380 12 46 16 | Vegetable soup, Wholemeal bread, Soft cheese | Carrot_soup | advancedcv/Carrot_soup→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:13:61
+190 28 8 5 | Sushi, Shrimp, Lemon | Botan-ebi | advancedcv/Botan-ebi→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:0:10
+420 10 62 15 | Poha, Peanuts, Lemon |  | a/train-00004-of-00005.parquet:17:64:
+260 5 38 10 | Aloo masala, Coconut chutney |  | a/train-00001-of-00005.parquet:13:74:
+450 36 22 24 | Crab | Chilli_crab | advancedcv/Chilli_crab→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:26:31
+680 24 80 29 | Fried rice, Fried egg, Bacon | Nasi_goreng | advancedcv/Nasi_goreng→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:12:19
+420 6 50 22 | Milk | Butter_pie | advancedcv/Butter_pie→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:7:33
+560 15 68 25 | Poori, Chana masala, Tomato, Onion, Lemon |  | a/train-00002-of-00005.parquet:18:86:
+300 8 46 9 |  | Payasam | advancedcv/Payasam→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:21:76
+1080 26 152 41 | Poori, Chana masala, Raita, Pulao, Gulab jamun, Ice cream, Onion, Orange juice |  | a/train-00003-of-00005.parquet:23:99:
+280 7 32 14 | Vegetable soup | Carrot_soup | advancedcv/Carrot_soup→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:13:77
+280 11 40 8 | Dhokla |  | a/train-00003-of-00005.parquet:25:29:
+420 40 10 24 | Chicken curry |  | a/train-00002-of-00005.parquet:11:88:
+330 11 34 17 | Vegetable soup, Crisps | Caldo_verde | advancedcv/Caldo_verde→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:10:4
+600 38 68 19 | Rice noodles, Beef | Bun_bo_hue | advancedcv/Bun_bo_hue→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:4:41
+380 58 14 10 | Mussels, Crab, Shrimp, Lemon | Plateau_de_fruits_de_mer | advancedcv/Plateau_de_fruits_de_mer→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:26:99
+350 9 44 15 | Pav bhaji, Bread roll, Onion, Lemon, Butter, Fresh herbs |  | a/train-00001-of-00005.parquet:11:87:
+330 6 48 13 | Gulab jamun |  | a/test-00000-of-00001.parquet:1:97:
+560 44 32 28 | Chicken breast, Mushrooms, Mashed potatoes | Chicken_marsala | advancedcv/Chicken_marsala→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:23:17
+360 11 34 20 | Pakora, Ketchup |  | a/train-00001-of-00005.parquet:24:55:
+390 12 24 27 | Vegetable curry, Cashews |  | a/train-00004-of-00005.parquet:15:28:
+720 28 88 28 | Fried rice, Kebab, Prawn crackers, Pickles, Tomato, Carrot, Cucumber | Nasi_kuning | advancedcv/Nasi_kuning→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:12:69
+720 28 92 27 | Noodles, Beef, Cooked peppers | Chow_mein | advancedcv/Chow_mein→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:28:10
+300 12 42 9 | Dhokla, Green chutney |  | a/train-00003-of-00005.parquet:9:19:
+640 24 68 31 | Meatballs, Naan, Curry sauce, Cucumber |  | a/test-00000-of-00001.parquet:14:56:
+380 22 18 24 | Spinach, Lemon | Oysters_Rockefeller | advancedcv/Oysters_Rockefeller→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:16:94
+700 38 78 26 | Beef, White rice | Mongolian_beef | advancedcv/Mongolian_beef→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:8:65
+560 14 76 22 | Pav bhaji, Bread roll, Butter, Onion, Lemon |  | a/train-00001-of-00005.parquet:0:32:
+320 9 46 11 | Toast, Tomato, Fresh herbs | Bruschetta | advancedcv/Bruschetta→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:2:60
+300 4 42 13 | Fruit tart | Pineapple_tart | advancedcv/Pineapple_tart→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:25:36
+220 9 30 7 | Dhokla, Coconut chutney |  | a/train-00002-of-00005.parquet:7:43:
+420 26 26 24 | Pakora, Cabbage | Pakora | advancedcv/Pakora→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:18:36
+680 30 98 19 | Chicken curry, White rice, Fresh herbs | Chicken_curry | advancedcv/Chicken_curry→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:22:58
+620 17 76 28 | Poori, Chana masala, Onion, Lemon |  | a/train-00004-of-00005.parquet:6:30:
+520 24 30 34 | Minced beef, Pomegranate, Walnuts | Chiles_en_nogada | advancedcv/Chiles_en_nogada→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:25:68
+520 13 74 19 | Pav bhaji, Bread roll, Onion, Lemon |  | a/train-00004-of-00005.parquet:6:45:
+320 26 22 14 | Pork | Charqui | advancedcv/Charqui→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:16:34
+400 7 34 27 | Chocolate mousse | Mousse | advancedcv/Mousse→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:8:82
+380 20 26 22 | Croissant, Cooked ham, Cheddar | Cheese_roll | advancedcv/Cheese_roll→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:19:12
+520 28 64 17 | Rice noodles, Fresh herbs | Bun_rieu | advancedcv/Bun_rieu→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:4:99
+450 8 76 12 |  | Nasi_kuning | advancedcv/Nasi_kuning→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:12:64
+360 12 56 10 | Chapati, Peas |  | a/train-00004-of-00005.parquet:10:30:
+430 20 20 30 | Boiled egg, Curry sauce |  | a/train-00004-of-00005.parquet:18:10:
+520 13 76 18 | Dosa, Aloo masala, Sambar, Tomato chutney, Green chutney |  | a/train-00001-of-00005.parquet:7:1:
+220 6 22 12 | Ice cream, Pistachios |  | a/train-00003-of-00005.parquet:4:51:
+650 42 62 26 | Chicken leg, White rice, Tomato sauce | Chicken_cacciatore | advancedcv/Chicken_cacciatore→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:21:91
+420 12 66 12 | Pizza with vegetables | Pizza_pugliese | advancedcv/Pizza_pugliese→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:26:52
+780 34 84 34 | Tortilla, Minced beef, White rice, Salsa, Lemon | Mission_burrito | advancedcv/Mission_burrito→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:8:23
+300 6 38 14 | Sweets |  | a/train-00004-of-00005.parquet:5:71:
+650 34 74 24 | Biryani, Chicken leg |  | a/train-00000-of-00005.parquet:14:59:
+240 8 46 3 | Chapati |  | a/train-00002-of-00005.parquet:8:72:
+470 19 17 36 | Paneer curry |  | a/train-00000-of-00005.parquet:1:57:
+380 14 52 13 | Chana masala |  | a/train-00004-of-00005.parquet:4:90:
+420 27 16 28 |  | Mapo_doufu | advancedcv/Mapo_doufu→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:3:59
+430 8 56 19 | Poori |  | a/train-00001-of-00005.parquet:21:86:
+420 36 20 22 | Crab | Chilli_crab | advancedcv/Chilli_crab→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:26:46
+750 40 68 35 | Chicken nuggets, Chips, Ketchup | Chicken_fingers | advancedcv/Chicken_fingers→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:23:7
+580 17 72 25 | Brown rice | Peanut_soup | advancedcv/Peanut_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:23:11
+330 18 48 7 | Rajma, Onion |  | a/train-00004-of-00005.parquet:16:60:
+460 13 60 19 | Chapati, Spinach, Butter |  | a/train-00004-of-00005.parquet:19:81:
+620 38 66 23 | White rice, Chicken leg | Brown_stew_chicken | advancedcv/Brown_stew_chicken→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:2:36
+420 24 62 8 | Fresh herbs | Bun_oc | advancedcv/Bun_oc→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:4:90
+260 20 18 12 | Vegetable soup | Cabbage_soup | advancedcv/Cabbage_soup→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:8:39
+230 7 32 8 |  |  | a/train-00003-of-00005.parquet:4:52:
+480 6 58 25 |  | Butter_cake | advancedcv/Butter_cake→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:6:22
+480 30 16 33 | Meatballs, Naan, Lemon |  | a/train-00004-of-00005.parquet:14:24:
+480 24 40 25 | Squid | Calamari | advancedcv/Calamari→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:9:50
+520 38 14 35 | Lamb, Paratha, Tea with milk | Mutton_korma | advancedcv/Mutton_korma→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:10:91
+270 4 36 12 | Jam | Macaron | advancedcv/Macaron→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:2:24
+400 14 66 9 | Idli, Sambar, Vada |  | a/train-00002-of-00005.parquet:2:81:
+400 4 58 17 | Blueberries | Cherry_pie | advancedcv/Cherry_pie→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:20:77
+400 13 28 26 | Crackers | Lobster_bisque | advancedcv/Lobster_bisque→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:1:47
+340 8 36 19 | Olive oil, Tomato | Panzanella | advancedcv/Panzanella→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:18:67
+480 36 16 30 | Beef | Pipikaula | advancedcv/Pipikaula→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:25:73
+350 13 34 18 | Pickles, Tomato, Mustard | Michigan_hot_dog | advancedcv/Michigan_hot_dog→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:6:17
+380 30 12 24 | Chicken breast, Parmesan | Caesar_salad | advancedcv/Caesar_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:8:83
+280 7 46 8 | Hot chocolate | Champurrado | advancedcv/Champurrado→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:15:55
+560 26 72 19 | Shrimp, Broccoli | Mie_goreng | advancedcv/Mie_goreng→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:6:65
+250 3 30 13 | Strawberries | Chocolate_covered_strawberries | advancedcv/Chocolate_covered_strawberries→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:27:21
+600 26 80 20 | Noodles, Cooked peppers | Lo_mein | advancedcv/Lo_mein→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:0:95
+380 6 46 19 | Ice cream, Cherries | Cherry_ice_cream | advancedcv/Cherry_ice_cream→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:20:45
+620 20 92 19 | Salsa | Mission_burrito | advancedcv/Mission_burrito→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:8:35
+720 17 90 33 | Poori, Chana masala, Halwa |  | a/train-00000-of-00005.parquet:14:89:
+260 22 24 8 |  | Chicken_noodle_soup | advancedcv/Chicken_noodle_soup→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:23:70
+680 26 88 25 | White rice | Butadon | advancedcv/Butadon→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:6:4
+540 36 66 15 | White rice | Bourbon_chicken | advancedcv/Bourbon_chicken→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:1:7
+340 5 42 17 |  | Bugnes | advancedcv/Bugnes→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:3:96
+280 26 24 9 | Lemon | Ceviche | advancedcv/Ceviche→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:14:96
+240 6 30 11 | Cauliflower |  | a/train-00001-of-00005.parquet:20:26:
+600 15 84 23 | Pav bhaji, Bread roll, Onion, Lemon |  | a/train-00000-of-00005.parquet:6:41:
+560 15 76 22 | Poori, Chana masala, Onion, Lemon |  | a/train-00003-of-00005.parquet:13:36:
+380 13 30 23 |  | Peanut_soup | advancedcv/Peanut_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:22:88
+400 10 56 15 | Naan, Butter |  | a/train-00000-of-00005.parquet:9:95:
+300 11 56 3 | White rice, Seaweed | Chazuke | advancedcv/Chazuke→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:16:93
+280 7 40 10 | White bread | Pappa_al_pomodoro | advancedcv/Pappa_al_pomodoro→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:18:96
+350 22 42 10 | Sweetcorn | Chowder | advancedcv/Chowder→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:28:30
+480 18 58 19 | Sushi | Cheese_maki | advancedcv/Cheese_maki→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:18:50
+300 9 46 9 |  | Bubur_kacang_hijau | advancedcv/Bubur_kacang_hijau→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:3:73
+650 32 46 38 | Sausage, Beans | Cassoulet | advancedcv/Cassoulet→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:13:95
+280 5 34 14 | Poori |  | a/train-00000-of-00005.parquet:17:67:
+520 30 66 15 | Green salad, Lemon, Fresh herbs | Bun_rieu | advancedcv/Bun_rieu→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:5:8
+450 16 18 35 | Paneer curry |  | a/test-00000-of-00001.parquet:1:46:
+230 26 14 8 | Chicken breast | Chicken_soup | advancedcv/Chicken_soup→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:25:15
+700 18 90 30 | Poori, Chana masala, Onion |  | a/test-00000-of-00001.parquet:19:4:
+820 34 106 29 | Pizza |  | a/train-00000-of-00005.parquet:12:24:
+800 23 114 29 | Dal, Lemon, Papad, Butter |  | a/train-00000-of-00005.parquet:25:0:
+520 34 68 12 | Bean sprouts, Fresh herbs, Carrot, Cabbage, Pork | Mi_Quang | advancedcv/Mi_Quang→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:5:65
+560 21 42 34 | Sausage, Mashed potatoes, Green salad | Botifarra | advancedcv/Botifarra→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:0:42
+680 17 88 29 | Poori, Chana masala, Carrot, Onion |  | a/train-00003-of-00005.parquet:18:65:
+300 15 9 23 | Caprese salad, Mozzarella, Tomato, Pesto | Caprese_salad | advancedcv/Caprese_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:10:38
+330 10 58 7 | Idli, Green chutney |  | a/train-00000-of-00005.parquet:14:8:
+850 38 68 47 | Hamburger, Chips |  | a/test-00000-of-00001.parquet:16:79:
+580 12 68 29 | Chips, Cola, Mayonnaise | Cheese_fries | advancedcv/Cheese_fries→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:17:97
+480 6 42 32 | Whipped cream, Blueberries | Buttercream | advancedcv/Buttercream→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:7:55
+440 18 16 34 | Paneer curry |  | a/train-00002-of-00005.parquet:3:89:
+480 13 70 17 | Vegetable curry, Chapati |  | a/test-00000-of-00001.parquet:8:62:
+780 32 88 33 |  | Burrito | advancedcv/Burrito→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:5:62
+520 17 74 18 | Bread roll, Lemon |  | a/train-00004-of-00005.parquet:10:75:
+600 30 72 21 | Boiled egg, Fresh herbs, Crackers | Mi_Quang | advancedcv/Mi_Quang→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:5:97
+120 0 30 0 |  | Lemonade | advancedcv/Lemonade→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:0:0
+360 21 9 27 | Caprese salad, Mozzarella, Tomato, Fresh herbs | Caprese_salad | advancedcv/Caprese_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:10:59
+740 24 88 32 |  | Char_kway_teow | advancedcv/Char_kway_teow→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:16:12
+560 36 32 32 | Pasta, Mushrooms | Paupiette | advancedcv/Paupiette→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:21:27
+460 32 14 31 | Chicken curry |  | a/train-00000-of-00005.parquet:25:9:
+140 4 26 2 | Carrot | Carrot_salad | advancedcv/Carrot_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:13:12
+560 15 76 22 | Pav bhaji, Bread roll, Onion, Butter |  | a/train-00003-of-00005.parquet:18:62:
+540 28 66 18 | Tofu, Pork | Okinawa_soba | advancedcv/Okinawa_soba→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:14:77
+340 9 48 13 |  | Bubur_kacang_hijau | advancedcv/Bubur_kacang_hijau→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:3:41
+720 17 88 34 | Poori, Chana masala, Halwa |  | a/train-00000-of-00005.parquet:8:52:
+480 6 60 24 | Whipped cream | Cherry_pie | advancedcv/Cherry_pie→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:21:3
+420 18 20 30 | Aubergine, Cooked tomato | Parmigiana | advancedcv/Parmigiana→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:19:30
+260 8 36 10 |  |  | a/train-00003-of-00005.parquet:15:72:
+560 28 70 19 | Fried rice, Shrimp |  | a/train-00001-of-00005.parquet:9:67:
+100 3 13 4 | Tea with milk |  | a/train-00003-of-00005.parquet:22:98:
+300 13 24 17 | White bread | Cabbage_soup | advancedcv/Cabbage_soup→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:8:27
+400 13 68 8 | Noodles, Broth | Noodle_soup | advancedcv/Noodle_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:13:88
+230 3 28 12 | Biscuits | Butter_pecan | advancedcv/Butter_pecan→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:6:77
+620 25 42 39 | Sausage, Spinach, Mushrooms, Hummus | Mushroom_gravy | advancedcv/Mushroom_gravy→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:9:83
+70 14 1 1 | Shrimp | Botan-ebi | advancedcv/Botan-ebi→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:0:4
+720 30 74 34 | Hamburger, Sweet potato |  | a/test-00000-of-00001.parquet:3:95:
+380 30 12 24 | Minced beef, Onion, Bean sprouts | Meatloaf | advancedcv/Meatloaf→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:3:71
+580 18 86 18 | Spaghetti, Cherries | Pasta_al_pomodoro | advancedcv/Pasta_al_pomodoro→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:20:18
+380 5 42 21 | Ice cream, Whipped cream, Cherries | Cherry_ice_cream | advancedcv/Cherry_ice_cream→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:20:46
+260 13 34 8 | Dhokla, Fresh herbs |  | a/test-00000-of-00001.parquet:13:20:
+260 3 44 8 | Fruit compote, Custard, Apple |  | a/train-00003-of-00005.parquet:18:32:
+480 16 78 11 | Idli, Coconut chutney, Sambar |  | a/train-00003-of-00005.parquet:23:24:
+300 7 44 11 | Bread roll, Aloo masala, Pomegranate |  | a/train-00002-of-00005.parquet:6:3:
+560 14 78 21 | Pav bhaji, Bread roll, Onion, Lemon, Butter |  | a/train-00001-of-00005.parquet:2:95:
+260 8 48 4 | Bread roll | Bread_roll | advancedcv/Bread_roll→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:1:52
+480 22 50 21 | Tortilla, Refried beans, Tomato, Salsa | Burrito | advancedcv/Burrito→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:5:43
+340 9 36 18 | Hot chocolate, Whipped cream |  | a/train-00003-of-00005.parquet:4:74:
+680 36 76 26 | Beef, White rice | Mongolian_beef | advancedcv/Mongolian_beef→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:8:45
+640 40 74 20 | Chicken breast, White rice, Broccoli | Orange_chicken | advancedcv/Orange_chicken→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:16:28
+240 8 44 4 | Chapati |  | a/train-00000-of-00005.parquet:24:56:
+280 7 34 13 | Pav bhaji, Butter, Lemon |  | a/train-00001-of-00005.parquet:1:47:
+300 4 50 9 | Dumplings |  | a/test-00000-of-00001.parquet:15:69:
+260 32 6 12 | Pork, Broth | Pig's_organ_soup | advancedcv/Pig's_organ_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:24:45
+460 15 66 15 | Chapati, Chana masala |  | a/train-00004-of-00005.parquet:19:77:
+330 7 52 10 | Pancakes |  | a/train-00003-of-00005.parquet:24:12:
+330 6 42 15 |  | Paczki | advancedcv/Paczki→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:17:58
+290 3 56 6 | Mango, Grapefruit | Mango_pomelo_sago | advancedcv/Mango_pomelo_sago→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:2:74
+780 58 52 38 | Beef, Pork, Tuna, Chicken wings, Spinach, White rice | Pipikaula | advancedcv/Pipikaula→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:25:85
+780 19 92 37 | Poori, Chana masala, Green chutney, Onion, Pickles |  | a/train-00001-of-00005.parquet:18:83:
+330 21 13 21 | Tomato, Fresh herbs | Oyster_omelette | advancedcv/Oyster_omelette→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:16:73
+400 19 15 30 | Paneer curry |  | a/train-00004-of-00005.parquet:10:52:
+600 15 82 23 | Pav bhaji, Bread roll, Onion, Lemon, Butter |  | a/train-00004-of-00005.parquet:20:60:
+360 20 34 16 | Dal, Onion |  | a/train-00002-of-00005.parquet:0:9:
+330 11 59 6 | Idli, Sambar, Coconut chutney |  | a/train-00000-of-00005.parquet:18:77:
+100 3 13 4 | Tea with milk |  | a/train-00002-of-00005.parquet:23:61:
+560 22 38 36 | Pomegranate | Chiles_en_nogada | advancedcv/Chiles_en_nogada→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:25:50
+230 11 28 8 | Dhokla, Green chutney |  | a/test-00000-of-00001.parquet:19:19:
+90 4 11 3 | Vegetable soup | Lettuce_soup | advancedcv/Lettuce_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:0:69
+540 14 74 21 | Pav bhaji, Bread roll, Lemon, Butter |  | a/test-00000-of-00001.parquet:17:31:
+480 11 78 14 | Fried rice |  | a/train-00000-of-00005.parquet:20:35:
+200 5 28 8 | Tea with milk, Biscuits |  | a/train-00001-of-00005.parquet:0:58:
+780 46 52 43 | Chicken breast, Mashed potatoes | Chicken_Kiev | advancedcv/Chicken_Kiev→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:21:42
+270 8 45 6 | Naan |  | a/train-00001-of-00005.parquet:14:85:
+460 18 60 16 | Dumplings, Chilli sauce |  | a/train-00002-of-00005.parquet:0:77:
+560 16 78 20 | Pasta, Aubergine | Pasta_alla_Norma | advancedcv/Pasta_alla_Norma→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:20:42
+390 40 18 17 | Chicken nuggets | Chicken_nugget | advancedcv/Chicken_nugget→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:24:7
+650 19 82 27 | Chana masala, Poori |  | a/train-00002-of-00005.parquet:25:22:
+420 30 14 27 | Chicken curry |  | a/test-00000-of-00001.parquet:19:52:
+720 32 74 33 | Waffle, Chicken nuggets | Chicken_and_waffles | advancedcv/Chicken_and_waffles→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:21:73
+620 38 70 21 | Chicken leg, White rice | Bourbon_chicken | advancedcv/Bourbon_chicken→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:1:30
+640 17 82 27 | Chana masala, Poori, Onion |  | a/train-00000-of-00005.parquet:9:45:
+210 1 20 14 | Whipped cream | Buttercream | advancedcv/Buttercream→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:7:39
+360 14 62 6 | White rice, Beans | Natto | advancedcv/Natto→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:13:22
+420 28 26 23 | Pork, Cooked carrots, Boiled potatoes | Menudo | advancedcv/Menudo→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:5:58
+230 7 22 13 | Custard | Cheese_pudding | advancedcv/Cheese_pudding→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:18:71
+360 6 32 23 | Chocolate mousse, Raspberries | Mousse | advancedcv/Mousse→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:9:1
+290 8 47 8 | Naan, Butter, Fresh herbs |  | a/train-00002-of-00005.parquet:25:17:
+230 10 28 9 | Sour cream | Pea_soup | advancedcv/Pea_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:22:33
+100 2 22 0 |  | Carrot_juice | advancedcv/Carrot_juice→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:12:78
+620 38 58 26 | Chicken leg, White rice | Chicken_cacciatore | advancedcv/Chicken_cacciatore→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:22:17
+480 10 66 20 | Dosa, Aloo masala, Coconut chutney, Butter |  | a/train-00000-of-00005.parquet:15:29:
+480 42 20 26 | Chicken breast, Tomato sauce, Mozzarella | Chicken_parmigiana | advancedcv/Chicken_parmigiana→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:24:49
+220 7 42 3 | Bread roll | Bread_roll | advancedcv/Bread_roll→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:1:45
+190 5 16 12 | Coleslaw, Seeds | Broccoli_slaw | advancedcv/Broccoli_slaw→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:2:1
+110 2 24 0 | Carrot | Carrot_juice | advancedcv/Carrot_juice→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:12:97
+240 27 8 11 | Pork, Meatballs, Broth, Tofu | Pig's_organ_soup | advancedcv/Pig's_organ_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:24:47
+420 11 58 16 | Naan, Paneer curry |  | a/test-00000-of-00001.parquet:2:48:
+480 14 60 20 | Fried rice, Fried egg, Tomato, Cucumber | Nasi_goreng | advancedcv/Nasi_goreng→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:12:27
+380 24 24 21 | Salmon, Boiled potatoes | Lohikeitto | advancedcv/Lohikeitto→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:1:91
+260 20 8 16 | White fish, Pickles | Pickled_cucumber | advancedcv/Pickled_cucumber→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:23:84
+420 16 44 20 | Chapati, Paneer curry |  | a/train-00004-of-00005.parquet:3:60:
+330 6 46 14 | Sweet potato, Courgette, Cooked peppers, Onion, Crisps | Carrot_chips | advancedcv/Carrot_chips→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:12:60
+400 14 30 25 | Meatballs, Curry sauce |  | a/train-00001-of-00005.parquet:24:18:
+300 8 47 9 | Naan |  | a/train-00003-of-00005.parquet:19:96:
+120 4 22 2 | Chapati |  | a/train-00000-of-00005.parquet:11:79:
+90 2 11 4 | Macaroons | Macaron | advancedcv/Macaron→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:2:21
+340 13 38 15 |  |  | a/test-00000-of-00001.parquet:7:33:
+340 13 16 25 | Crab | Lobster_bisque | advancedcv/Lobster_bisque→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:1:31
+380 10 46 17 | White bread, Cream cheese | Cheese_bun | advancedcv/Cheese_bun→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:17:56
+340 9 50 11 | Naan |  | a/train-00002-of-00005.parquet:7:45:
+250 9 44 4 | Vegetable soup | Minestrone | advancedcv/Minestrone→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:7:41
+200 6 32 5 | Bread roll | Buttery_bread | advancedcv/Buttery_bread→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:7:95
+180 4 17 11 | Mixed vegetables |  | a/train-00003-of-00005.parquet:19:67:
+230 5 36 7 | Pani puri, Aloo masala, Tomato chutney, Lemon |  | a/test-00000-of-00001.parquet:13:9:
+340 9 50 11 | Naan |  | a/train-00004-of-00005.parquet:20:48:
+270 5 29 15 |  | Chakli | advancedcv/Chakli→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:15:46
+400 6 48 21 | Whipped cream | Butter_pie | advancedcv/Butter_pie→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:7:17
+560 15 72 23 | Poori, Chana masala, Onion |  | a/train-00004-of-00005.parquet:5:30:
+620 30 74 22 | Noodles, Pork | Okinawa_soba | advancedcv/Okinawa_soba→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:14:56
+400 3 68 13 | Jalebi |  | a/train-00002-of-00005.parquet:18:63:
+980 46 72 56 | Hamburger, Chips |  | a/train-00002-of-00005.parquet:21:30:
+520 18 66 20 | Noodles | Chow_mein | advancedcv/Chow_mein→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:28:17
+540 14 68 23 | Poori, Chana masala, Onion |  | a/train-00004-of-00005.parquet:5:35:
+580 40 30 33 | Beef, Tomato, Croquettes | Pommes_dauphine | advancedcv/Pommes_dauphine→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:27:71
+760 38 82 31 | Chicken curry, White rice, Naan |  | a/train-00004-of-00005.parquet:5:22:
+270 9 47 5 | Idli, Tomato chutney, Sambar |  | a/train-00004-of-00005.parquet:18:21:
+330 5 40 17 | Biscuits, Tomato | Peanut_butter_cookie | advancedcv/Peanut_butter_cookie→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:22:57
+390 13 58 12 | Dumplings, Tomato chutney |  | a/train-00004-of-00005.parquet:8:94:
+420 26 46 14 | Chilli sauce | Bubur_ayam | advancedcv/Bubur_ayam→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:3:20
+360 4 56 13 | Jalebi |  | a/train-00000-of-00005.parquet:6:21:
+620 24 34 43 | Sausage, Potato salad, Pickles, Onion | Botifarra | advancedcv/Botifarra→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:0:57
+520 23 42 29 | Tomato sauce, Green salad | Mozzarella_sticks | advancedcv/Mozzarella_sticks→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:9:53
+480 12 66 18 | Paratha, Dal |  | a/train-00000-of-00005.parquet:5:16:
+480 9 108 1 | White rice, Seaweed | Onigiri | advancedcv/Onigiri→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:15:39
+330 5 32 20 | Whipped cream | cafe_liegeois | advancedcv/cafe_liegeois→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:9:45
+580 30 50 29 | Lamb, White rice | Mutton_korma | advancedcv/Mutton_korma→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:10:98
+210 26 9 8 | Beef | Charqui | advancedcv/Charqui→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:16:30
+540 30 46 26 | Orange | Orange_chicken | advancedcv/Orange_chicken→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:16:35
+300 9 46 9 | Smoothie, Blueberries, Strawberries, Apricots, Dark chocolate | Milk_Shake | advancedcv/Milk_Shake→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:6:96
+430 27 28 23 | Salmon, Boiled potatoes, Cooked carrots | Lohikeitto | advancedcv/Lohikeitto→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:1:77
+380 5 48 19 | Muffin, Cherries | Cherry_cake | advancedcv/Cherry_cake→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:20:26
+400 7 46 21 | Whipped cream, Water | Cafe_Liegeois | advancedcv/Cafe_Liegeois→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:9:0
+620 16 78 27 | Poori, Chana masala | Poori | advancedcv/Poori→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:28:25
+480 7 50 28 | Whipped cream | Chocolate_marshmallow_pie | advancedcv/Chocolate_marshmallow_pie→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:27:73
+480 25 42 23 | Ham and cheese sandwich, Water with lemon, Pickles | Cheese_and_tomato_sandwich | advancedcv/Cheese_and_tomato_sandwich→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:17:9
+80 2 11 3 | Tea with milk |  | a/train-00002-of-00005.parquet:7:9:
+290 8 42 10 | White bread, Tomato | Bruschetta | advancedcv/Bruschetta→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:2:94
+190 4 17 12 |  |  | a/train-00001-of-00005.parquet:23:11:
+600 16 84 22 | Pav bhaji, Bread roll, Butter, Onion, Papad, Lemon |  | a/train-00004-of-00005.parquet:13:39:
+380 10 34 23 | Vegetable curry |  | a/train-00002-of-00005.parquet:23:52:
+310 27 4 21 | Beef, Parmesan, Green salad | Carpaccio | advancedcv/Carpaccio→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:10:80
+560 21 70 22 | Rice noodles, Boiled egg, Cucumber, Chilli sauce, Fish curry, White rice, Spring roll | Mee_siam | advancedcv/Mee_siam→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:4:75
+440 17 72 9 | Lentils, White bread, Lemon | Lentil_soup | advancedcv/Lentil_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:0:23
+720 48 64 30 | Spaghetti, Broccoli, Chicken breast | Parmigiana | advancedcv/Parmigiana→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:19:56
+570 30 66 20 | Noodles, Broth, Chilli sauce, Green salad | Mee_pok | advancedcv/Mee_pok→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:4:2
+700 31 74 31 | Pizza | Pizza_pugliese | advancedcv/Pizza_pugliese→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:26:78
+400 27 40 15 | Tortilla, Lemon |  | a/train-00000-of-00005.parquet:1:17:
+520 13 66 23 | Poori, Coconut chutney, Tomato chutney |  | a/test-00000-of-00001.parquet:15:15:
+900 42 92 40 | Waffle, Chicken nuggets, Maple syrup, Chilli sauce | Chicken_and_waffles | advancedcv/Chicken_and_waffles→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:21:60
+440 34 12 28 | Lamb, Fresh herbs | Mutton_handi | advancedcv/Mutton_handi→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:10:66
+320 6 24 22 | Potato salad | Olivier_salad | advancedcv/Olivier_salad→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:15:15
+380 9 54 14 | Vada pav, Vada, Green chutney |  | a/train-00002-of-00005.parquet:11:63:
+390 5 48 20 | Carrot cake, Milk | Carrot_cake | advancedcv/Carrot_cake→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:11:61
+160 3 14 10 |  |  | a/train-00003-of-00005.parquet:9:86:
+580 36 64 20 | Rice noodles, Beef, Bean sprouts, Fresh herbs, Fish sauce dip | Bun_bo_hue | advancedcv/Bun_bo_hue→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:4:42
+270 8 42 8 | White bread | Buttery_bread | advancedcv/Buttery_bread→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:8:12
+640 26 78 25 | Biryani, Raita |  | a/train-00003-of-00005.parquet:23:21:
+110 0 27 0 | Raspberries, Orange | Lemonade | advancedcv/Lemonade→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:0:1
+420 6 42 25 | Whipped cream, Ice cream | Cafe_liegeois | advancedcv/Cafe_liegeois→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:9:33
+360 18 14 26 | Lemon | Oysters_Rockefeller | advancedcv/Oysters_Rockefeller→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:17:5
+650 42 38 37 | White fish, Sausage, Green salad, Tomato, Bell pepper | Cebolada | advancedcv/Cebolada→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:14:42
+560 13 58 31 | Chips | Cheese_fries | advancedcv/Cheese_fries→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:18:3
+250 3 32 13 | Strawberries | Chocolate_covered_strawberries | advancedcv/Chocolate_covered_strawberries→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:27:17
+560 15 80 20 | Pav bhaji, Bread roll, Butter, Onion, Lemon |  | a/train-00002-of-00005.parquet:24:37:
+480 42 16 28 | Pork, Green beans, Gravy | Paupiette | advancedcv/Paupiette→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:21:22
+580 16 84 20 | Pav bhaji, Bread roll, Onion, Lemon, Fresh herbs |  | a/train-00004-of-00005.parquet:21:97:
+600 17 76 25 | Chana masala, Poori, Onion |  | a/test-00000-of-00001.parquet:17:93:
+320 5 48 12 | Gulab jamun |  | a/train-00001-of-00005.parquet:4:96:
+460 14 62 17 | White rice, Noodles, Boiled egg, Chilli sauce | Nasi_liwet | advancedcv/Nasi_liwet→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:12:97
+480 13 72 15 | Pav bhaji, Bread roll |  | a/train-00004-of-00005.parquet:24:29:
+320 8 45 12 |  | Payasam | advancedcv/Payasam→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:21:79
+380 21 18 25 | Omelette | Oyster_omelette | advancedcv/Oyster_omelette→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:16:57
+540 12 70 23 | Vegetable curry, Chapati |  | a/train-00001-of-00005.parquet:14:74:
+580 14 84 21 | Vada pav, Vada |  | a/train-00003-of-00005.parquet:20:24:
+110 4 14 4 | Tea with milk |  | a/train-00003-of-00005.parquet:15:10:
+680 34 76 26 | Chilli con carne, White rice, Sour cream, Lemon | Chili_con_carne | advancedcv/Chili_con_carne→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:26:28
+280 8 48 6 | Chapati |  | a/train-00000-of-00005.parquet:20:13:
+460 30 26 27 | Mixed salad, Cashews | Chinese_chicken_salad | advancedcv/Chinese_chicken_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:26:71
+330 16 26 18 | Chicken nuggets, Ketchup | Chicken_nugget | advancedcv/Chicken_nugget→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:24:13
+480 11 70 17 | Dosa, Coconut chutney, Green chutney |  | a/train-00004-of-00005.parquet:22:62:
+540 10 86 17 | Fried rice, Soy sauce, Chilli sauce |  | a/test-00000-of-00001.parquet:20:45:
+520 26 68 16 | Rice noodles, Fresh herbs | Bun_oc | advancedcv/Bun_oc→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:4:87
+350 8 52 12 | Pani puri, Onion |  | a/train-00001-of-00005.parquet:4:84:
+580 15 74 25 | Poori, Chana masala |  | a/train-00000-of-00005.parquet:1:78:
+560 14 66 27 | Pancakes, Maple syrup | Butter_pecan | advancedcv/Butter_pecan→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:6:88
+500 17 88 9 | Spaghetti, Tomato sauce, Broccoli | Pasta_al_pomodoro | advancedcv/Pasta_al_pomodoro→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:20:30
+620 28 78 22 | Pasta | Pasta | advancedcv/Pasta→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:19:79
+320 25 9 21 |  | Pig's_ear | advancedcv/Pig's_ear→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:24:37
+240 7 40 6 |  | Champurrado | advancedcv/Champurrado→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:15:58
+680 18 86 30 | Poori, Chana masala, Onion, Lemon |  | a/train-00002-of-00005.parquet:5:56:
+520 26 50 24 | Chapati, Paneer curry, Onion |  | a/train-00002-of-00005.parquet:22:53:
+290 10 58 2 | Idli, Sambar |  | a/train-00004-of-00005.parquet:12:95:
+430 20 66 9 | White rice, Seaweed, Salmon | Onigiri | advancedcv/Onigiri→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:15:41
+780 48 56 40 | Chicken breast, Chips, Broccoli, Carrot, Mushrooms, Tomato | Chicken_Kiev | advancedcv/Chicken_Kiev→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:21:22
+330 8 66 4 |  |  | a/train-00003-of-00005.parquet:16:8:
+360 12 64 6 | Idli, Green chutney |  | a/train-00001-of-00005.parquet:3:30:
+480 13 46 27 | Meat pasty |  | a/train-00004-of-00005.parquet:13:3:
+420 18 52 15 | Vegetable soup, Toast, Bacon | Pea_soup | advancedcv/Pea_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:22:29
+780 36 62 43 | Corn crisps, Sour cream, Tomato, Cheddar | Nachos | advancedcv/Nachos→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:11:34
+980 36 90 52 | Hamburger, Guacamole, Chips, Corn crisps, Bacon, Green salad, Tomato |  | a/train-00004-of-00005.parquet:1:57:
+190 3 32 6 | Mango | Mango_pudding | advancedcv/Mango_pudding→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:3:8
+460 24 50 18 | Hamburger, Onion, Fresh herbs |  | a/train-00001-of-00005.parquet:14:65:
+390 28 16 24 | Shrimp, White fish, Carrot | Chowder | advancedcv/Chowder→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:28:37
+520 12 72 20 | Paratha, Butter |  | a/train-00002-of-00005.parquet:6:58:
+480 32 28 27 | Meatballs, Quinoa, Spinach, Tomato |  | a/train-00002-of-00005.parquet:18:2:
+380 5 50 18 | Pancakes |  | a/test-00000-of-00001.parquet:10:67:
+520 12 58 27 | Tortilla, Dipping sauce |  | a/train-00001-of-00005.parquet:17:64:
+520 28 82 9 | Noodles, Boiled egg, Beef, Cucumber, Chilli sauce, Radish | Naengmyeon | advancedcv/Naengmyeon→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:11:93
+430 9 40 26 | Croquettes, Dipping sauce | Pommes_dauphine | advancedcv/Pommes_dauphine→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:27:91
+460 32 66 7 | Rice noodles, Chicken breast, Broth, Lemon, Fresh herbs | Pho | advancedcv/Pho→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:23:47
+760 28 78 38 | Paneer curry, Naan, Papad, Dal |  | a/test-00000-of-00001.parquet:7:28:
+950 23 126 40 | Dosa, Vada, Aloo masala, Sambar, Coconut chutney, Tomato chutney, Halwa, Idli, Cola |  | a/train-00001-of-00005.parquet:5:29:
+310 9 48 9 | Chapati, Vegetable curry, Tomato |  | a/train-00004-of-00005.parquet:3:94:
+270 5 28 15 | Coffee with milk, Whipped cream | Cafe_liegeois | advancedcv/Cafe_liegeois→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:9:21
+560 24 76 18 | Biryani, Almonds, Fresh herbs |  | a/train-00000-of-00005.parquet:16:18:
+800 42 84 33 | Chicken curry, White rice, Naan, Lemon |  | a/train-00002-of-00005.parquet:8:0:
+430 10 64 15 | Dosa, Sambar, Coconut chutney |  | a/train-00004-of-00005.parquet:7:52:
+640 14 82 29 | Poori, Vegetable curry, Halwa | Poori | advancedcv/Poori→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:28:36
+580 19 78 21 | Pasta, Aubergine, Feta, Tomato sauce, Fresh herbs | Pasta_alla_Norma | advancedcv/Pasta_alla_Norma→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:20:49
+160 5 11 11 | Mushrooms, Gravy | Mushroom_gravy | advancedcv/Mushroom_gravy→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:9:80
+330 16 26 18 | Croquettes | Pasteis_de_Bacalhau | advancedcv/Pasteis_de_Bacalhau→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:20:99
+420 21 34 22 | Croquettes | Pasteis_de_Bacalhau | advancedcv/Pasteis_de_Bacalhau→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:21:8
+620 21 66 30 | Paneer curry, Naan |  | a/train-00000-of-00005.parquet:2:40:
+390 5 48 20 | Fruit tart, Whipped cream, Plums | Plum_cake | advancedcv/Plum_cake→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:27:26
+320 4 29 21 | Whipped cream, Chocolate mousse | Cafe_Liegeois | advancedcv/Cafe_Liegeois→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:8:99
+310 5 48 11 | Gulab jamun |  | a/train-00003-of-00005.parquet:16:7:
+760 30 88 32 | White rice, Pork, Bean sprouts | Butadon | advancedcv/Butadon→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:5:99
+340 6 38 18 |  | Chakli | advancedcv/Chakli→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:15:12
+720 38 52 40 | Beans, Sausage, Pork | Cassoulet | advancedcv/Cassoulet→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:13:92
+480 22 52 20 | Tortilla, Green salad, Tomato, Onion, Sweetcorn |  | a/train-00003-of-00005.parquet:7:32:
+230 8 42 3 | Wholemeal bread | Carrot_bread | advancedcv/Carrot_bread→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:11:20
+280 4 48 8 |  | Nuomici | advancedcv/Nuomici→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:14:41
+340 10 62 6 | Naan |  | a/train-00002-of-00005.parquet:7:1:
+540 26 66 19 | Noodles, Broth, Pork, Green salad | Mee_pok | advancedcv/Mee_pok→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:4:15
+560 6 66 30 | Carrot cake, Pistachios | Carrot_cake | advancedcv/Carrot_cake→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:11:52
+330 22 38 10 | Noodles, Chicken breast, Cooked carrots, Broth, Celery | Chicken_noodle_soup | advancedcv/Chicken_noodle_soup→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:23:83
+520 13 76 18 | Dosa, Sambar, Coconut chutney, Tomato chutney, Aloo masala |  | a/train-00001-of-00005.parquet:9:51:
+460 48 14 23 | Chicken breast, Mushrooms, Gravy | Chicken_marsala | advancedcv/Chicken_marsala→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:23:26
+200 8 38 2 |  | Lentil_soup | advancedcv/Lentil_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:0:38
+700 25 58 41 | Paneer curry, Naan |  | a/train-00003-of-00005.parquet:6:48:
+230 7 32 8 | Smoothie | Milk_Shake | advancedcv/Milk_Shake→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:7:10
+720 21 92 30 | Chana masala, Poori, Onion, Lemon, Radish |  | a/train-00000-of-00005.parquet:8:81:
+380 10 42 19 | Croutons, Tomato, Onion, Fresh herbs | Panzanella | advancedcv/Panzanella→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:18:72
+460 14 44 25 | Pakora, Green chutney, Sweet and sour sauce | Pakora | advancedcv/Pakora→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:18:22
+480 34 12 33 | Pork | Pig's_trotters | advancedcv/Pig's_trotters→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:24:84
+250 8 46 4 | Chapati |  | a/test-00000-of-00001.parquet:2:70:
+820 36 88 36 | Pizza, Fried egg, Bacon, Asparagus | Pizza_carbonara | advancedcv/Pizza_carbonara→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:26:26
+400 30 28 19 | Chicken breast, Edamame, Bell pepper, Cabbage, Carrot | Chinese_chicken_salad | advancedcv/Chinese_chicken_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:26:72
+210 3 32 8 | Mango | Mango_pudding | advancedcv/Mango_pudding→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:2:92
+130 4 17 5 | Tea with milk |  | a/train-00000-of-00005.parquet:7:88:
+340 4 46 16 | Biscuits, Cream cheese | Carrot_cake_cookie | advancedcv/Carrot_cake_cookie→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:12:17
+480 28 36 25 | Squid, Lemon, White wine | Calamari | advancedcv/Calamari→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:9:74
+720 38 58 38 | Hamburger, Coleslaw, Onion, Green salad |  | a/train-00000-of-00005.parquet:0:25:
+480 17 78 11 | Pasta, Broccoli, Carrot, Green salad | Pasta | advancedcv/Pasta→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:19:88
+270 32 16 9 | White fish, Peas, Lemon, Tomato | Mushy_peas | advancedcv/Mushy_peas→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:10:33
+120 4 16 4 | Tea with milk |  | a/train-00003-of-00005.parquet:14:64:
+780 34 70 41 | Corn crisps, Chilli con carne, Cheddar | Nachos | advancedcv/Nachos→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:11:27
+520 13 36 36 | Curry sauce, Croquettes |  | a/train-00001-of-00005.parquet:10:26:
+640 22 88 22 | Noodles, Pork, Onion | Lo_mein | advancedcv/Lo_mein→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:1:21
+400 17 62 9 | Noodles, Carrot, Broth | Noodle_soup | advancedcv/Noodle_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:13:92
+320 30 12 17 |  | Menudo | advancedcv/Menudo→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:5:39
+480 29 66 11 | Rice noodles, Beef, Meatballs, Bean sprouts, Broth, Fresh herbs, Lemon | Pho | advancedcv/Pho→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:23:49
+340 5 48 14 | Fruit tart, Plums | Plum_cake | advancedcv/Plum_cake→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:27:31
+680 32 78 26 | Rice noodles, Shrimp, Bean sprouts, Lemon, Chilli sauce, Squid | Char_kway_teow | advancedcv/Char_kway_teow→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:16:23
+520 36 34 27 | Shrimp, Toast | Bouillabaisse | advancedcv/Bouillabaisse→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:0:94
+660 14 74 35 | Curry sauce, Croquettes, White rice |  | a/train-00001-of-00005.parquet:17:32:
+450 18 38 25 | Sausage, Bread roll, Minced beef, Onion, Mustard | Michigan_hot_dog | advancedcv/Michigan_hot_dog→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:6:34
+280 12 26 14 | Vegetable soup, Sausage | Caldo_verde | advancedcv/Caldo_verde→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:10:24
+420 9 62 16 | Vada pav, Green salad, Onion, Pomegranate |  | a/train-00004-of-00005.parquet:20:15:
+480 26 34 27 | Meatballs, Boiled potatoes, Radish |  | a/train-00002-of-00005.parquet:22:11:
+620 36 66 24 | Chilli con carne, White rice | Chili_con_carne | advancedcv/Chili_con_carne→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:25:96
+160 5 21 6 | Tea with milk, Rusks |  | a/train-00004-of-00005.parquet:2:63:
+420 5 58 19 | Biscuits, Sweets | Chocolate_marshmallow_pie | advancedcv/Chocolate_marshmallow_pie→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:27:70
+560 18 62 27 | Noodles, Fried egg, Tomato, Cucumber | Mie_goreng | advancedcv/Mie_goreng→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:6:69
+480 11 72 16 | Dosa, Tomato chutney, Coconut chutney, Sambar |  | a/test-00000-of-00001.parquet:14:54:
+330 8 26 22 | Potato salad, Pickles | Olivier_salad | advancedcv/Olivier_salad→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:15:10
+480 8 46 29 | Cheesecake, Raspberries, Coffee with milk, Chocolate cake | Cheesecake | advancedcv/Cheesecake→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:19:56
+620 36 68 22 | Paella, Shrimp, Mussels, Lemon | Paella | advancedcv/Paella→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:17:81
+420 26 16 28 | Tofu | Mapo_doufu | advancedcv/Mapo_doufu→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:3:38
+420 6 38 27 | Whipped cream, Ice cream | cafe_liegeois | advancedcv/cafe_liegeois→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:9:48
+620 30 46 35 |  | Melt_sandwich | advancedcv/Melt_sandwich→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:4:97
+480 18 50 23 | Paratha, Onion |  | a/train-00000-of-00005.parquet:13:21:
+450 6 68 17 | Gulab jamun |  | a/train-00001-of-00005.parquet:23:45:
+480 22 84 6 | Noodles, Boiled egg, Beef, Cucumber, Pear, Radish | Naengmyeon | advancedcv/Naengmyeon→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:11:66
+520 13 70 21 | Pav bhaji, Bread roll, Onion, Lemon, Butter |  | a/train-00000-of-00005.parquet:14:24:
+260 7 30 12 | Tomato soup, Mozzarella, Fresh herbs, Tomato | Pappa_al_pomodoro | advancedcv/Pappa_al_pomodoro→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:19:19
+220 7 20 13 | Carrot, Peanuts | Carrot_salad | advancedcv/Carrot_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:13:41
+380 26 8 27 | Pork | Meatloaf | advancedcv/Meatloaf→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:3:89
+320 10 62 4 | Sushi, Soy sauce | Cheese_maki | advancedcv/Cheese_maki→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:18:35
+420 7 50 21 | Onion rings | Onion_ring | advancedcv/Onion_ring→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:15:78
+680 18 86 29 | Poori, Chana masala, Onion |  | a/train-00003-of-00005.parquet:18:54:
+380 9 48 17 |  | Cheese_bun | advancedcv/Cheese_bun→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:17:51
+620 27 62 29 | Pizza, Tomato |  | a/train-00000-of-00005.parquet:21:68:
+290 10 46 7 | Idli, Sambar, Coconut chutney |  | a/train-00003-of-00005.parquet:1:34:
+720 20 92 30 | Poori, Chana masala, Carrot, Onion |  | a/train-00003-of-00005.parquet:17:76:
+640 40 44 34 | Lamb, Naan | Mutton_handi | advancedcv/Mutton_handi→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:10:76
+450 36 18 26 | Chicken leg, Cooked carrots, Cooked peppers | Brown_stew_chicken | advancedcv/Brown_stew_chicken→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:2:37
+480 36 48 16 | Chicken nuggets, Sweetcorn, Dipping sauce, Strawberries, Blueberries | Chicken_fingers | advancedcv/Chicken_fingers→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:22:77
+320 5 42 15 | Loaf cake, Carrot | Carrot_bread | advancedcv/Carrot_bread→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:11:34
+560 22 44 33 |  | Melt_sandwich | advancedcv/Melt_sandwich→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:5:18
+700 30 72 32 | Pizza with ham, Fried egg | Pizza_carbonara | advancedcv/Pizza_carbonara→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:26:12
+310 11 54 5 | Idli, Sambar, Coconut chutney |  | a/train-00001-of-00005.parquet:24:96:
+620 26 78 22 | Rice noodles, Shrimp, Omelette, Lemon | Mee_siam | advancedcv/Mee_siam→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:4:79
+620 42 40 32 | Beef, Fried egg, Boiled potatoes, White bread, Onion | Cebolada | advancedcv/Cebolada→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:14:54
+560 14 82 19 | Pav bhaji, Bread roll, Onion, Lemon |  | a/train-00001-of-00005.parquet:25:25:
+600 14 84 23 | Vada pav, Green chutney, Fresh herbs |  | a/test-00000-of-00001.parquet:19:88:
+380 42 18 15 | Shrimp, White fish | Bouillabaisse | advancedcv/Bouillabaisse→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:0:96
+380 14 14 30 | Paneer curry | Mirchi_ka_salan | advancedcv/Mirchi_ka_salan→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:7:88
+520 18 94 8 | Idli, Sambar, Coconut chutney, Tomato chutney |  | a/train-00002-of-00005.parquet:3:44:
+340 3 50 14 | Pineapple, Cherries | Pineapple_tart | advancedcv/Pineapple_tart→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:25:56
+420 16 38 23 | Toast, Green salad | Cheese_and_tomato_sandwich | advancedcv/Cheese_and_tomato_sandwich→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:17:43
+560 52 22 29 | Chicken breast, Mozzarella, Tomato sauce, Fresh herbs, Red wine | Chicken_parmigiana | advancedcv/Chicken_parmigiana→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:24:64
+330 5 52 12 |  | Nuomici | advancedcv/Nuomici→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:14:37
+400 6 48 20 |  | Bugnes | advancedcv/Bugnes→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:4:11
+380 4 50 18 |  | Butter_cake | advancedcv/Butter_cake→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:6:50
+420 52 8 20 | Kebab, Onion, Green chutney, Fresh herbs |  | a/train-00000-of-00005.parquet:0:63:
+680 28 66 33 | Pizza, Bacon, Pickles |  | a/train-00000-of-00005.parquet:17:79:
+320 16 52 5 | White rice, Seaweed | Chazuke | advancedcv/Chazuke→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:17:1
+340 9 52 11 | Naan |  | a/train-00003-of-00005.parquet:6:91:
+185 4 14 13 | Coleslaw | Broccoli_slaw | advancedcv/Broccoli_slaw→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:1:91
+380 5 62 13 | Ice cream | Mango_pomelo_sago | advancedcv/Mango_pomelo_sago→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:2:51
+260 8 46 5 | Chapati |  | a/train-00000-of-00005.parquet:8:2:
+380 28 10 25 | Pork, Vegetable soup | Lettuce_soup | advancedcv/Lettuce_soup→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:0:60
+480 10 64 20 | Poori |  | a/train-00002-of-00005.parquet:2:8:
+420 18 32 24 | Mozzarella | Mozzarella_sticks | advancedcv/Mozzarella_sticks→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:9:38
+220 26 12 7 | Squid, Lemon, Onion, Tomato | Ceviche | advancedcv/Ceviche→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:14:97
+390 10 60 12 | Pani puri, Boiled potatoes, Chickpeas, Dipping sauce |  | a/test-00000-of-00001.parquet:10:24:
+720 36 78 29 | Chicken curry, White rice, Cooked carrots, Boiled potatoes | Chicken_curry | advancedcv/Chicken_curry→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:22:48
+780 20 94 36 | Poori, Chana masala, Onion, Lemon |  | a/train-00003-of-00005.parquet:15:70:
+420 30 14 27 | Green salad, Chicken breast | Caesar_salad | advancedcv/Caesar_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:8:97
+520 13 76 18 | Bread roll, Croquettes, Peas, Carrot |  | a/test-00000-of-00001.parquet:0:38:
+320 20 34 12 |  | Chicken_soup | advancedcv/Chicken_soup→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:25:47
+580 28 72 20 | Paella, Shrimp, Mussels | Paella | advancedcv/Paella→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:17:96
+420 30 34 18 | Mixed salad, Chicken breast | Chicken_salad | advancedcv/Chicken_salad→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:25:1
+620 14 82 26 | Dosa, Sambar, Green chutney, Aloo masala |  | a/train-00000-of-00005.parquet:16:36:
+220 5 22 13 | Ice cream |  | a/test-00000-of-00001.parquet:19:59:
+520 18 74 17 | White rice, Fried tofu, Fresh herbs | Nasi_liwet | advancedcv/Nasi_liwet→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:13:8
+620 15 88 24 | Pav bhaji, Bread roll, Onion, Lemon, Papad, Butter, Tomato chutney |  | a/test-00000-of-00001.parquet:8:32:
+300 12 40 10 | Dhokla, Green chutney, Dipping sauce |  | a/train-00000-of-00005.parquet:16:35:
+260 9 46 4 | Chapati |  | a/train-00002-of-00005.parquet:5:75:
+300 8 30 16 | Pakora |  | a/train-00001-of-00005.parquet:7:74:
+560 14 74 23 | Pav bhaji, Bread roll, Butter, Lemon |  | a/train-00000-of-00005.parquet:8:47:
+380 6 50 17 | Jam | Paczki | advancedcv/Paczki→train→advancedcv_Food500Cap_train-00004-of-00007-34cdb0916951598d.parquet:17:43
+400 4 62 15 |  |  | a/test-00000-of-00001.parquet:14:33:
+260 28 3 15 | Beef, Green salad, Parmesan | Carpaccio | advancedcv/Carpaccio→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:11:5
+480 14 62 20 | Tortilla, Mixed salad |  | a/train-00001-of-00005.parquet:23:65:

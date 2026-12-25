@@ -76,11 +76,21 @@ def beside(food):
     p[mine] = 1; return p
 
 
+def set_apart(info, L, f):
+    """Photos much like one of the world test (by their features `f`) are in no training, under
+    whatever name they come. Returns which views are the test's own, are like them, were looked at."""
+    kind, part = L['kind'], L['part']; photos = {v['photo'] for v in json.load(open(os.path.join(ROOT, 'eval/world-truth.json'))).values()}
+    short = np.array([i.split('|', 2)[2] if k == 'dish' else i.split('|', 2)[0] + '|' + i.split('|', 2)[2] for i, k in zip(info, kind)]); mine = np.isin(short, list(photos)); q = np.isin(kind, ['dish', 'indian']) & (part != 'test') & ~mine; r = np.where(q)[0]
+    unit = lambda x: x.astype(np.float32) / np.linalg.norm(x.astype(np.float32), axis=1, keepdims=True); own = unit(f[mine]).T; q[r] = np.concatenate([(unit(f[r[a:a + 20000]]) @ own).max(1) > .97 for a in range(0, len(r), 20000)])
+    part[q & (kind == 'indian')] = 'none'; L['mass'][q] = np.nan; L['plate'][q] = -1; world = np.array([s.replace('indian|', '').replace('\t', '→') in WORLD for s in short]) & ~q & (part != 'test')
+    print(f'{mine.sum()} views of the world test; {q.sum()} like them left out; {world.sum()} of world photos looked at', flush=True); return mine, q, world, short
+
+
 def describe(workdir, info):
     """Labels for the views of prepare.py, in their order. NaN and -1: not known.
 
     `any`: for the photos of daily life, which of DAILY's groups of foods is on them."""
-    ds = dish_split(workdir); foods = sorted({f for f, s, _ in ds.values() if s == 'train'}); index = {f: i for i, f in enumerate(foods)}
+    ds = dish_split(workdir); foods = sorted({f for f, s, _ in ds.values() if s == 'train'}); foods += sorted(set(INDIAN.values()) - set(foods)); index = {f: i for i, f in enumerate(foods)}
     read = lambda f: pq.read_table(os.path.join(workdir, 'cl', f)).to_pylist()
     plates = {r['dish_id']: r for r in read('dishes.parquet')}; trays = {r['dish_id']: r for r in read('flavoria_sessions.parquet')}; items = {}
     for r in read('items.parquet'):
@@ -104,7 +114,7 @@ def describe(workdir, info):
                     L['plate'][m] = beside(food)
         elif kind == 'indian':
             where, label = l.rsplit(':', 1); L['part'][m] = 'test' if 'indian|' + l in test else 'val' if sum(map(ord, where)) % 8 == 0 and l not in WORLD else 'train'
-            food = INDIAN.get(INDIAN_ORDER[int(label)]) if label else None; L['name'][m] = food or ''
+            food = INDIAN.get(INDIAN_ORDER[int(label)]) if label else None; L['name'][m] = food or ''; L['dish'][m] = index.get(food, -1)
             if l in WORLD:
                 w, s, c = WORLD[l]; L['mass'][m, 1:] = w; L['plate'][m] = told(s, c)
             elif food:

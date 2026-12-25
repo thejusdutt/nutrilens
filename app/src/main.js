@@ -5,7 +5,7 @@
  */
 import { toRawImage, crop, ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
-import { foodsIn, withAmounts, findCompanions, findMissedCompanions, mainFirst, newBeside, DISH_HOLD, GOES_WITH, PLATE_HOLD } from '@nutrilens/plate-analyzer';
+import { foodsIn, isDish, withAmounts, lookAround, mainFirst, newBeside, DISH_HOLD, PLATE_HOLD } from '@nutrilens/plate-analyzer';
 import { askWeight, renderPlate, openAddDish, portionControl } from './plate-ui.js';
 import { bestServing } from './servings.js';
 import { makeEntry } from '@nutrilens/diary';
@@ -168,10 +168,11 @@ async function rpc(msg, transfer = []) {
 // receipt while the page keeps its own image intact for the canvas.
 const rawToMsg = (raw) => ({ data: raw.data.buffer.slice(0), width: raw.width, height: raw.height });
 /** What the camera makes of an image: the whole photo, or a piece of it. */
-const recognize = async (raw, whole = false) => {
+const recognize = async (raw, how = {}) => {
   const image = rawToMsg(raw);
-  return (await rpc({ type: 'recognize', image, whole }, [image.data])).result;
+  return (await rpc({ type: 'recognize', image, ...how }, [image.data])).result;
 };
+const plainFoods = (raw) => recognize(raw, { plain: true });
 
 function setModelStatus(text, pct) {
   const node = $('model-status');
@@ -313,12 +314,13 @@ async function startAnalysis(blob) {
     setSpinner('Getting ready…');
     await Promise.all([ensureWorker(), allFoodsReady]);
     setSpinner('Identifying food…');
-    const [result] = await Promise.all([recognize(state.raw, true), learnOwnPortions()]);
+    const [result] = await Promise.all([recognize(state.raw, { whole: true }), learnOwnPortions()]);
     if (run !== analysisRun) return;
     state.seen = result.seen;
     $('nonfood-warning').hidden = result.isFood;
-    state.candidates = mainFirst(result.top.filter((t) => foodById(t.id)));
     const found = foodsIn(result, foodById, ownPortion);
+    const guesses = mainFirst(result.top.filter((t) => foodById(t.id)));
+    state.candidates = [...guesses.filter((t) => t.id === found[0]?.id), ...guesses.filter((t) => t.id !== found[0]?.id && `cam:${found[0]?.id}` !== t.id)];
     if (found.length > 1) {
       state.meal = { items: found.map((t) => ({ ...t, candidates: state.candidates.slice(0, 5) })) };
       showMealCard();
@@ -326,7 +328,7 @@ async function startAnalysis(blob) {
       selectFood(found[0].id, found[0].grams);
     }
     setSpinner(null);
-    if (result.plate || !found.length) return;
+    if (!isDish(found)) return;
     // The dish is on screen now, with what the first look saw beside it; small bowls join it when found.
     await addSideDishes(run, found[0].id);
   } catch (err) {
@@ -338,40 +340,27 @@ async function startAnalysis(blob) {
 }
 
 /**
- * Look for the main dish's usual sides (sambar with idli, fries with a burger)
- * and turn the result into a plate if any are there. Two passes, shown as
- * they finish: the four quadrants first, then smaller edge tiles for bowls the
- * quadrant lines cut in half. The numbers behind both are in
- * packages/plate-analyzer/src/companions.js and eval/results/VISION_BENCH.md.
+ * Look for what lies around the dish: chutney, rice, chips, a drink. What is there joins the
+ * dish on the plate. See packages/plate-analyzer/src/around.js.
  */
 async function addSideDishes(run, mainId = state.selectedId) {
-  if (!GOES_WITH[mainId]) return;
   const status = $('sides-status');
-  status.textContent = 'Checking for side dishes…';
+  status.textContent = 'Looking for side dishes…';
   status.hidden = false;
-  const args = { image: state.raw, mainId, classify: recognize, foodById };
   // The user may have moved on: a new photo, another dish or food, or saved.
-  let { meal } = state;
-  let shown = meal?.items.length;
-  const stillHere = () => run === analysisRun && (meal ? state.meal === meal && meal.items.length === shown && meal.items[0].id === mainId : !state.meal && state.selectedId === mainId);
-  const add = (found) => {
-    const news = newBeside(meal?.items ?? [{ id: mainId }], found, foodById);
+  const before = state.meal;
+  const shown = before?.items.length;
+  const stillHere = () => run === analysisRun && state.meal === before && (before ? before.items.length === shown && before.items[0].id === mainId : state.selectedId === mainId);
+  try {
+    const found = await lookAround({ image: state.raw, mainId, look: plainFoods, foodById });
+    if (!stillHere()) return;
+    const news = newBeside(before?.items ?? [{ id: mainId }], found, foodById);
     if (!news.length) return;
-    if (!meal) meal = { items: [theDish(state.candidates[0]?.prob ?? 1)] };
+    const meal = before ?? { items: [theDish(state.candidates[0]?.prob ?? 1)] };
     meal.items.push(...news.map((c) => ({ ...c, candidates: [{ id: c.id, name: foodById(c.id).name, prob: c.prob }] })));
-    shown = meal.items.length;
     state.meal = meal;
     refit(meal);
     showMealCard();
-  };
-  try {
-    const first = await findCompanions(args);
-    if (!stillHere()) return;
-    add(first);
-    status.textContent = 'Looking closer at the edges of the plate…';
-    const more = await findMissedCompanions({ ...args, found: first });
-    if (!stillHere()) return;
-    add(more);
   } catch (err) {
     console.warn('side-dish check failed; keeping the single dish', err);
   } finally {
@@ -1077,9 +1066,16 @@ const saveBarcodes = () => {
   warmBarcodeDb().catch(() => {});
   replaceRetiredModels().catch(() => {}); // the next visit tries again
 };
-allFoodsReady.then(() => (globalThis.requestIdleCallback ?? setTimeout)(saveBarcodes));
+// Not while the camera is on its way: whoever has just taken a photo is waiting for that.
+const whenQuiet = async () => {
+  await allFoodsReady;
+  await new Promise((r) => { setTimeout(r, 6000); });
+  await workerReady?.catch(() => {});
+  saveBarcodes();
+};
+whenQuiet();
 // An update has just taken over, and may have brought a new table.
-navigator.serviceWorker?.addEventListener('controllerchange', saveBarcodes);
+navigator.serviceWorker?.addEventListener('controllerchange', whenQuiet);
 // Whatever the first visit could not download gets another chance.
 addEventListener('online', () => { registerApp()?.catch(() => {}); saveBarcodes(); });
 
@@ -1124,9 +1120,12 @@ const RENDERERS = {
   settings: () => { loadProfileForm(); refreshStorageStatus(); refreshBarcodeDbStatus(); refreshPrefetchButton(); },
 };
 
-/** Start the models while the photo is being taken, if they are on this device already. */
+/**
+ * Start the camera while the photo is being taken, and fetch it if it is not here yet: who
+ * opens this screen is about to need it. Not on a connection its owner asked to go easy on.
+ */
 async function warmUp() {
-  if (await checkPhotosReady()) ensureWorker().catch(() => {});
+  if (await checkPhotosReady() || (navigator.onLine && !navigator.connection?.saveData)) ensureWorker().catch(() => {});
 }
 
 /** Is the recognition model on this device? Kept as a plain flag because a camera

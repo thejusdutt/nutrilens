@@ -24,8 +24,11 @@ const SWEET_SIDES = list(DRINKS, SWEET, 'butter bacon');
 const SWEET_DISH = /\b(cakes?|cupcakes?|pie|tart|pudding|ice cream|sundae|gelato|pancakes?|waffles?|crepes?|french toast|mousse|brulee|panna cotta|baklava|cannoli|beignets?|churros|donuts?|doughnuts?|macarons?|cookies?|biscuits?|brownies?|strudel|cobbler|tiramisu|custard|jalebi|jamun|halwa|ladoo|barfi|kheer|rasmalai|mochi|dessert|sweet|frozen yogurt|bread pudding|parfait|shortcake|eclairs?|trifle|turnover)\b/;
 /** The dish is this kind of thing → these are the dish itself, not something beside it. */
 const ITSELF = [
-  [/\b(rice|biryani|pulao|risotto|paella|nasi|congee|bibimbap|sushi|onigiri|jollof|khichdi|pongal|donburi|kimbap|gimbap|porridge|xoi|thali)\b/, RICES],
+  [/\b(rice|biryani|pulao|risotto|paella|nasi|congee|bibimbap|sushi|onigiri|jollof|khichdi|pongal|donburi|kimbap|gimbap|porridge|xoi|thali|idli|vada|upma)\b/, RICES],
   [/\b(bread|naan|roti|chapati|paratha|poori|bhature|sandwich|toast|burger|hamburger|pizza|taco|tacos|burrito|quesadilla|bun|pav|banh mi|dosa|uttapam|shawarma|gyro|hot dog|club|blt|focaccia|bruschetta|dabeli|kathi|wrap|tortilla|enchiladas|spring rolls|pita|bagel)\b/, BREADS.replace('papad ', '')],
+  // What is in a burger or on a pizza is not a side salad.
+  [/\b(sandwich|burger|hamburger|taco|tacos|burrito|quesadilla|banh mi|shawarma|gyro|hot dog|club|blt|dabeli|kathi|wrap|pita|bagel|kebab|falafel|vada pav|sliders?)\b/, `${RAW} ${VEGETABLES} bacon sausage`],
+  [/\b(pizza|flammkuchen|focaccia|bruschetta|lahmacun|pide)\b/, `${RAW.replace('green-salad mixed-salad ', '')} ${VEGETABLES} bacon sausage`],
   [/\b(fries|poutine|potato|potatoes|aloo|chips|croquettes?|croquetas|rosti|aligot|onion rings|calamari)\b/, `${POTATOES} aloo-masala`],
   [/\b(salad|slaw|coleslaw|ceviche|tabbouleh|som tam|kimchi)\b/, `${RAW} ${VEGETABLES}`],
   [/\b(soup|stew|ramen|pho|laksa|bisque|chowder|broth|sinigang|tom yum|goulash|curry|masala|gobi|bhindi|paneer|korma|noodles?|chow mein|pad thai|japchae|ratatouille|casserole|jjigae|tagine|hot pot|stir|ragout|dal|rajma)\b/, `${VEGETABLES} tomato miso-soup sambar rasam gravy soy-sauce`],
