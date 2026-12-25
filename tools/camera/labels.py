@@ -15,6 +15,21 @@ for k, l in enumerate(x for x in open(os.path.join(HERE, 'kinds.txt'), encoding=
 KIND = [KIND.get(i, 1000 + i) for i in range(len(NAMES))]
 # photo → what one careful look found there: (plate food, grams, surely that food)
 SEEN = {k: [(NAMES.index(m[2]), int(m[3]), not m[1]) for m in (re.fullmatch(r'(~?)(.+) (\d+)', x) for x in v.split(', '))] for k, v in (l.split(' = ') for l in open(os.path.join(HERE, 'daily-seen.txt'), encoding='utf-8').read().split('\n') if l and l[0] != '#')}
+# photo → [calories, protein, carbohydrate, fat], plain foods on it, and the dish where the set names it
+WORLD = {}
+for l in open(os.path.join(HERE, 'world-seen.txt'), encoding='utf-8').read().split('\n'):
+    if l and l[0] != '#':
+        w, s, c, k = l.split(' | '); WORLD[k] = ([float(x) for x in w.split()], [NAMES.index(x) for x in s.split(', ') if x], c)
+# The dishes of the Indian sets that are plain foods on a plate as well: a thali is several of them.
+ALSO = {'masala-dosa': ['Dosa'], 'dosa': ['Dosa'], 'idli': ['Idli'], 'chapati': ['Chapati'], 'poha': ['Poha'], 'biryani': ['Biryani'], 'samosa': ['Samosa'], 'pakora': ['Pakora'], 'chana-masala': ['Chana masala'],
+        'rajma': ['Rajma'], 'lib:aloo-masala': ['Aloo masala'], 'coconut-chutney': ['Coconut chutney'], 'green-chutney': ['Green chutney'], 'gulab-jamun': ['Gulab jamun'], 'jalebi': ['Jalebi'], 'lib:kadai-paneer': ['Paneer curry'],
+        'lib:shahi-paneer': ['Paneer curry'], 'lib:malai-kofta': ['Paneer curry'], 'naan': ['Naan'], 'dal': ['Dal'], 'lib:dal-makhani': ['Dal'], 'lib:vada-pav': ['Vada pav'], 'lib:pav-bhaji': ['Pav bhaji'], 'lib:pani-puri': ['Pani puri'],
+        'lib:dhokla': ['Dhokla'], 'lib:masala-chai': ['Tea with milk'], 'lib:fish-curry': ['Fish curry'], 'lib:chole-bhature': ['Chana masala', 'Poori']}
+# What may lie beside any of them unmentioned.
+BESIDE = set(range(NAMES.index('Dosa'), NAMES.index('Halwa') + 1)) | {NAMES.index(x) for x in ('White rice', 'Onion', 'Lemon', 'Cucumber', 'Tomato', 'Carrot', 'Peas', 'Fresh herbs', 'Yogurt', 'Pickles', 'Boiled potatoes', 'Butter', 'Naan', 'Dal', 'Green salad')}
+# Folder of the labelled Indian set → food
+INDIAN = dict(biryani='biryani', cholebhature='lib:chole-bhature', dal='dal', dhokla='lib:dhokla', dosa='dosa', jalebi='jalebi', kofta='lib:malai-kofta', naan='naan', pakora='pakora', panipuri='lib:pani-puri', pavbhaji='lib:pav-bhaji', vadapav='lib:vada-pav')
+INDIAN_ORDER = ['biryani', 'cholebhature', 'dabeli', 'dal', 'dhokla', 'dosa', 'jalebi', 'kathiroll', 'kofta', 'naan', 'pakora', 'paneer', 'panipuri', 'pavbhaji', 'vadapav']
 # Too alike to say one is absent when the other is there.
 TWINS = [('Cooked carrots', 'Carrot'), ('Chicken breast', 'Chicken leg'), ('White rice', 'Brown rice'), ('Green salad', 'Mixed salad', 'Spinach'), ('Boiled potatoes', 'Baked potato'),
          ('Pizza', 'Pizza with ham', 'Pizza with vegetables'), ('White bread', 'Wholemeal bread', 'Sourdough bread', 'Toast'), ('Scrambled eggs', 'Omelette'), ('Bell pepper', 'Cooked peppers'),
@@ -46,6 +61,21 @@ def held_out():
     return photos, people['sealed'] - people['photos']
 
 
+def told(foods, about=''):
+    """Plate labels when everything on a photo was written down; what its name also says is left open."""
+    near = {KIND[k] for k in foods}; words = {w.rstrip('s') for w in re.split(r'[^a-z]+', about.lower()) if len(w) > 3}
+    p = np.array([-1 if KIND[i] in near or words & {w.rstrip('s') for w in n.lower().split()} else 0 for i, n in enumerate(NAMES)], np.int8); p[foods] = 1; return p
+
+
+def beside(food):
+    """Plate labels for a photo of one Indian dish that may come with others."""
+    p = np.array([-1 if i in BESIDE else 0 for i in range(len(NAMES))], np.int8); mine = [NAMES.index(x) for x in ALSO[food]]
+    for i in range(len(NAMES)):
+        if KIND[i] in {KIND[k] for k in mine}:
+            p[i] = 0
+    p[mine] = 1; return p
+
+
 def describe(workdir, info):
     """Labels for the views of prepare.py, in their order. NaN and -1: not known.
 
@@ -57,8 +87,8 @@ def describe(workdir, info):
         items.setdefault(r['dish_id'], []).append((r['name'], r['grams']))
     looks = dict(l.split(' = ') for l in open(os.path.join(HERE, 'ingredients.txt')).read().split('\n') if ' = ' in l); at = {n: i for i, n in enumerate(NAMES)}
     twins = [[at[x] for x in t] for t in TWINS]; n = len(info)
-    path = os.path.join(workdir, 'daily/labels.json'); notes = json.load(open(path)) if os.path.exists(path) else {}; away, strangers = held_out(); macros = json.load(open(os.path.join(HERE, 'macros.json')))
-    L = dict(foods=foods, kind=np.array([i.split('|')[0] for i in info]), view=np.array([int(i.split('|')[1]) for i in info]), part=np.array([''] * n, dtype='<U8'),
+    path = os.path.join(workdir, 'daily/labels.json'); notes = json.load(open(path)) if os.path.exists(path) else {}; away, strangers = held_out(); macros = json.load(open(os.path.join(HERE, 'macros.json'))); test = {v['photo'] for v in json.load(open(os.path.join(ROOT, 'eval/world-truth.json'))).values()}
+    L = dict(name=np.array([''] * n, dtype='<U40'), foods=foods, kind=np.array([i.split('|')[0] for i in info]), view=np.array([int(i.split('|')[1]) for i in info]), part=np.array([''] * n, dtype='<U8'),
              dish=np.full(n, -1), plate=np.full((n, len(NAMES)), -1, np.int8), mass=np.full((n, 5), np.nan, np.float32), any=np.full((n, len(DAILY)), -1, np.int8), old=np.zeros((n, 512), np.float32))
     for m, i in enumerate(info):
         kind, view, l = i.split('|', 2)
@@ -68,6 +98,17 @@ def describe(workdir, info):
                 L['dish'][m] = index.get(food, -1)
                 if view == '0' and seen is not None:
                     L['old'][m] = seen
+                if l.replace('\t', '→') in WORLD:
+                    w, s, c = WORLD[l.replace('\t', '→')]; L['mass'][m, 1:] = w; L['plate'][m] = told(s, c)
+                elif food in ALSO:
+                    L['plate'][m] = beside(food)
+        elif kind == 'indian':
+            where, label = l.rsplit(':', 1); L['part'][m] = 'test' if 'indian|' + l in test else 'val' if sum(map(ord, where)) % 8 == 0 and l not in WORLD else 'train'
+            food = INDIAN.get(INDIAN_ORDER[int(label)]) if label else None; L['name'][m] = food or ''
+            if l in WORLD:
+                w, s, c = WORLD[l]; L['mass'][m, 1:] = w; L['plate'][m] = told(s, c)
+            elif food:
+                L['plate'][m] = beside(food)
         elif kind == 'fr':
             L['part'][m], _, names = l.split(':', 2); there = {BY_LABEL[c.strip()] for c in names.split(';') if c.strip() in BY_LABEL}
             if there:

@@ -137,7 +137,7 @@ async function phone(name, device, { ios = false, breakThreads = false } = {}) {
   await settle();
   check('saving a photo goes to the diary', await page.$eval('#view-diary', (n) => !n.hidden));
   const logged = await page.$$eval('.de-kcal', (n) => n.map((x) => Number(x.textContent.replace(/\D/g, ''))));
-  check('a photo is analysed and lands in the diary', kcal > 0 && logged[0] === kcal, { kcal, logged });
+  check('a photo is analysed and lands in the diary', kcal > 0 && Math.abs(logged.reduce((a, b) => a + b, 0) - kcal) <= logged.length, { kcal, logged });
   await page.tap('.toast-action');
   await settle();
   check('and can be undone', await page.$$eval('.de-kcal', (n) => n.length) === 0);

@@ -122,7 +122,7 @@ try {
     // again and the pipeline is back to answering per-camera.
     && result.analysisSide === ANALYSIS_SIDE
     // One dish by default, and the opt-in split still reaches the plate card.
-    && result.mealItems === 0;
+    && result.mealItems === 2; // the coffee beside them
   console.log(ok ? 'BROWSER SMOKE PASS' : 'BROWSER SMOKE FAIL');
   process.exitCode = ok ? 0 : 1;
 } finally {

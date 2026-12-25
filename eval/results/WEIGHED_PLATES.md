@@ -8,8 +8,8 @@ The figures are the average error divided by the average plate.
 
 | | calories | protein | carbohydrate | fat |
 |---|---|---|---|---|
-| Photo alone | 32% | 52% | 45% | 51% |
-| + the weight of the whole plate | 47% | 46% | 56% | 75% |
+| Photo alone | 26% | 48% | 45% | 48% |
+| + the weight of the whole plate | 29% | 39% | 50% | 53% |
 
 ## What it takes to come closer
 
@@ -17,9 +17,9 @@ The 108 plates made only of foods the app has a record for:
 
 | | calories | protein | carbohydrate | fat | vitamins and minerals¹ |
 |---|---|---|---|---|---|
-| Photo alone | 31% | 51% | 37% | 48% | 45% |
-| + the weight of the whole plate | 33% | 46% | 35% | 58% | 43% |
-| + the right names, no scale | 26% | 35% | 40% | 35% | 51% |
+| Photo alone | 26% | 44% | 38% | 45% | 42% |
+| + the weight of the whole plate | 21% | 35% | 30% | 41% | 29% |
+| + the right names, no scale | 26% | 35% | 39% | 35% | 50% |
 | + the right names and the weight of the plate | 17% | 24% | 18% | 33% | 18% |
 | + every food weighed | 9% | 8% | 8% | 23% | – |
 

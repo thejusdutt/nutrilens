@@ -133,6 +133,15 @@ def main(workdir):
     # photos the camera knows by heart by then, named 4% fewer of the test photos.
     camera = torch.load(os.path.join(workdir, 'camera-whole.pt'), weights_only=True); scale = 4.; x = x / kept_scale * scale
     (uq, us, u), c = eight_bits(camera['dish.weight'].numpy().T), camera['dish.bias'].numpy(); logits = x @ u + c
+    # Foods that got photos after the camera was trained: a row each, learned against the rows that are there.
+    z = np.load(os.path.join(workdir, 'indian-views.npz')); new = sorted({n for n, p in zip(z['name'], z['part']) if n and p == 'train'} - set(foods)); fx = z['f'].astype(np.float32) * scale; take = np.isin(z['name'], new) & (z['part'] == 'train'); some = np.random.default_rng(1).permutation(np.where(train)[0])[:25000]
+    X = torch.tensor(np.concatenate([fx[take], x[some]])); Y = torch.tensor(np.concatenate([[len(foods) + new.index(n) for n in z['name'][take]], [foods.index(f) for f in food[some]]])); base = X @ torch.tensor(u) + torch.tensor(c); row = torch.nn.Linear(X.shape[1], len(new)); row.weight.data *= 0; row.bias.data[:] = -5; o = torch.optim.AdamW(row.parameters(), 1e-3, weight_decay=.1); torch.manual_seed(0)
+    rate = torch.where(Y >= len(foods), 3., 1.)
+    for _ in range(12):
+        for j in torch.randperm(len(Y)).split(256):
+            loss = (torch.nn.functional.cross_entropy(torch.cat([base[j], row(X[j])], 1), Y[j], reduction='none', label_smoothing=.05) * rate[j]).mean(); o.zero_grad(); loss.backward(); o.step()
+    was = foods; (uq2, us2, u2), c2 = eight_bits(row.weight.data.numpy().T), row.bias.data.numpy(); uq, us, u, c = np.concatenate([uq, uq2], 1), np.concatenate([us, us2]), np.concatenate([u, u2], 1), np.concatenate([c, c2]); foods = foods + new; logits = x @ u + c
+    v = np.isin(z['name'], new) & (z['part'] == 'val') & (z['view'] == 0); guess_ = (fx[v] @ u + c).argmax(1); print('new foods:', new, 'named right', {n: f"{np.mean(guess_[z['name'][v] == n] == foods.index(n)):.0%} of {(z['name'][v] == n).sum()}" for n in new}, '; old ones lost to them', f'{np.mean((logits[test]).argmax(1) >= len(was)):.1%}')
     index = {f: i for i, f in enumerate(foods)}
     seen = val & np.isin(food, foods); y = np.array([index.get(f, 0) for f in food])
     temp = min((.3, .4, .5, .6, .7, .85, 1, 1.2, 1.5), key=lambda c: -log_softmax(logits[seen] / c)[np.arange(seen.sum()), y[seen]].mean())

@@ -36,6 +36,8 @@ const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
 const only = flag('--only');
 const jsonOut = flag('--json');
+// A food of the camera's list is the food whose record prices it: cam:sambar is sambar.
+const plateFoods = new Map(JSON.parse(readFileSync(join(root, 'app/public/data/plate-foods.json'), 'utf8')).map((f) => [f.id, f.of]));
 const off = { companions: args.includes('--no-companions'), plate: args.includes('--no-plate') };
 
 // Refuse anything not understood: a run must not report the shipped setting under another name.
@@ -109,7 +111,7 @@ for (const [key, spec] of entries) {
   // Aliases normalize both sides: the reader wrote "chutney", the app said
   // "coconut chutney", and nobody looking at the photo would call that a miss.
   const alias = new Map(Object.entries(truth.acceptableAliases ?? {}));
-  const norm = (id) => alias.get(id) ?? id;
+  const norm = (id) => { const of = plateFoods.get(id) ?? id; return alias.get(of) ?? of; };
   const required = spec.dishes.filter((d) => !d.optional);
   const wantIds = new Set(required.map((d) => norm(d.id)));
   // Optional dishes (the tea beside the samosas, a garnish) are in the photo:

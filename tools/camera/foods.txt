@@ -293,3 +293,60 @@ Potato and tuna salad|Potato salad|200||serving
 Cocoa with milk|Hot chocolate / cocoa, made with whole or reduced fat (2%) milk|240||cup
 Granola|Cereals ready-to-eat, granola, homemade|50||handful
 Egg whites|Egg, white, cooked, no added fat|100||serving
+Fried egg|Fried egg|50||egg
+Dosa|Dosa (plain)|110||dosa
+Idli|Idli|120||idli 40
+Vada|Vada|90||vada 45
+Uttapam|Uttapam|150||uttapam
+Poori|Poori|60||poori 30
+Chapati|Chapati / Roti|80||chapati 40
+Paratha|Paratha|80||paratha
+Papad|Papad|12||papad
+Sambar|Sambar|150||bowl
+Rasam|Rasam|150||bowl
+Coconut chutney|Coconut chutney|40||spoonful
+Tomato chutney|Tomato chutney|35||spoonful
+Green chutney|Green chutney|30||spoonful
+Raita|Raita|80||bowl
+Biryani|Biryani|300||serving
+Pulao|Pulao|250||serving
+Curd rice|Curd Rice|250||bowl
+Lemon rice|Lemon Rice|200||serving
+Poha|Poha|180||serving
+Upma|Upma|200||serving
+Pongal|Pongal|200||serving
+Khichdi|Khichdi|250||bowl
+Aloo masala|Aloo masala (spiced potatoes)|100||serving
+Chana masala|Chana masala|200||bowl
+Rajma|Rajma|200||bowl
+Paneer curry|Paneer Butter Masala|220||bowl
+Fish curry|Fish curry|220||bowl
+Samosa|Samosa|100||samosa 50
+Pakora|Pakora|100||piece 25
+Vada pav|Vada Pav|150||vada pav
+Pav bhaji|Pav Bhaji|300||serving
+Pani puri|Pani Puri|120||piece 20
+Dhokla|Dhokla|120||piece 40
+Gulab jamun|Gulab jamun|100||piece 50
+Jalebi|Jalebi|100||piece 50
+Halwa|Gajar Halwa|120||serving
+Tea with milk|Masala Chai|180||cup
+Mussels|Mussels|100||serving
+Crab|Crab|150||serving
+Squid|Calamari, cooked|120||serving
+Chilli sauce|Sriracha|15||spoonful
+Fish sauce dip|Fish sauce|30||spoonful
+Dipping sauce|Barbecue sauce|30||spoonful
+Peanut sauce|Peanut sauce|30||spoonful
+Salsa|Salsa|40||spoonful
+Kimchi|Kimchi|60||serving
+Refried beans|Refried beans|130||serving
+Prawn crackers|Shrimp chips|15||handful
+Plantain|Plantains, yellow, fried, Latino restaurant|100||serving
+Onion rings|Onion rings|90||serving
+Fried tofu|Tofu, fried|80||serving
+Edamame|Edamame|80||bowl
+Seaweed|Seaweed salad|50||serving
+Injera|Injera|150||piece
+Cassava|Cassava, cooked|150||serving
+Cornbread|Cornbread, made from home recipe|65||piece

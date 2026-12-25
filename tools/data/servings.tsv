@@ -1,0 +1,617 @@
+# What one adult is usually served of each dish the camera can name, in grams. Judged dish by dish, December 2026.
+aloo-gobi	220	Aloo gobi
+apple	180	Apple
+apple-pie	140	Apple pie
+avocado	100	Avocado
+avocado-toast	170	Avocado toast
+baby-back-ribs	280	Baby back ribs
+baked-beans	200	Baked beans
+baked-potato	250	Baked potato
+baklava	80	Baklava
+banana	118	Banana
+banh-mi	260	Banh mi
+baozi	180	Baozi
+beef-carpaccio	110	Beef carpaccio
+beef-tartare	170	Beef tartare
+beet-salad	200	Beet salad
+beignets	120	Beignets
+bibimbap	500	Bibimbap
+biryani	350	Biryani
+blueberries	125	Blueberries
+boiled-egg	50	Boiled egg
+bread-pudding	170	Bread pudding
+breakfast-burrito	280	Breakfast burrito
+bruschetta	150	Bruschetta
+burrito	380	Burrito
+caesar-salad	250	Caesar salad
+cannoli	90	Cannoli
+caprese-salad	220	Caprese salad
+carrot-cake	120	Carrot cake
+carrots	90	Carrots
+ceviche	220	Ceviche
+chana-masala	250	Chana masala
+chapati	80	Chapati / Roti
+cheese-plate	110	Cheese plate
+cheesecake	125	Cheesecake
+chicken-curry	280	Chicken curry
+chicken-noodle-soup	450	Chicken noodle soup
+chicken-quesadilla	220	Quesadilla
+chicken-wings	180	Chicken wings
+chocolate-cake	115	Chocolate cake
+chocolate-mousse	120	Chocolate mousse
+chow-mein	370	Chow mein
+churros	100	Churros
+clam-chowder	350	Clam chowder
+club-sandwich	300	Club sandwich
+coconut-chutney	40	Coconut chutney
+coffee	240	Coffee
+coleslaw	120	Coleslaw
+congee	500	Congee
+cookies	50	Cookies
+corn-on-cob	150	Corn on the cob
+crab-cakes	180	Crab cakes
+creme-brulee	130	Crème brûlée
+croissant	65	Croissant
+croque-madame	260	Croque madame
+cucumber	100	Cucumber
+cupcakes	80	Cupcakes
+curry-rice-jp	500	Japanese curry rice
+deviled-eggs	100	Deviled eggs
+donuts	70	Donuts
+dumplings	200	Dumplings
+edamame	120	Edamame
+eggs-benedict	280	Eggs Benedict
+escargots	90	Escargots
+falafel	120	Falafel
+filet-mignon	200	Filet mignon
+fish-and-chips	380	Fish and chips
+fish-grilled	180	Grilled fish
+foie-gras	70	Foie gras
+french-fries	140	French fries
+french-onion-soup	350	French onion soup
+french-toast	170	French toast
+fried-calamari	170	Fried calamari
+fried-chicken	220	Fried chicken
+fried-rice	370	Fried rice
+frozen-yogurt	150	Frozen yogurt
+fruit-salad	180	Fruit salad
+garlic-bread	75	Garlic bread
+gnocchi	280	Gnocchi
+goulash	350	Goulash
+grapes	125	Grapes
+greek-salad	280	Greek salad
+green-chutney	30	Green chutney
+grilled-cheese-sandwich	140	Grilled cheese sandwich
+grilled-salmon	170	Grilled salmon
+guacamole	90	Guacamole
+gulab-jamun	100	Gulab jamun
+gyoza	150	Gyoza
+hamburger	220	Hamburger
+hot-and-sour-soup	400	Hot and sour soup
+hot-dog	150	Hot dog
+huevos-rancheros	320	Huevos rancheros
+hummus	100	Hummus
+ice-cream	130	Ice cream
+idli	120	Idli
+jalebi	90	Jalebi
+japchae	300	Japchae
+katsu	180	Katsu
+kebab	200	Kebab
+kheer	180	Kheer
+kiwi	75	Kiwi
+kung-pao-chicken	300	Kung pao chicken
+lasagna	320	Lasagna
+lassi	280	Lassi
+lib:aebleflaesk	250	Æbleflæsk (pork belly with apples)
+lib:agedashi-tofu	200	Agedashi Tofu
+lib:aligot	220	Aligot (cheesy mashed potato)
+lib:almonds	28	Almonds
+lib:aloo-masala	180	Aloo masala (spiced potatoes)
+lib:ambrosia-fruit-salad	150	Ambrosia fruit salad
+lib:ants-climbing-a-tree	300	Ants climbing a tree (glass noodles with pork)
+lib:apple-cake	110	Apple cake
+lib:apple-turnover	110	Apple Turnover
+lib:applesauce-sweetened	125	Applesauce, Sweetened
+lib:arancini-di-riso	180	Arancini Di Riso
+lib:asian-sesame-chicken-salad	320	Asian Sesame Chicken Salad
+lib:bacon-and-eggs	170	Bacon and eggs
+lib:bacon-egg-and-cheese-sandwich	180	Bacon, egg and cheese sandwich
+lib:bagel-plain	100	Bagel, Plain
+lib:baingan-bharta	200	Baingan Bharta
+lib:bakso-meatball-soup	500	Bakso Meatball Soup
+lib:banana-bread	85	Banana Bread
+lib:banana-pudding	180	Banana Pudding
+lib:bandeja-paisa	650	Bandeja paisa
+lib:bangers-and-mash	400	Bangers And Mash
+lib:banh-beo	250	Bánh bèo (steamed rice cakes with shrimp)
+lib:banh-bot-loc	180	Bánh bột lọc (tapioca dumplings)
+lib:banh-chung	250	Bánh chưng (sticky rice cake with pork)
+lib:banh-cuon	300	Banh Cuon
+lib:banh-gio	220	Bánh giò (steamed rice and pork dumpling)
+lib:banh-khot	200	Banh Khot
+lib:banh-pia	80	Bánh pía (mung bean pastry)
+lib:banh-trang-nuong	110	Bánh tráng nướng (grilled rice paper)
+lib:banh-xeo	280	Banh Xeo
+lib:baozi-pork	180	Baozi, Pork
+lib:bean-pie	130	Bean pie
+lib:beans-and-rice	320	Beans and rice (Hoppin’ John)
+lib:beef-chow-fun	370	Beef Chow Fun
+lib:beef-noodle-soup-taiwanese	620	Beef Noodle Soup, Taiwanese
+lib:beef-wellington	230	Beef Wellington
+lib:bhindi-masala	180	Bhindi Masala
+lib:bibingka	140	Bibingka (rice cake)
+lib:biscotti	40	Biscotti
+lib:bistek	230	Bistek (beefsteak with onions)
+lib:black-bean-and-corn-salad	180	Black Bean And Corn Salad
+lib:black-forest-cake	125	Black Forest Cake
+lib:black-pepper-crab	280	Black pepper crab
+lib:blt-sandwich	200	Blt Sandwich
+lib:boiled-beef-with-vegetables	350	Boiled beef with vegetables
+lib:boiled-peanuts	90	Boiled Peanuts
+lib:boiled-shrimp	130	Boiled Shrimp
+lib:borscht	400	Borscht
+lib:botifarra	140	Botifarra (Catalan sausage)
+lib:bouillabaisse	500	Bouillabaisse
+lib:braised-meat-in-tomato-sauce	300	Braised meat in tomato sauce
+lib:braised-pig-offal	200	Braised pig offal
+lib:braised-pork-belly-dongpo-style	140	Braised Pork Belly, Dongpo Style
+lib:bratwurst	120	Bratwurst
+lib:breaded-pork-sandwich	250	Breaded pork sandwich
+lib:brown-stew-chicken	280	Brown Stew Chicken
+lib:bubur-ayam	450	Bubur ayam (chicken rice porridge)
+lib:bun-bo-hue	620	Bun Bo Hue
+lib:bun-cha	420	Bun Cha
+lib:bun-dau-mam-tom	420	Bún đậu mắm tôm (noodles, fried tofu, shrimp paste)
+lib:butadon	430	Butadon (pork rice bowl)
+lib:butter-cake	100	Butter cake
+lib:buttercream-icing	40	Buttercream icing
+lib:butternut-squash-soup	350	Butternut Squash Soup
+lib:ca-kho-to	200	Cá kho tộ (caramelised braised fish)
+lib:cantaloupe-fresh	160	Cantaloupe, Fresh
+lib:cao-lau	380	Cao Lau
+lib:caramel-chocolate-biscuit-bar	50	Caramel chocolate biscuit bar
+lib:carrot-juice	250	Carrot Juice
+lib:carrot-salad	130	Carrot salad
+lib:carrot-soup	350	Carrot soup
+lib:cassava-soup	380	Cassava soup
+lib:cassoulet	400	Cassoulet
+lib:chakli	40	Chakli (murukku)
+lib:champurrado	280	Champurrado
+lib:chao-long	500	Cháo lòng (rice porridge with offal)
+lib:char-kway-teow	380	Char Kway Teow
+lib:char-siu-pork	150	Char Siu Pork
+lib:cheese-fondue	220	Cheese fondue
+lib:cheese-fries	220	Cheese fries
+lib:cheese-maki-roll	200	Cheese maki roll
+lib:cheese-sandwich	150	Cheese Sandwich
+lib:chicken-and-waffles	320	Chicken And Waffles
+lib:chicken-cacciatore	350	Chicken cacciatore
+lib:chicken-in-cream-and-mushroom-sauce	300	Chicken in cream and mushroom sauce
+lib:chicken-nuggets-fried	130	Chicken Nuggets, Fried
+lib:chicken-parmigiana	320	Chicken parmigiana
+lib:chicken-salad-sandwich	220	Chicken Salad Sandwich
+lib:chicken-tenders-fried	170	Chicken Tenders, Fried
+lib:chicken-tikka-wrap	270	Chicken Tikka Wrap
+lib:chiles-en-nogada	350	Chiles en nogada
+lib:chili-cheese-dog	200	Chili Cheese Dog
+lib:chili-con-carne	350	Chili Con Carne
+lib:chilli-crab	320	Chilli crab
+lib:chocolate-covered-strawberries	120	Chocolate-covered strawberries
+lib:chole-bhature	350	Chole Bhature
+lib:chopped-cucumber-and-tomato-salad	200	Chopped cucumber and tomato salad
+lib:chowder-with-fish	380	Chowder With Fish
+lib:cig-kofte	150	Çiğ köfte
+lib:claypot-rice-with-sausage	400	Claypot Rice With Sausage
+lib:clementine	75	Clementine
+lib:coconut-fresh	45	Coconut, Fresh
+lib:coconut-shrimp	170	Coconut shrimp
+lib:coconut-turmeric-rice	280	Coconut turmeric rice (nasi kuning)
+lib:coffee-dessert-with-cream	220	Coffee dessert with cream
+lib:colcannon	230	Colcannon (potato and cabbage mash)
+lib:com-tam-grilled-pork-rice	420	Com Tam Grilled Pork Rice
+lib:corn-and-crab-soup	380	Corn and crab soup
+lib:corn-chips	40	Corn Chips
+lib:corn-dog	110	Corn Dog
+lib:crab-rangoon	120	Crab Rangoon
+lib:cream-of-broccoli-soup	350	Cream Of Broccoli Soup
+lib:cream-of-mushroom-soup	350	Cream Of Mushroom Soup
+lib:creamed-corn	150	Creamed corn
+lib:creamed-eggs-on-toast	260	Creamed eggs on toast
+lib:curry-goat	280	Curry Goat
+lib:curry-laksa	550	Curry Laksa
+lib:currywurst	220	Currywurst
+lib:dakbokkeumtang	380	Dakbokkeumtang
+lib:dal-makhani	250	Dal Makhani
+lib:dan-dan-noodles	340	Dan Dan Noodles
+lib:denver-omelette	250	Denver omelette
+lib:denver-sandwich	200	Denver sandwich
+lib:dhokla	150	Dhokla
+lib:di-san-xian	280	Di san xian (potato, aubergine, peppers)
+lib:dill-pickles	40	Dill Pickles
+lib:dinner-roll	45	Dinner Roll
+lib:dinuguan	250	Dinuguan (pork blood stew)
+lib:doufunao	350	Doufunao (soft tofu pudding)
+lib:dragon-fruit	200	Dragon Fruit
+lib:dried-beef	40	Dried beef (charqui)
+lib:drunken-shrimp	150	Drunken shrimp
+lib:eggplant-parmigiana	320	Eggplant parmigiana
+lib:fig-fresh	100	Fig, Fresh
+lib:filled-sticky-rice-dumpling	100	Filled sticky rice dumpling (mochi)
+lib:fish-curry	270	Fish Curry
+lib:fish-soup	450	Fish soup
+lib:francesinha	450	Francesinha
+lib:fried-cheese	110	Fried cheese (saganaki)
+lib:fried-eggplant	150	Fried Eggplant
+lib:fried-mackerel-fillet	140	Fried Mackerel Fillet
+lib:fried-peanuts	40	Fried peanuts
+lib:fried-shrimp-balls	130	Fried shrimp balls
+lib:fried-sweet-dough	90	Fried sweet dough
+lib:fried-tofu	150	Fried Tofu
+lib:fried-vegetable-crisps	40	Fried vegetable crisps
+lib:fried-whitebait	130	Fried whitebait
+lib:fruit-cake-slice	100	Fruit cake slice
+lib:fruit-cobbler	200	Fruit cobbler
+lib:fruit-pie	140	Fruit pie
+lib:fruit-tart	125	Fruit tart
+lib:fuqi-feipian	150	Fuqi feipian (chilli beef slices)
+lib:galbi-grilled	220	Galbi Grilled
+lib:gejang	180	Gejang (raw marinated crab)
+lib:ghevar	80	Ghevar
+lib:gingerbread-cookies	50	Gingerbread Cookies
+lib:golabki	320	Golabki
+lib:grapefruit-pink	150	Grapefruit, Pink
+lib:gravlax	90	Gravlax
+lib:gravy-brown	60	Gravy, Brown
+lib:green-bean-casserole	180	Green Bean Casserole
+lib:grilled-eel	150	Grilled eel (unagi)
+lib:grilled-sardines	160	Grilled Sardines
+lib:grits	240	Grits
+lib:gulai-ayam	280	Gulai ayam (Indonesian chicken curry)
+lib:gyutan	150	Gyutan (grilled beef tongue)
+lib:hainanese-chicken-rice	400	Hainanese Chicken Rice
+lib:ham-and-cheese-sandwich	200	Ham And Cheese Sandwich
+lib:har-gow	120	Har Gow
+lib:hiyayakko	180	Hiyayakko
+lib:hokkien-mee	400	Hokkien mee (stir-fried noodles)
+lib:honeydew-melon-fresh	170	Honeydew Melon, Fresh
+lib:hot-crab-dip	90	Hot crab dip
+lib:ikan-bakar	230	Ikan bakar (grilled fish)
+lib:indonesian-grilled-chicken	200	Indonesian grilled chicken (ayam bakar)
+lib:jambalaya-soup	400	Jambalaya Soup
+lib:jiuniang	250	Jiuniang (sweet fermented rice)
+lib:kachori	100	Kachori
+lib:kadai-paneer	230	Kadai Paneer
+lib:kadhi	250	Kadhi (yogurt and gram flour curry)
+lib:kake-soba	600	Kake Soba
+lib:katsudon	450	Katsudon
+lib:kaya-toast	110	Kaya Toast
+lib:kedgeree	350	Kedgeree
+lib:konnyaku	100	Konnyaku
+lib:kulfi	90	Kulfi
+lib:laksa	550	Laksa
+lib:lamb-rogan-josh	260	Lamb Rogan Josh
+lib:lechon-roast-pork	180	Lechon Roast Pork
+lib:lemon-fresh	60	Lemon, Fresh
+lib:lemonade	280	Lemonade
+lib:lentil-soup	380	Lentil Soup
+lib:lime-fresh	60	Lime, Fresh
+lib:lion-s-head-meatballs	240	Lion'S Head Meatballs
+lib:lo-mein-vegetable	350	Lo Mein, Vegetable
+lib:lohikeitto	400	Lohikeitto (creamy salmon soup)
+lib:mango-pomelo-sago	300	Mango pomelo sago
+lib:masala-chai	200	Masala Chai
+lib:meatloaf	200	Meatloaf
+lib:menudo	450	Menudo
+lib:mie-goreng	370	Mie Goreng
+lib:milk-pudding	150	Milk pudding
+lib:milkshake-vanilla	330	Milkshake, Vanilla
+lib:minestrone	400	Minestrone
+lib:mirchi-ka-salan	180	Mirchi ka salan (chilli curry)
+lib:mixed-rice-plate	480	Mixed rice plate (nasi campur)
+lib:modak	100	Modak
+lib:motichoor-ladoo	60	Motichoor Ladoo
+lib:mozzarella-sticks-fried	150	Mozzarella Sticks, Fried
+lib:mushy-peas	130	Mushy peas
+lib:mutton-curry	260	Mutton Curry
+lib:mutton-handi	270	Mutton handi
+lib:mutton-korma	250	Mutton Korma
+lib:naengmyeon	650	Naengmyeon
+lib:nasi-lemak	330	Nasi Lemak
+lib:natto	50	Natto
+lib:nectarine-fresh	145	Nectarine, Fresh
+lib:nem-chua	80	Nem chua (fermented pork)
+lib:norwegian-salmon-soup	400	Norwegian Salmon Soup
+lib:oatmeal-cookies	55	Oatmeal Cookies
+lib:ochazuke	380	Ochazuke (rice in tea)
+lib:olivier-salad	200	Olivier salad
+lib:orange-salad	200	Orange salad
+lib:oyster-omelette	260	Oyster omelette
+lib:pani-puri	170	Pani Puri
+lib:panzanella	270	Panzanella
+lib:pao-de-queijo	90	Pao De Queijo
+lib:pappa-al-pomodoro	350	Pappa al pomodoro
+lib:passion-fruit	40	Passion Fruit
+lib:pasteis-de-bacalhau	140	Pastéis de bacalhau (cod fritters)
+lib:pav-bhaji	350	Pav Bhaji
+lib:payasam	180	Payasam
+lib:peach-fresh	150	Peach, Fresh
+lib:peanut-soup	300	Peanut Soup
+lib:pear-bartlett	175	Pear, Bartlett
+lib:pecan-butter	32	Pecan Butter
+lib:pickled-herring	90	Pickled herring (soused)
+lib:pizza-ai-frutti-di-mare	320	Pizza Ai Frutti Di Mare
+lib:plum-fresh	130	Plum, Fresh
+lib:poached-chicken	200	Poached chicken (Chinese style)
+lib:pommes-dauphine	130	Pommes dauphine
+lib:portuguese-onion-stew	280	Portuguese onion stew
+lib:pot-roast	280	Pot Roast
+lib:potato-leek-soup	350	Potato Leek Soup
+lib:potato-salad	180	Potato Salad
+lib:prawn-cocktail	160	Prawn cocktail
+lib:profiteroles	130	Profiteroles
+lib:pumpkin-bread	85	Pumpkin Bread
+lib:pumpkin-pie	140	Pumpkin Pie
+lib:quiche-lorraine	170	Quiche Lorraine
+lib:raita	80	Raita
+lib:rasmalai	130	Rasmalai
+lib:raspberries-fresh	125	Raspberries, Fresh
+lib:raw-asparagus	90	Raw Asparagus
+lib:raw-beet	100	Raw Beet
+lib:raw-bell-pepper	120	Raw Bell Pepper
+lib:raw-broccoli	90	Raw Broccoli
+lib:raw-cabbage	90	Raw Cabbage
+lib:raw-cauliflower	100	Raw Cauliflower
+lib:raw-eggplant	100	Raw Eggplant
+lib:raw-garlic	6	Raw Garlic
+lib:raw-lettuce	60	Raw Lettuce
+lib:raw-mushrooms	80	Raw Mushrooms
+lib:raw-onion	50	Raw Onion
+lib:raw-peas	80	Raw Peas
+lib:raw-potato	170	Raw Potato
+lib:raw-radish	50	Raw Radish
+lib:raw-seafood-plate	180	Raw seafood plate
+lib:raw-spinach	50	Raw Spinach
+lib:raw-sweet-potato	150	Raw Sweet Potato
+lib:raw-tomato	120	Raw Tomato
+lib:raw-turnip	120	Raw Turnip
+lib:raw-zucchini	120	Raw Zucchini
+lib:rendang-beef	200	Rendang Beef
+lib:reuben-sandwich	270	Reuben Sandwich
+lib:rice-and-peas	250	Rice And Peas
+lib:rice-pudding	180	Rice Pudding
+lib:rigatoni-alla-norma	370	Rigatoni Alla Norma
+lib:risotto-al-nero-di-seppia	330	Risotto Al Nero Di Seppia
+lib:roast-duck-noodle-soup	550	Roast Duck Noodle Soup
+lib:roast-pork-knuckle	300	Roast pork knuckle (Schweinshaxe)
+lib:roasted-cauliflower	130	Roasted Cauliflower
+lib:roasted-lamb-rack	200	Roasted Lamb Rack
+lib:roasted-pork-shoulder	180	Roasted Pork Shoulder
+lib:roasted-potato	180	Roasted Potato
+lib:roasted-sweet-potato	180	Roasted Sweet Potato
+lib:roti-canai	120	Roti Canai
+lib:rou-jia-mo	200	Rou jia mo (Chinese pork burger)
+lib:rouladen	260	Rouladen (stuffed beef rolls)
+lib:salmon-pie	220	Salmon pie
+lib:samgyeoptang	700	Samgyeoptang
+lib:sapo-tahu	330	Sapo tahu (claypot tofu)
+lib:sauerbraten	250	Sauerbraten
+lib:sausage-roll	120	Sausage Roll
+lib:sauteed-mushrooms	110	Sauteed Mushrooms
+lib:schnitzel	190	Schnitzel
+lib:seafood-bisque	320	Seafood bisque
+lib:seafood-platter	400	Seafood platter
+lib:sesame-flatbread	100	Sesame flatbread (shaobing)
+lib:shahi-paneer	230	Shahi Paneer
+lib:she-crab-soup	300	She-Crab Soup
+lib:sichuan-boiled-fish-shui-zhu-yu	380	Sichuan Boiled Fish, Shui Zhu Yu
+lib:sinigang	500	Sinigang
+lib:siu-mai	130	Siu Mai
+lib:smoked-salmon	80	Smoked salmon
+lib:sour-and-spicy-fish-stew	380	Sour and spicy fish stew (asam pedas)
+lib:spaetzle	230	Spaetzle
+lib:spaghetti-al-pomodoro	370	Spaghetti Al Pomodoro
+lib:spanish-rice	230	Spanish rice
+lib:spinach-salad-with-warm-bacon-dressing	200	Spinach Salad With Warm Bacon Dressing
+lib:split-pea-soup	380	Split Pea Soup
+lib:steamed-green-beans	110	Steamed Green Beans
+lib:stinky-tofu-fried	180	Stinky Tofu, Fried
+lib:stir-fried-meat-in-sweet-savoury-sauce	260	Stir-fried meat in sweet savoury sauce
+lib:stir-fried-tomato-and-egg	280	Stir-fried tomato and egg
+lib:strawberry-ice-cream	130	Strawberry Ice Cream
+lib:strawberry-jam	20	Strawberry Jam
+lib:strudel-apple	150	Strudel, Apple
+lib:stuffed-avocado	220	Stuffed avocado
+lib:stuffed-peppers-with-meat-and-rice	350	Stuffed peppers with meat and rice
+lib:suanmeitang	300	Suanmeitang (sour plum drink)
+lib:svickova	400	Svíčková (beef in cream sauce)
+lib:sweet-beans-in-coconut-milk	280	Sweet beans in coconut milk
+lib:syrniki	170	Syrniki (cheese pancakes)
+lib:teriyaki-chicken-thigh	190	Teriyaki Chicken Thigh
+lib:thai-fish-cakes	140	Thai Fish Cakes
+lib:three-bean-salad	150	Three Bean Salad
+lib:toad-in-the-hole	280	Toad in the hole
+lib:tobiko	20	Tobiko (flying fish roe)
+lib:tomato-and-egg-soup	380	Tomato and egg soup
+lib:tonkotsu-ramen	650	Tonkotsu Ramen
+lib:torta-caprese	95	Torta caprese (chocolate almond cake)
+lib:tortilla-corn	60	Tortilla, Corn
+lib:tostadas-de-tinga	230	Tostadas De Tinga
+lib:tourtiere	200	Tourtière (meat pie)
+lib:tsukemono	40	Tsukemono
+lib:tuna-salad-with-mayo-on-greens	250	Tuna Salad With Mayo On Greens
+lib:tuna-sandwich	220	Tuna Sandwich
+lib:turnip-cake-fried	180	Turnip Cake, Fried
+lib:udon-soup	600	Udon Soup
+lib:vegetable-soup-with-greens	380	Vegetable soup with greens
+lib:vichyssoise	300	Vichyssoise
+lib:vietnamese-noodle-soup-with-pork-and-seafood	600	Vietnamese noodle soup with pork and seafood
+lib:vietnamese-steamed-coconut-cake	110	Vietnamese steamed coconut cake
+lib:vindaloo	280	Vindaloo
+lib:vitello-tonnato	180	Vitello Tonnato
+lib:white-bread	60	White Bread
+lib:whole-milk	245	Whole Milk
+lib:wonton-noodles	500	Wonton Noodles
+lib:wotou	120	Wotou (steamed corn bread)
+lib:xoi-xeo	250	Xôi xéo (sticky rice with mung beans)
+lib:yangnyeom-chicken	250	Yangnyeom Chicken
+lib:youtiao	70	Youtiao
+lib:zhajiangmian	400	Zhajiangmian
+lobster-bisque	320	Lobster bisque
+lobster-roll-sandwich	220	Lobster roll
+macaroni-and-cheese	300	Macaroni and cheese
+macarons	50	Macarons
+mango	180	Mango
+mapo-tofu	300	Mapo tofu
+masala-dosa	250	Masala dosa
+miso-soup	220	Miso soup
+mussels	250	Mussels
+naan	100	Naan
+nachos	250	Nachos
+nasi-goreng	380	Nasi goreng
+omelette	170	Omelette
+onigiri	110	Onigiri
+onion-rings	120	Onion rings
+orange	140	Orange
+orange-juice	250	Orange juice
+oysters	90	Oysters
+pad-thai	370	Pad thai
+paella	370	Paella
+pakora	120	Pakora
+palak-paneer	250	Palak paneer
+pancakes	180	Pancakes
+panna-cotta	130	Panna cotta
+papaya	160	Papaya
+peking-duck	180	Peking duck
+pho	620	Pho
+pineapple	165	Pineapple
+pizza	300	Pizza
+plain-rice	200	Steamed rice
+poha	230	Poha
+pomegranate	120	Pomegranate
+poori	70	Poori
+popcorn	35	Popcorn
+pork-chop	200	Pork chop
+poutine	330	Poutine
+prime-rib	260	Prime rib
+pulled-pork-sandwich	250	Pulled pork sandwich
+rajma	250	Rajma
+ramen	600	Ramen
+ravioli	300	Ravioli
+red-velvet-cake	115	Red velvet cake
+refried-beans	150	Refried beans
+risotto	330	Risotto
+sambar	200	Sambar
+samosa	120	Samosa
+sandwich-generic	220	Sandwich
+sashimi	150	Sashimi
+satay	160	Satay
+sausage	100	Sausage
+scallops	140	Scallops
+scrambled-eggs	150	Scrambled eggs
+seaweed-salad	100	Seaweed salad
+shrimp-and-grits	370	Shrimp and grits
+shrimp-grilled	140	Grilled shrimp
+soba	400	Soba
+som-tam	250	Som tam
+spaghetti-bolognese	400	Spaghetti bolognese
+spaghetti-carbonara	350	Spaghetti carbonara
+spring-roll-fresh	160	Fresh summer rolls
+spring-rolls	130	Spring rolls
+steak	220	Steak
+steamed-broccoli	110	Broccoli
+strawberries	145	Strawberries
+strawberry-shortcake	170	Strawberry shortcake
+sushi	250	Sushi
+tabbouleh	180	Tabbouleh
+tacos	240	Tacos
+takoyaki	150	Takoyaki
+taquitos	150	Taquitos
+tiramisu	135	Tiramisu
+tomato-soup	350	Tomato soup
+tuna-tartare	140	Tuna tartare
+waffles	150	Waffles
+watermelon	280	Watermelon
+dosa	120	Dosa (plain)
+vada	110	Vada
+paratha	100	Paratha
+dal	220	Dal
+paneer-tikka	170	Paneer tikka
+butter-chicken	280	Butter chicken
+upma	230	Upma
+pulao	300	Pulao
+tandoori-chicken	220	Tandoori chicken
+chutney	30	Chutney (sweet)
+tomato-chutney	40	Tomato chutney
+onion-chutney	35	Onion chutney
+peanut-chutney	40	Peanut chutney
+yogurt-plain	150	Yogurt (curd)
+sweet-and-sour-pork	280	Sweet and sour pork
+tempura	180	Tempura
+udon	600	Udon
+spring-onion-pancake	130	Scallion pancake
+shawarma	300	Shawarma
+mashed-potatoes	210	Mashed potatoes
+roast-chicken	200	Roast chicken
+meatballs	170	Meatballs
+mac-salad-pasta	200	Pasta salad
+penne-arrabbiata	370	Pasta with tomato sauce
+pesto-pasta	300	Pesto pasta
+quiche	160	Quiche
+crepes	150	Crêpes
+wrap-generic	240	Wrap
+falafel-wrap	280	Falafel wrap
+fried-egg	50	Fried egg
+bacon	30	Bacon
+toast	60	Toast
+bagel	105	Bagel
+muffin	115	Muffin
+oatmeal	260	Oatmeal
+cereal	230	Breakfast cereal
+granola-yogurt	230	Yogurt with granola
+hash-browns	130	Hash browns
+smoothie	350	Smoothie
+green-salad	120	Green salad
+roasted-vegetables	180	Roasted vegetables
+grilled-tomato	120	Tomatoes
+quinoa	185	Quinoa
+brownie	70	Brownie
+pastry-danish	95	Danish pastry
+chocolate-bar	42	Chocolate
+potato-chips	35	Potato chips
+pretzel	115	Pretzel
+pudding	140	Pudding
+mochi	80	Mochi
+trifle	190	Trifle
+enchiladas	300	Enchiladas
+tamales	260	Tamales
+fajitas	320	Fajitas
+chilaquiles	300	Chilaquiles
+mexican-rice	180	Mexican rice
+pozole	500	Pozole
+burrito-bowl	480	Burrito bowl
+tortilla-espanola	180	Tortilla española
+gazpacho	280	Gazpacho
+croquetas	140	Croquetas
+patatas-bravas	220	Patatas bravas
+empanadas	150	Empanadas
+wonton-soup	400	Wonton soup
+general-tso-chicken	260	General Tso chicken
+bulgogi	220	Bulgogi
+kimbap	230	Kimbap
+tteokbokki	330	Tteokbokki
+kimchi	50	Kimchi
+mango-sticky-rice	250	Mango sticky rice
+tom-yum	450	Tom yum soup
+green-curry	330	Thai green curry
+shakshuka	330	Shakshuka
+pita	65	Pita bread
+jollof-rice	330	Jollof rice
+doro-wat	270	Doro wat
+injera	200	Injera
+moussaka	330	Moussaka
+feijoada	350	Feijoada
+pierogi	260	Pierogi
+tortilla-chips	45	Tortilla chips
+arepa	180	Arepa
+lib:vada-pav	150	Vada Pav
+lib:malai-kofta	260	Malai Kofta
