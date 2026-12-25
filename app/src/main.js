@@ -5,7 +5,7 @@
  */
 import { toRawImage, crop, ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
-import { foodsIn, isDish, withAmounts, lookAround, mainFirst, newBeside, DISH_HOLD, PLATE_HOLD } from '@nutrilens/plate-analyzer';
+import { foodsIn, isDish, withAmounts, mainFirst, newBeside, DISH_HOLD, PLATE_HOLD } from '@nutrilens/plate-analyzer';
 import { askWeight, renderPlate, openAddDish, portionControl } from './plate-ui.js';
 import { bestServing } from './servings.js';
 import { makeEntry } from '@nutrilens/diary';
@@ -172,7 +172,6 @@ const recognize = async (raw, how = {}) => {
   const image = rawToMsg(raw);
   return (await rpc({ type: 'recognize', image, ...how }, [image.data])).result;
 };
-const plainFoods = (raw) => recognize(raw, { plain: true });
 
 function setModelStatus(text, pct) {
   const node = $('model-status');
@@ -341,7 +340,7 @@ async function startAnalysis(blob) {
 
 /**
  * Look for what lies around the dish: chutney, rice, chips, a drink. What is there joins the
- * dish on the plate. See packages/plate-analyzer/src/around.js.
+ * dish on the plate. See packages/food-recognition/src/close-head.js.
  */
 async function addSideDishes(run, mainId = state.selectedId) {
   const status = $('sides-status');
@@ -352,12 +351,12 @@ async function addSideDishes(run, mainId = state.selectedId) {
   const shown = before?.items.length;
   const stillHere = () => run === analysisRun && state.meal === before && (before ? before.items.length === shown && before.items[0].id === mainId : state.selectedId === mainId);
   try {
-    const found = await lookAround({ image: state.raw, mainId, look: plainFoods, foodById });
+    const found = await recognize(state.raw, { around: foodById(mainId).name });
     if (!stillHere()) return;
     const news = newBeside(before?.items ?? [{ id: mainId }], found, foodById);
     if (!news.length) return;
     const meal = before ?? { items: [theDish(state.candidates[0]?.prob ?? 1)] };
-    meal.items.push(...news.map((c) => ({ ...c, candidates: [{ id: c.id, name: foodById(c.id).name, prob: c.prob }] })));
+    meal.items.push(...news.map(({ or = [], ...c }) => ({ ...c, candidates: [c, ...or].filter((o) => foodById(o.id)).map((o) => ({ id: o.id, name: foodById(o.id).name, prob: o.prob })) })));
     state.meal = meal;
     refit(meal);
     showMealCard();

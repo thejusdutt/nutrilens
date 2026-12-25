@@ -719,8 +719,8 @@
     "section": "photo to diary",
     "label": "and the entries add up to the plate",
     "ok": true,
-    "got": 792,
-    "want": "792 ±1"
+    "got": 763,
+    "want": "763 ±1"
   },
   {
     "section": "photo to diary",

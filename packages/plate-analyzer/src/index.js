@@ -4,11 +4,10 @@
  */
 import { amounts, tidy } from './amounts.js';
 import { mainFirst } from './companions.js';
-import { mayLieBeside, newBeside } from './beside.js';
+import { COMES_WITH_SIDES, newBeside } from './beside.js';
 
 export * from './companions.js';
 export * from './beside.js';
-export * from './around.js';
 export { amounts, tidy };
 
 /** How firmly usual amounts are held on to (see `amounts`). The camera learned size on plain food, not on dishes. */
@@ -42,13 +41,13 @@ export function foodsIn(result, foodById, own = () => null) {
     return off(dish) < off(list) - 0.3 ? dish : list;
   }
   const items = mainFirst(known(result.top)).slice(0, 1);
-  if (items.length) items.push(...newBeside(items, known(result.beside ?? []).filter((f) => mayLieBeside(foodById(items[0].id).name, f.id)), foodById));
+  if (items.length) items.push(...newBeside(items, result.beside ?? [], foodById));
   // A full serving of each would pile up: several foods share what the plate looks like.
   return withAmounts(items, result.seen, foodById, { own, hold: items.length > 1 ? PLATE_HOLD : DISH_HOLD });
 }
 
-/** Is the first of these a dish with a name, which may have sides around it (around.js)? */
-export const isDish = (items) => items.length > 0 && !items[0].id.startsWith('cam:');
+/** Is the first of these a dish, which may have sides around it: one with a name, or a plain food that is one? */
+export const isDish = (items) => items.length > 0 && (!items[0].id.startsWith('cam:') || COMES_WITH_SIDES.has(items[0].id));
 
 /**
  * @param {{id:string, prob:number, grams?:number, set?:boolean}[]} items `set`: the person said how much, so that stays

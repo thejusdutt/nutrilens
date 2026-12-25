@@ -1147,3 +1147,613 @@
 400 4 62 15 |  |  | a/test-00000-of-00001.parquet:14:33:
 260 28 3 15 | Beef, Green salad, Parmesan | Carpaccio | advancedcv/Carpaccio→train→advancedcv_Food500Cap_train-00001-of-00007-d4acaf169b202bde.parquet:11:5
 480 14 62 20 | Tortilla, Mixed salad |  | a/train-00001-of-00005.parquet:23:65:
+830 23 101 37 | Poori, Chana masala, Green chutney, Tomato chutney |  | a/train-00002-of-00005.parquet:1:52:
+820 28 98 35 | Bhatura, Chana masala, Yogurt, Indian pickle, Lemon |  | a/train-00003-of-00005.parquet:9:96:
+650 6 98 26 | Halwa, Pineapple |  | a/train-00002-of-00005.parquet:2:96:
+775 23 101 31 | Bhatura, Chana masala, Onion, Water |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:260:1
+490 10 63 22 | Dosa, Coconut chutney, Aloo masala |  | a/train-00002-of-00005.parquet:6:49:
+680 20 85 29 | Poori, Chana masala, Onion |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:404:1
+640 32 70 26 | Biryani, Raita, Water |  | a/train-00001-of-00005.parquet:10:17:
+520 12 66 23 | Dosa, Sambar, Coconut chutney |  | a/test-00000-of-00001.parquet:14:82:
+325 10 55 7 | Chapati |  | a/train-00002-of-00005.parquet:14:94:
+325 7 40 15 | Dosa, Tomato chutney, Coconut chutney |  | a/train-00003-of-00005.parquet:16:96:
+600 14 77 26 | Dosa, Chutney powder, Coconut chutney |  | a/train-00003-of-00005.parquet:4:82:
+280 10 56 2 | Idli, Chutney powder |  | a/train-00000-of-00005.parquet:9:43:
+175 5 30 4 | Chapati |  | a/train-00004-of-00005.parquet:21:56:
+260 10 37 8 | Dhokla |  | a/train-00004-of-00005.parquet:22:34:
+490 16 80 12 | Idli, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:16:44:
+690 17 99 25 | Dosa, Aloo masala, Sambar, Green chutney |  | a/train-00004-of-00005.parquet:15:36:
+355 29 15 20 |  |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:795:10
+355 7 52 13 | Poha, Lemon |  | a/train-00002-of-00005.parquet:17:19:
+585 12 78 25 | Dosa, Tomato chutney, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:92:5
+390 5 45 21 |  |  | a/train-00003-of-00005.parquet:13:19:
+590 20 105 10 | Idli, Coconut chutney, Sambar |  | a/train-00001-of-00005.parquet:9:63:
+750 19 103 29 | Dosa, Sambar, Coconut chutney, Tomato chutney, Idli, Vada, Uttapam |  | a/train-00001-of-00005.parquet:13:28:
+610 15 81 25 | Dosa, Tomato chutney, Green chutney, Sambar |  | a/train-00000-of-00005.parquet:13:65:
+420 8 48 22 | Samosa |  | a/train-00000-of-00005.parquet:6:73:
+690 35 68 31 | Boiled egg |  | a/train-00001-of-00005.parquet:15:89:
+230 5 48 2 |  |  | a/train-00002-of-00005.parquet:25:24:
+410 11 49 19 | Coconut chutney |  | a/train-00001-of-00005.parquet:10:27:
+615 15 87 23 | Pav bhaji, Bread roll, Green salad, Lemon |  | a/test-00000-of-00001.parquet:9:91:
+430 8 70 13 | Dosa, Green chutney, Cucumber, Apple |  | a/train-00001-of-00005.parquet:18:11:
+555 13 76 22 | Dosa, Tomato chutney, Coconut chutney, Sambar, Onion |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:277:5
+380 8 56 14 | Dosa, Tomato chutney, Aloo masala |  | a/train-00002-of-00005.parquet:14:20:
+700 14 89 32 | Poori, Pakora, Tamarind chutney, Lemon |  | a/train-00004-of-00005.parquet:17:21:
+650 12 78 32 | Samosa, Green chutney, Aloo masala |  | a/train-00003-of-00005.parquet:4:79:
+340 8 45 14 | Vada pav |  | a/train-00000-of-00005.parquet:23:39:
+390 8 53 16 | Onion, Lemon, Pav bhaji |  | a/test-00000-of-00001.parquet:6:97:
+195 4 40 2 |  |  | a/train-00002-of-00005.parquet:12:47:
+510 13 79 16 | Dosa, Sambar |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:60:5
+420 8 48 22 | Samosa |  | a/train-00001-of-00005.parquet:24:78:
+1000 25 130 42 | Poori, Chana masala, Halwa, Raita, Green salad |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:103:1
+655 15 86 28 | Dosa, Aloo masala, Sambar, Coconut chutney, Tomato chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:59:5
+760 18 102 31 | Dosa, Tomato chutney, Green chutney, Coconut chutney, Sambar |  | a/test-00000-of-00001.parquet:16:62:
+730 20 104 26 | Dosa, Idli, Chutney powder, Tomato chutney, Sambar, Coconut chutney, Coffee with milk |  | a/train-00003-of-00005.parquet:25:31:
+220 11 26 8 | Dal |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:810:3
+910 28 118 36 | Bhatura, Chana masala, Onion, Lemon |  | a/train-00000-of-00005.parquet:6:30:
+810 23 99 36 | Poori, Chana masala |  | a/train-00001-of-00005.parquet:18:85:
+115 4 22 1 | Chapati |  | a/train-00003-of-00005.parquet:10:59:
+380 18 14 28 | Paneer curry |  | a/train-00000-of-00005.parquet:1:90:
+420 13 49 19 | Coconut chutney, Sambar, Chutney powder |  | a/train-00002-of-00005.parquet:15:14:
+655 15 86 28 | Dosa, Tomato chutney, Sambar, Coconut chutney, Aloo masala |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:52:5
+440 10 64 16 | Poha, Lemon, Tea with milk |  | a/train-00004-of-00005.parquet:3:49:
+380 18 14 28 | Paneer curry |  | a/train-00002-of-00005.parquet:4:54:
+745 17 90 35 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00001-of-00005.parquet:8:27:
+290 8 40 11 | Dhokla, Green chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:7:4
+745 19 100 30 | Vada pav, Onion |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:870:14
+345 10 54 10 | Idli, Tomato chutney, Coconut chutney |  | a/train-00000-of-00005.parquet:19:85:
+455 10 45 26 | Pakora |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:723:10
+385 7 44 20 | Samosa, Green chutney, Fresh herbs |  | a/test-00000-of-00001.parquet:16:60:
+460 14 76 11 | Idli, Coconut chutney |  | a/train-00002-of-00005.parquet:4:63:
+705 13 80 37 | Samosa, Green chutney |  | a/train-00001-of-00005.parquet:14:66:
+730 13 84 38 | Samosa, Tomato chutney, Lemon, Green salad |  | a/train-00001-of-00005.parquet:11:53:
+690 16 91 29 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00001-of-00005.parquet:3:64:
+405 8 57 16 | Dosa |  | a/test-00000-of-00001.parquet:7:36:
+785 21 87 39 | Aloo masala, Sambar, Coconut chutney, Tomato chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:111:5
+240 10 27 10 |  |  | a/test-00000-of-00001.parquet:1:72:
+420 11 49 20 | Idli, Chutney powder, Coconut chutney |  | a/train-00000-of-00005.parquet:15:97:
+390 8 58 14 | Poha, Lemon |  | a/train-00002-of-00005.parquet:18:50:
+835 25 109 33 | Bhatura, Onion, Chana masala, Green chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:213:1
+595 14 83 23 | Dosa, Tomato chutney, Sambar, Coconut chutney, Aloo masala |  | a/train-00004-of-00005.parquet:23:66:
+625 15 85 25 | Dosa, Coconut chutney, Sambar |  | a/train-00003-of-00005.parquet:5:45:
+505 18 39 31 | Ketchup, Green chutney |  | a/train-00002-of-00005.parquet:8:59:
+670 18 86 28 | Dosa, Tomato chutney, Green chutney, Chutney powder, Sambar |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:91:5
+655 15 86 28 | Dosa, Sambar, Tomato chutney, Coconut chutney, Aloo masala |  | a/train-00000-of-00005.parquet:14:26:
+580 12 72 27 | Dosa, Coconut chutney |  | a/test-00000-of-00001.parquet:10:65:
+455 5 66 19 |  |  | a/train-00002-of-00005.parquet:2:67:
+425 8 46 23 | Dosa, Coconut chutney, Butter |  | a/train-00000-of-00005.parquet:17:27:
+717 22 84 33 | Poori, Dal |  | a/train-00000-of-00005.parquet:16:9:
+502 14 75 16 | Dosa |  | a/test-00000-of-00001.parquet:4:39:
+382 9 60 12 | Dosa |  | a/train-00001-of-00005.parquet:1:17:
+413 6 50 21 |  |  | a/test-00000-of-00001.parquet:21:75:
+443 11 62 17 | Dosa, Sambar, Tomato chutney |  | a/train-00001-of-00005.parquet:24:3:
+410 10 56 16 | Vada pav |  | a/train-00001-of-00005.parquet:12:28:
+682 17 91 28 | Dosa, Coconut chutney, Sambar, Chutney powder, Aloo masala |  | a/train-00000-of-00005.parquet:5:11:
+528 12 79 18 | Poha, Tea with milk |  | a/train-00004-of-00005.parquet:9:41:
+484 11 59 23 | Dosa, Sambar, Coconut chutney |  | a/train-00004-of-00005.parquet:10:24:
+471 10 47 27 | Pakora, Ketchup |  | a/test-00000-of-00001.parquet:21:85:
+457 8 50 25 | Samosa, Green chutney |  | a/train-00002-of-00005.parquet:17:80:
+411 12 65 11 | Idli, Chutney powder |  | a/train-00000-of-00005.parquet:9:14:
+493 12 54 26 | Poori, Raita |  | a/train-00004-of-00005.parquet:1:97:
+446 14 49 22 |  |  | a/train-00002-of-00005.parquet:22:4:
+743 36 84 29 | Biryani |  | a/train-00002-of-00005.parquet:16:84:
+437 14 69 12 | Idli, Chutney powder, Tomato chutney, Sambar |  | a/test-00000-of-00001.parquet:11:23:
+291 8 48 7 | Carrot, Fresh herbs |  | a/train-00000-of-00005.parquet:5:9:
+359 11 58 9 | Dhokla, Orange juice |  | a/train-00003-of-00005.parquet:4:91:
+420 8 59 17 |  |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:146:2
+589 10 71 30 | Samosa, Tamarind chutney, Green chutney |  | a/train-00002-of-00005.parquet:19:53:
+576 9 70 29 | Samosa, Tamarind chutney |  | a/train-00002-of-00005.parquet:19:26:
+496 9 53 28 | Dosa, Coconut chutney, Butter |  | a/train-00001-of-00005.parquet:13:37:
+526 16 50 29 | Vada |  | a/train-00003-of-00005.parquet:1:13:
+850 17 127 31 | Poori |  | a/train-00004-of-00005.parquet:23:64:
+520 13 70 21 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00000-of-00005.parquet:17:96:
+300 13 36 12 |  |  | a/train-00004-of-00005.parquet:9:39:
+388 10 52 16 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/test-00000-of-00001.parquet:6:3:
+484 10 62 22 | Dosa, Tomato chutney, Aloo masala, Sambar, Coconut chutney |  | a/test-00000-of-00001.parquet:7:32:
+476 10 69 18 | Dosa, Aloo masala, Tomato chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:39:5
+286 9 49 6 | Idli, Coconut chutney, Sambar |  | a/train-00001-of-00005.parquet:19:50:
+411 7 45 22 | Poori, Vegetable poriyal |  | a/test-00000-of-00001.parquet:13:5:
+366 11 57 10 | Idli, Coconut chutney, Sambar |  | a/train-00003-of-00005.parquet:16:80:
+397 13 68 8 | Idli, Tomato chutney, Green chutney, Sambar |  | a/train-00000-of-00005.parquet:7:67:
+537 14 74 21 | Pav bhaji, Bread roll, Onion, Lemon |  | a/train-00002-of-00005.parquet:10:82:
+510 11 77 17 | Poha, Tea with milk, Lemon |  | a/train-00004-of-00005.parquet:22:49:
+474 10 43 29 | Pakora |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:758:10
+389 18 15 29 | Paneer curry |  | a/train-00002-of-00005.parquet:9:23:
+787 24 101 32 | Bhatura, Chana masala |  | a/train-00003-of-00005.parquet:7:88:
+418 10 56 17 | Dosa, Coconut chutney, Sambar |  | a/train-00003-of-00005.parquet:20:2:
+689 16 80 34 | Aloo masala, Raita |  | a/train-00002-of-00005.parquet:6:63:
+456 7 49 26 | Dosa, Butter |  | a/train-00004-of-00005.parquet:22:82:
+784 19 105 32 | Vada pav, Chutney powder |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:590:14
+317 7 42 13 | Dosa, Coconut chutney |  | a/train-00000-of-00005.parquet:21:12:
+467 10 57 22 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00004-of-00005.parquet:19:56:
+419 6 39 27 | Samosa, Dipping sauce, Fresh herbs |  | a/train-00001-of-00005.parquet:6:39:
+433 13 63 14 | Idli, Tomato chutney, Chutney powder, Sambar, Coconut chutney |  | a/train-00003-of-00005.parquet:10:37:
+500 10 77 17 | Poha, Lemon |  | a/train-00004-of-00005.parquet:14:69:
+250 6 35 10 | Idli, Tomato chutney, Coconut chutney |  | a/train-00000-of-00005.parquet:25:33:
+659 12 82 32 | Dosa, Dipping sauce |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:95:5
+401 12 60 12 | Idli, Sambar, Coconut chutney, Tomato chutney |  | a/train-00001-of-00005.parquet:21:34:
+253 8 46 4 | Idli, Tomato chutney |  | a/test-00000-of-00001.parquet:17:1:
+377 6 47 18 |  |  | a/test-00000-of-00001.parquet:2:91:
+309 7 48 10 | Dosa, Green chutney |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:266:5
+434 10 62 16 | Dosa, Aloo masala, Tomato chutney, Sambar, Lemon, Fresh herbs |  | a/train-00004-of-00005.parquet:25:18:
+527 11 66 24 | Coconut chutney, Tomato chutney |  | a/train-00004-of-00005.parquet:14:41:
+471 12 59 21 | Dosa, Coconut chutney, Sambar |  | a/test-00000-of-00001.parquet:8:11:
+490 10 60 23 | Dosa, Coconut chutney, Tomato chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:62:5
+273 5 37 12 | Dosa, Indian pickle |  | a/train-00002-of-00005.parquet:11:75:
+370 10 53 13 |  |  | a/train-00001-of-00005.parquet:25:14:
+409 10 54 17 | Dosa, Sambar, Tomato chutney, Coconut chutney |  | a/train-00002-of-00005.parquet:16:55:
+438 8 48 24 | Samosa |  | a/train-00002-of-00005.parquet:18:74:
+451 9 50 24 |  |  | a/test-00000-of-00001.parquet:20:92:
+459 9 56 22 | Tomato chutney, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:86:5
+411 12 61 13 | Idli, Sambar, Coconut chutney, Tomato chutney |  | a/train-00002-of-00005.parquet:7:18:
+805 21 84 42 | Butter, Raita, Lassi |  | a/train-00003-of-00005.parquet:20:42:
+485 17 74 13 | Chapati, Chana masala, Lemon |  | a/train-00001-of-00005.parquet:18:47:
+424 10 56 18 | Dosa, Sambar, Coconut chutney |  | a/test-00000-of-00001.parquet:8:90:
+526 9 58 29 | Samosa |  | a/train-00004-of-00005.parquet:23:6:
+832 26 100 37 | Idli, Vada, Sambar, Coconut chutney |  | a/test-00000-of-00001.parquet:0:67:
+743 26 65 42 | Paneer curry, Paratha, Onion |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:898:11
+299 11 55 4 | Idli, Sambar |  | a/train-00000-of-00005.parquet:9:11:
+467 8 51 26 | Samosa |  | a/train-00000-of-00005.parquet:1:72:
+498 6 94 10 |  |  | a/train-00003-of-00005.parquet:5:9:
+434 11 47 23 | Pakora, Ketchup, Dipping sauce, Green chutney, Tomato, Green salad |  | a/train-00002-of-00005.parquet:13:91:
+492 12 62 22 | Dosa, Sambar, Coconut chutney |  | a/train-00000-of-00005.parquet:17:35:
+539 13 76 20 | Dosa, Sambar, Tomato chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:43:5
+341 11 46 13 | Idli, Green chutney |  | a/train-00000-of-00005.parquet:19:54:
+247 7 38 7 | Dhokla |  | a/train-00004-of-00005.parquet:10:93:
+439 14 43 23 | Samosa, Green chutney |  | a/train-00001-of-00005.parquet:19:72:
+420 14 41 23 | Samosa, Fresh herbs |  | a/test-00000-of-00001.parquet:20:7:
+320 10 47 10 | Idli, Sambar |  | a/train-00003-of-00005.parquet:15:13:
+374 8 43 19 | Dosa, Coconut chutney |  | a/train-00000-of-00005.parquet:18:78:
+488 11 73 17 | Dosa, Green chutney |  | a/test-00000-of-00001.parquet:11:97:
+839 16 93 45 | Pav bhaji, Bread roll, Onion, Butter |  | a/train-00002-of-00005.parquet:15:67:
+594 15 79 24 | Dosa, Tomato chutney, Green chutney, Coconut chutney, Sambar |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:136:5
+348 7 55 11 | Poha, Lemon |  | a/train-00001-of-00005.parquet:15:87:
+821 23 110 32 | Bhatura, Chana masala, Onion, Indian pickle |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:74:1
+346 10 60 7 | Chapati |  | a/test-00000-of-00001.parquet:14:50:
+607 16 81 24 | Dosa, Idli, Chutney powder, Tea with milk, Tomato chutney, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:19:56:
+376 10 37 21 | Pakora, Green chutney |  | a/train-00002-of-00005.parquet:0:82:
+344 9 42 16 | Idli, Coconut chutney |  | a/train-00002-of-00005.parquet:15:98:
+410 18 27 26 | Pakora |  | a/train-00002-of-00005.parquet:10:26:
+518 11 71 21 | Dosa, Green chutney, Tomato chutney |  | a/train-00002-of-00005.parquet:5:18:
+522 13 71 20 | Dosa, Coconut chutney, Sambar |  | a/train-00002-of-00005.parquet:13:69:
+440 11 63 16 | Vada pav, Chutney powder, Tamarind chutney |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:671:14
+779 16 105 33 | Dosa, Aloo masala, Coconut chutney |  | a/train-00004-of-00005.parquet:20:23:
+514 12 75 18 | Paratha |  | a/train-00000-of-00005.parquet:10:74:
+187 5 39 1 |  |  | a/test-00000-of-00001.parquet:13:74:
+354 8 54 12 | Dosa |  | a/train-00000-of-00005.parquet:20:20:
+299 9 40 11 | Dhokla |  | a/train-00003-of-00005.parquet:0:84:
+648 16 89 25 | Dosa, Tomato chutney, Sambar, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:142:5
+447 17 43 23 | Dosa, Paneer curry |  | a/test-00000-of-00001.parquet:8:18:
+376 10 47 16 | Idli, Coconut chutney |  | a/train-00000-of-00005.parquet:11:21:
+644 15 86 27 | Dosa, Sambar, Coconut chutney |  | a/train-00000-of-00005.parquet:7:27:
+620 14 86 24 | Dosa, Sambar, Tomato chutney, Coconut chutney, Aloo masala |  | a/train-00001-of-00005.parquet:10:99:
+414 7 46 22 | Samosa |  | a/train-00001-of-00005.parquet:5:64:
+888 25 121 34 | Bhatura, Chana masala, Onion, Aloo masala |  | a/train-00001-of-00005.parquet:22:12:
+470 10 62 20 | Dosa, Aloo masala, Coconut chutney |  | a/train-00001-of-00005.parquet:20:64:
+710 16 92 31 | Dosa, Sambar, Aloo masala, Coconut chutney, Tomato chutney |  | a/test-00000-of-00001.parquet:21:57:
+688 18 94 27 | Dosa, Sambar, Aloo masala, Peanut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:69:5
+380 17 15 28 | Paneer curry |  | a/train-00000-of-00005.parquet:1:48:
+297 8 34 14 | Idli, Green chutney |  | a/train-00004-of-00005.parquet:2:16:
+539 13 74 21 | Dosa, Coconut chutney, Sambar, Tomato chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:54:5
+515 12 64 24 | Dosa, Tomato chutney, Sambar, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:147:5
+383 11 58 12 | Idli, Coconut chutney, Tea with milk |  | a/test-00000-of-00001.parquet:18:28:
+504 13 69 20 | Vada pav, Chutney powder |  | a/test-00000-of-00001.parquet:5:4:
+342 9 51 11 | Idli, Coconut chutney, Tomato chutney |  | a/train-00003-of-00005.parquet:3:58:
+761 21 121 22 | Pav bhaji, Bread roll, Fresh herbs, Onion |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:799:13
+287 17 8 21 | Naan |  | a/train-00001-of-00005.parquet:20:95:
+627 18 101 17 | Chapati, Vegetable poriyal, Tomato |  | a/train-00000-of-00005.parquet:15:3:
+571 11 76 25 | Poori, Aloo masala |  | a/train-00002-of-00005.parquet:12:8:
+829 24 114 31 | Bhatura, Chana masala, Onion |  | a/train-00000-of-00005.parquet:15:5:
+769 22 105 29 | Bhatura, Green chutney, Chana masala, Onion |  | a/train-00002-of-00005.parquet:5:81:
+548 9 68 27 | Samosa, Green chutney, Tamarind chutney |  | a/train-00004-of-00005.parquet:18:63:
+582 14 77 24 | Dosa, Sambar, Tomato chutney, Coconut chutney |  | a/train-00000-of-00005.parquet:22:78:
+663 18 90 26 | Bhatura, Chana masala |  | a/train-00003-of-00005.parquet:1:29:
+876 26 118 33 | Bhatura, Chana masala, Onion, Lemon, Fresh herbs |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:382:1
+508 13 67 21 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00003-of-00005.parquet:20:12:
+440 12 52 21 | Idli, Coconut chutney, Coffee with milk |  | a/train-00004-of-00005.parquet:21:24:
+770 23 105 29 | Bhatura, Chana masala, Onion |  | a/train-00003-of-00005.parquet:23:8:
+424 12 54 18 | Idli, Sambar, Green chutney |  | a/train-00003-of-00005.parquet:20:4:
+377 12 36 20 | Samosa |  | a/train-00002-of-00005.parquet:20:45:
+359 11 60 8 | Naan, Fresh herbs |  | a/test-00000-of-00001.parquet:6:86:
+590 14 69 29 | Dosa, Sambar, Tomato chutney, Coconut chutney |  | a/train-00001-of-00005.parquet:4:88:
+654 16 86 27 | Dosa, Tomato chutney, Peanut chutney, Sambar, Aloo masala, Coconut chutney |  | a/train-00002-of-00005.parquet:16:37:
+478 10 59 22 | Dosa, Coconut chutney |  | a/train-00000-of-00005.parquet:8:96:
+600 15 80 25 | Dosa, Sambar, Green chutney, Tomato chutney, Coconut chutney |  | a/train-00001-of-00005.parquet:17:63:
+652 15 81 30 | Dosa, Sambar, Coconut chutney, Green chutney, Tomato chutney |  | a/train-00000-of-00005.parquet:13:58:
+434 9 69 14 | Poha, Lemon |  | a/train-00004-of-00005.parquet:6:57:
+280 10 53 3 | Idli, Sambar |  | a/train-00003-of-00005.parquet:18:12:
+348 10 51 11 | Dosa, Sambar |  | a/test-00000-of-00001.parquet:18:71:
+643 15 84 27 | Dosa, Aloo masala, Sambar, Coconut chutney, Tomato chutney |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:272:5
+395 8 53 17 | Dosa, Aloo masala, Coconut chutney |  | a/train-00004-of-00005.parquet:4:21:
+537 24 63 21 | Biryani |  | a/train-00004-of-00005.parquet:15:21:
+547 11 71 24 | Dosa, Aloo masala, Coconut chutney, Tomato chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:122:5
+401 12 60 13 | Idli, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:0:85:
+339 12 61 5 | Idli, Sambar |  | a/train-00000-of-00005.parquet:1:74:
+948 29 127 36 | Bhatura, Chana masala, Lemon |  | a/train-00000-of-00005.parquet:24:74:
+302 23 16 16 | Pakora, Onion, Lemon |  | a/train-00003-of-00005.parquet:15:46:
+586 10 70 30 | Samosa, Green chutney, Tamarind chutney |  | a/train-00001-of-00005.parquet:10:13:
+462 12 70 15 | Pav bhaji, Bread roll, Lemon, Fresh herbs |  | a/train-00004-of-00005.parquet:18:53:
+708 23 78 34 | Dosa, Coconut chutney, Banana |  | a/train-00000-of-00005.parquet:20:9:
+352 9 50 13 | Idli, Coconut chutney |  | a/train-00004-of-00005.parquet:4:73:
+280 10 40 9 | Dhokla |  | a/train-00001-of-00005.parquet:3:44:
+485 12 69 18 | Dosa, Tomato chutney, Sambar, Coconut chutney |  | a/train-00004-of-00005.parquet:16:92:
+625 15 81 26 | Dosa, Sambar, Coconut chutney |  | a/train-00001-of-00005.parquet:2:0:
+560 16 72 23 | Bhatura, Chana masala, Onion |  | a/train-00002-of-00005.parquet:19:84:
+420 13 69 10 | Naan |  | a/train-00001-of-00005.parquet:14:32:
+635 18 82 26 | Bhatura, Chana masala, Onion, Lemon, Fresh herbs |  | a/train-00000-of-00005.parquet:7:38:
+545 11 71 24 | Dosa, Coconut chutney |  | a/test-00000-of-00001.parquet:14:83:
+510 13 69 21 | Dosa, Coconut chutney, Sambar, Coffee with milk |  | a/train-00000-of-00005.parquet:2:91:
+675 13 74 36 | Dosa, Sambar, Coconut chutney |  | a/train-00001-of-00005.parquet:9:42:
+360 13 60 7 | Idli, Tomato chutney, Sambar |  | a/train-00002-of-00005.parquet:10:28:
+580 18 78 22 | Idli, Sambar, Coconut chutney, Chutney powder |  | a/train-00002-of-00005.parquet:5:1:
+315 9 51 9 | Chapati |  | a/train-00000-of-00005.parquet:16:95:
+585 12 71 28 | Dosa, Butter, Sambar |  | a/test-00000-of-00001.parquet:4:8:
+285 6 44 9 | Dosa |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:85:5
+675 14 83 32 | Poori, Aloo masala, Raita |  | a/train-00003-of-00005.parquet:17:0:
+520 17 77 16 | Idli, White bread, Sambar, Vada, Coconut chutney |  | a/train-00004-of-00005.parquet:19:83:
+560 13 75 23 | Dosa, Sambar, Coconut chutney |  | a/train-00001-of-00005.parquet:10:3:
+460 11 61 19 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:77:5
+970 25 120 43 | Bhatura, Chana masala, Indian pickle, Lemon, Onion |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:310:1
+595 14 83 23 | Dosa, Aloo masala, Coconut chutney, Sambar |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:264:5
+640 16 88 24 | Dosa, Coconut chutney, Sambar |  | a/train-00003-of-00005.parquet:22:95:
+770 17 104 32 | Dosa, Aloo masala, Coconut chutney, Sambar |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:109:5
+575 24 72 21 | Biryani, Lemon, Tomato |  | a/train-00001-of-00005.parquet:25:27:
+345 7 43 16 | Dosa, Green chutney, Coconut chutney |  | a/train-00002-of-00005.parquet:4:60:
+770 21 98 33 | Bhatura, Chana masala, Indian pickle, Onion |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:66:1
+395 13 61 11 | Idli, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:22:56:
+590 21 58 30 | Paneer curry, White rice |  | a/train-00004-of-00005.parquet:4:76:
+385 10 39 21 | Pakora, Green chutney, Lemon |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:801:10
+205 7 42 1 | Idli |  | a/train-00000-of-00005.parquet:8:27:
+530 12 70 22 | Dosa, Coconut chutney, Tomato chutney |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:290:5
+255 8 47 4 | Idli |  | a/train-00002-of-00005.parquet:20:85:
+380 9 52 15 | Dosa, Coconut chutney, Sambar |  | a/train-00000-of-00005.parquet:19:51:
+750 20 105 27 | Dosa, Coconut chutney, Idli, Vada, Tomato chutney, Sambar |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:143:5
+500 21 20 38 | Paneer curry |  | a/train-00002-of-00005.parquet:12:10:
+300 9 46 9 | Idli, Coconut chutney |  | a/train-00002-of-00005.parquet:12:1:
+430 10 57 18 | Dosa, Sambar, Tomato chutney, Coconut chutney |  | a/train-00003-of-00005.parquet:12:96:
+505 12 47 30 | Pakora, Green chutney, Tomato chutney |  | a/train-00001-of-00005.parquet:24:4:
+410 9 63 13 | Dosa, Green chutney |  | a/test-00000-of-00001.parquet:10:77:
+710 19 85 33 | Poori, Chana masala, Lemon |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:328:1
+580 13 72 27 | Dosa, Sambar, Coconut chutney |  | a/train-00000-of-00005.parquet:5:57:
+795 17 104 35 | Poori, Payasam |  | a/train-00003-of-00005.parquet:0:18:
+555 19 87 14 | Idli, Sambar, Coconut chutney, Tomato chutney, Fresh herbs |  | a/train-00000-of-00005.parquet:16:80:
+540 18 84 14 | Idli, Sambar, Tomato chutney, Coconut chutney |  | a/train-00000-of-00005.parquet:20:34:
+625 16 93 21 | Dosa, Idli, Sambar, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:128:5
+360 9 53 13 | Samosa, Lemon |  | a/test-00000-of-00001.parquet:4:75:
+540 16 88 14 | Naan, Fresh herbs |  | a/train-00004-of-00005.parquet:23:71:
+605 13 90 22 | Dosa, Green chutney, Aloo masala |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:268:5
+775 18 107 31 | Dosa, Aloo masala, Sambar, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:66:5
+310 9 46 10 | Dhokla, Green chutney |  | a/train-00001-of-00005.parquet:11:20:
+625 12 78 30 | Samosa, Green chutney, Tamarind chutney, Tea with milk |  | a/train-00002-of-00005.parquet:10:91:
+725 16 76 40 | Dosa, Sambar, Coconut chutney, Coffee with milk |  | a/train-00003-of-00005.parquet:20:39:
+625 15 81 26 | Dosa, Sambar, Coconut chutney |  | a/train-00004-of-00005.parquet:14:70:
+455 11 63 18 | Dosa, Sambar, Tomato chutney, Coconut chutney, Green chutney |  | a/train-00003-of-00005.parquet:4:56:
+450 14 74 11 | Naan, Fresh herbs |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:435:9
+540 16 88 14 | Naan |  | a/test-00000-of-00001.parquet:0:55:
+405 17 16 30 | Paneer curry, Fresh herbs |  | a/test-00000-of-00001.parquet:8:1:
+515 13 72 20 | Biryani, Raita |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:167:0
+505 10 72 20 | Dosa, Aloo masala, Tomato chutney |  | a/train-00000-of-00005.parquet:19:19:
+365 8 51 14 | Dosa, Tomato chutney |  | a/train-00002-of-00005.parquet:12:30:
+510 12 68 21 | Dosa, Sambar, Coconut chutney |  | a/train-00001-of-00005.parquet:0:74:
+710 16 72 40 | Pakora, Ketchup |  | a/train-00001-of-00005.parquet:13:42:
+525 13 80 17 | Dosa, Sambar |  | a/train-00003-of-00005.parquet:18:57:
+330 7 50 11 | Dosa, Fresh herbs |  | a/train-00002-of-00005.parquet:9:93:
+510 11 76 18 | Dosa |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:130:5
+620 14 80 27 | Dosa, Coconut chutney, Aloo masala, Sambar, Tomato chutney |  | a/train-00001-of-00005.parquet:14:84:
+575 13 73 26 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00003-of-00005.parquet:4:84:
+385 5 42 22 |  |  | a/test-00000-of-00001.parquet:21:96:
+455 10 42 27 | Pakora |  | a/train-00003-of-00005.parquet:20:34:
+490 16 74 14 | Idli, Coconut chutney, Sambar |  | a/train-00001-of-00005.parquet:17:55:
+685 18 104 22 | Dosa, Idli, Tomato chutney, Coconut chutney |  | a/train-00001-of-00005.parquet:1:95:
+555 13 73 24 | Dosa, Sambar, Coconut chutney |  | a/train-00000-of-00005.parquet:19:1:
+320 9 50 9 | Idli, Coconut chutney |  | a/train-00004-of-00005.parquet:10:44:
+535 16 69 21 | White rice |  | a/train-00003-of-00005.parquet:4:8:
+370 13 70 4 | Idli, Green chutney, Coffee with milk |  | a/test-00000-of-00001.parquet:10:0:
+565 11 87 19 | Dosa, Aloo masala, Tamarind chutney, Raita |  | a/train-00002-of-00005.parquet:11:62:
+500 21 20 38 | Paneer curry |  | a/train-00001-of-00005.parquet:19:52:
+510 16 68 19 | Idli, Chutney powder, Coconut chutney, Sambar |  | a/train-00000-of-00005.parquet:18:65:
+905 25 117 38 | Bhatura, Chana masala, Onion, Green chutney |  | a/train-00002-of-00005.parquet:8:92:
+630 16 60 36 | Pakora |  | a/test-00000-of-00001.parquet:7:90:
+430 14 70 10 | Sambar, Coconut chutney, Idli |  | a/train-00001-of-00005.parquet:23:32:
+595 20 56 32 | Paneer curry, White rice |  | a/test-00000-of-00001.parquet:9:48:
+415 8 67 13 | Poha, Tea with milk |  | a/test-00000-of-00001.parquet:17:23:
+625 12 85 26 | Poori, Vegetable curry, White rice |  | a/train-00004-of-00005.parquet:15:13:
+485 12 63 21 | Dosa, Coconut chutney, Sambar, Aloo masala |  | a/train-00004-of-00005.parquet:0:93:
+335 12 59 5 | Idli, Sambar, Green chutney |  | a/train-00003-of-00005.parquet:5:63:
+565 15 79 21 | Raita, Cucumber, Lemon |  | a/train-00004-of-00005.parquet:22:99:
+585 13 77 25 | Dosa, Coconut chutney |  | a/train-00002-of-00005.parquet:25:47:
+640 32 74 24 |  |  | a/train-00000-of-00005.parquet:9:58:
+460 13 69 15 | Pav bhaji, Bread roll, Onion |  | a/train-00000-of-00005.parquet:12:86:
+250 10 36 8 | Dhokla |  | a/train-00003-of-00005.parquet:6:85:
+455 10 52 23 | Dosa, Coconut chutney |  | a/train-00003-of-00005.parquet:12:31:
+240 5 37 8 | Dosa, Tomato chutney |  | a/train-00000-of-00005.parquet:4:56:
+650 15 76 32 | Dosa, Sambar, Coconut chutney |  | a/train-00000-of-00005.parquet:16:72:
+750 19 107 27 | Vada pav, Green chutney, Tamarind chutney |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:851:14
+590 15 84 21 | Dosa, Idli, Sambar, Coconut chutney |  | a/test-00000-of-00001.parquet:2:77:
+510 11 63 24 | Dosa, Tomato chutney, Coconut chutney |  | a/train-00002-of-00005.parquet:13:44:
+550 14 71 24 | Dosa, Tomato chutney, Sambar, Coconut chutney |  | a/train-00003-of-00005.parquet:19:86:
+535 13 69 23 | Dosa, Sambar, Coconut chutney |  | a/train-00003-of-00005.parquet:16:49:
+425 12 65 13 | Chapati, Vegetable curry |  | a/train-00002-of-00005.parquet:0:96:
+375 9 48 16 | Dosa, Coconut chutney, Sambar |  | a/train-00002-of-00005.parquet:23:82:
+340 8 47 14 | Dosa, Tomato chutney, Coconut chutney, Green chutney |  | a/train-00004-of-00005.parquet:13:69:
+300 9 47 8 | Idli, Coconut chutney |  | a/train-00002-of-00005.parquet:12:6:
+620 14 81 27 | Dosa, Sambar, Aloo masala, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:114:5
+865 15 94 48 | Samosa, Green salad, Fresh herbs |  | a/train-00001-of-00005.parquet:0:23:
+560 14 75 23 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00004-of-00005.parquet:17:46:
+460 8 54 23 | Samosa, Green chutney, Tamarind chutney |  | a/train-00004-of-00005.parquet:24:57:
+575 14 84 20 | Dosa, Sambar |  | a/test-00000-of-00001.parquet:1:65:
+410 7 48 21 | Samosa, Ketchup |  | a/test-00000-of-00001.parquet:10:85:
+535 13 70 22 | Dosa, Sambar, Aloo masala, Coconut chutney |  | a/train-00003-of-00005.parquet:3:78:
+165 4 26 5 | Dosa |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:50:5
+410 8 66 13 | Poha, Lemon |  | a/train-00000-of-00005.parquet:9:78:
+790 20 108 31 |  |  | a/train-00001-of-00005.parquet:4:38:
+250 10 36 8 | Dhokla |  | a/train-00003-of-00005.parquet:10:65:
+860 25 110 35 | Chana masala, Bhatura, Onion, Green chutney |  | a/train-00000-of-00005.parquet:7:23:
+530 12 58 27 | Pakora, Tamarind chutney |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:787:10
+785 21 110 29 | Vada pav, Green chutney, Tamarind chutney |  | a/train-00004-of-00005.parquet:1:8:
+865 26 110 36 | Chana masala, Bhatura |  | a/train-00000-of-00005.parquet:12:19:
+825 23 105 34 | Bhatura, Chana masala |  | a/train-00001-of-00005.parquet:9:72:
+275 8 36 11 | Idli, Coconut chutney, Sambar, Tomato chutney, Green chutney |  | a/train-00004-of-00005.parquet:1:95:
+465 16 73 12 | Idli, Coconut chutney, Sambar |  | a/train-00004-of-00005.parquet:16:20:
+380 12 55 12 | Pakora, Ketchup |  | a/train-00003-of-00005.parquet:20:29:
+450 7 55 23 | Samosa, Tamarind chutney |  | a/train-00004-of-00005.parquet:20:91:
+310 11 59 3 | Idli, Sambar |  | a/train-00004-of-00005.parquet:16:39:
+240 8 41 5 | Chapati |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:485:9
+365 12 56 10 | Idli, Coconut chutney, Sambar |  | a/train-00000-of-00005.parquet:22:18:
+705 15 98 28 | Poori, Payasam |  | a/train-00000-of-00005.parquet:21:84:
+475 10 61 21 | Dosa, Coconut chutney |  | a/train-00004-of-00005.parquet:5:23:
+440 9 58 19 | Samosa |  | a/train-00000-of-00005.parquet:3:70:
+265 10 38 8 | Dhokla |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:225:4
+375 13 51 13 | Pakora, Tomato, Fresh herbs |  | a/train-00004-of-00005.parquet:21:29:
+520 10 80 18 |  |  | a/train-00000-of-00005.parquet:15:26:
+595 15 81 24 | Dosa, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:7:51:
+400 13 63 11 | Sambar |  | a/test-00000-of-00001.parquet:5:6:
+300 12 43 9 | Dhokla |  | a/train-00002-of-00005.parquet:19:66:
+405 7 43 22 | Samosa |  | a/test-00000-of-00001.parquet:13:2:
+365 14 52 12 | Dhokla, Green chutney |  | a/train-00002-of-00005.parquet:3:10:
+185 6 38 1 | Idli |  | a/train-00000-of-00005.parquet:1:20:
+255 8 43 5 | Chapati |  | a/test-00000-of-00001.parquet:22:12:
+245 8 47 3 | Idli, Tomato chutney |  | a/train-00000-of-00005.parquet:9:44:
+445 12 72 12 | Dosa, Idli, Coconut chutney |  | a/train-00003-of-00005.parquet:24:96:
+685 16 86 31 | Pav bhaji, Bread roll, Butter, Onion, Lemon |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:288:13
+245 5 38 8 | Dosa |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:126:5
+795 22 108 31 | Vada pav, Green chutney |  | a/train-00001-of-00005.parquet:22:87:
+355 7 57 11 | Poha |  | a/train-00000-of-00005.parquet:11:51:
+620 16 85 24 | Fresh herbs, Onion |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:490:2
+480 11 59 22 | Dosa, Sambar, Coconut chutney |  | a/train-00004-of-00005.parquet:11:19:
+655 14 74 34 |  |  | a/test-00000-of-00001.parquet:16:51:
+430 13 66 12 | Idli, Sambar, Coconut chutney, Aloo masala, Green chutney, Tomato chutney |  | a/train-00000-of-00005.parquet:15:65:
+605 15 75 27 | Dosa, Aloo masala, Sambar, Coconut chutney, Chutney powder |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:107:5
+480 17 66 17 | Pakora, Tea with milk |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:615:10
+425 12 74 9 | Sambar, White rice, Vegetable poriyal, Fresh herbs |  | a/train-00002-of-00005.parquet:2:79:
+465 11 64 18 | Dosa, Coconut chutney, Sambar |  | a/train-00002-of-00005.parquet:25:26:
+510 21 54 23 | Tomato chutney, Fresh herbs |  | a/test-00000-of-00001.parquet:22:50:
+550 8 65 29 |  |  | a/train-00000-of-00005.parquet:19:95:
+565 14 54 32 | Pakora |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:850:10
+420 9 53 19 | Dosa, Coconut chutney |  | a/train-00001-of-00005.parquet:10:21:
+580 14 79 23 | Dosa, Tomato chutney, Coconut chutney, Green chutney, Sambar |  | a/train-00001-of-00005.parquet:20:52:
+460 16 67 14 | Chapati, Milk |  | a/test-00000-of-00001.parquet:7:3:
+400 11 53 16 | Idli, Coconut chutney, Tomato chutney |  | a/train-00001-of-00005.parquet:16:79:
+480 14 80 11 | Naan, Fresh herbs |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:498:9
+695 16 95 28 | Dosa, Aloo masala, Sambar, Green chutney |  | a/train-00003-of-00005.parquet:10:66:
+360 8 55 12 | Samosa, Green chutney, Aloo masala |  | a/test-00000-of-00001.parquet:5:98:
+140 4 24 3 | Chapati |  | a/train-00000-of-00005.parquet:9:70:
+385 11 52 15 | Dosa, Coconut chutney, Sambar |  | a/test-00000-of-00001.parquet:2:75:
+435 10 52 21 | Dosa, Sambar, Coconut chutney, Butter |  | a/train-00002-of-00005.parquet:7:24:
+575 13 61 31 | Pakora, Ketchup, Tea with milk |  | a/train-00004-of-00005.parquet:14:54:
+445 9 59 19 | Dosa, Aloo masala, Tomato chutney, Coconut chutney |  | a/train-00000-of-00005.parquet:23:23:
+410 15 68 8 | Dal, White rice, Fresh herbs |  | a/train-00003-of-00005.parquet:14:33:
+655 21 81 27 | Bhatura, Chana masala, Radish, Tomato, Lemon |  | a/train-00002-of-00005.parquet:22:76:
+815 24 102 35 | Bhatura, Chana masala, Onion |  | a/train-00002-of-00005.parquet:13:74:
+255 6 37 10 | Dosa, Tomato chutney |  | a/train-00001-of-00005.parquet:1:42:
+500 8 59 26 | Samosa, Ketchup |  | a/train-00004-of-00005.parquet:11:29:
+380 8 58 13 | Dosa, Aloo masala |  | a/test-00000-of-00001.parquet:3:32:
+745 16 87 37 | Bread roll, Onion, Tomato, Lemon, Pav bhaji, Butter |  | a/train-00001-of-00005.parquet:7:33:
+610 10 65 35 | Dosa, Coconut chutney |  | a/train-00001-of-00005.parquet:22:85:
+625 14 80 28 | Pav bhaji, Butter, Bread roll, Onion, Lemon, Fresh herbs |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:418:13
+615 30 70 24 | Biryani, Yogurt, Onion |  | a/train-00002-of-00005.parquet:20:90:
+335 10 58 7 | Chapati |  | a/train-00001-of-00005.parquet:23:61:
+590 13 81 24 | Dosa, Sambar, Coconut chutney, Tomato chutney |  | a/train-00002-of-00005.parquet:13:61:
+570 11 78 23 | Dosa, Aloo masala, Coconut chutney, Onion |  | a/train-00001-of-00005.parquet:3:73:
+315 3 45 14 |  |  | a/train-00000-of-00005.parquet:24:33:
+700 14 86 34 | Dosa, Butter, Aloo masala, Coconut chutney, Sambar |  | a/test-00000-of-00001.parquet:7:23:
+525 14 76 18 | Dosa, Sambar, Chutney powder, Green chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:97:5
+355 10 49 14 | Idli, Coconut chutney |  | a/train-00001-of-00005.parquet:13:27:
+365 13 52 11 | Dhokla, Green chutney |  | a/test-00000-of-00001.parquet:8:76:
+635 15 85 26 | Dosa, Aloo masala, Sambar, Coconut chutney |  | a/test-00000-of-00001.parquet:17:49:
+480 11 69 18 | Poha, Lemon |  | a/train-00000-of-00005.parquet:12:29:
+710 35 82 27 | Biryani, Tomato, Onion, Lemon, Raita |  | a/train-00004-of-00005.parquet:16:88:
+605 15 78 26 | Sambar, Coconut chutney, Dosa |  | a/train-00002-of-00005.parquet:1:9:
+770 20 95 34 | Poori, Chana masala, Onion, Lemon |  | a/train-00000-of-00005.parquet:13:46:
+275 10 49 5 | Idli, Chutney powder |  | a/train-00002-of-00005.parquet:14:64:
+740 18 97 32 | Dosa, Sambar, Tomato chutney, Aloo masala, Coconut chutney, Green chutney |  | a/train-00004-of-00005.parquet:15:68:
+570 14 75 24 | Dosa, Aloo masala, Sambar, Coconut chutney |  | a/test-00000-of-00001.parquet:8:39:
+705 14 80 36 | Bread roll, Onion, Lemon, Pav bhaji, Butter |  | a/train-00003-of-00005.parquet:2:2:
+500 10 66 22 | Dosa, Green chutney, Aloo masala |  | a/train-00003-of-00005.parquet:16:78:
+480 14 80 11 | Naan |  | a/train-00003-of-00005.parquet:17:69:
+590 13 70 29 | Dosa, Coconut chutney, Chutney powder, Aloo masala |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:108:5
+715 35 84 27 | Biryani, Onion |  | a/train-00001-of-00005.parquet:24:91:
+280 9 28 15 | Onion, Lemon |  | a/train-00003-of-00005.parquet:8:81:
+635 13 85 27 | Dosa, Tomato chutney, Aloo masala, Coconut chutney |  | a/train-00002-of-00005.parquet:16:7:
+295 10 41 10 | Idli, Chutney powder |  | a/train-00003-of-00005.parquet:23:50:
+260 10 29 12 |  |  | a/train-00003-of-00005.parquet:7:10:
+525 12 71 22 | Dosa, Coconut chutney, Tea with milk |  | a/train-00001-of-00005.parquet:23:30:
+190 5 38 2 |  |  | a/train-00004-of-00005.parquet:4:70:
+325 9 44 12 | Idli, Coconut chutney |  | a/train-00002-of-00005.parquet:19:19:
+460 9 65 18 | Dosa, Aloo masala, Indian pickle |  | a/test-00000-of-00001.parquet:12:83:
+595 13 63 32 | Pakora, Ketchup |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:660:10
+510 8 80 17 | Poori |  | a/train-00003-of-00005.parquet:0:8:
+465 12 60 19 | Vada pav, Chutney powder |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:547:14
+480 11 64 20 | Dosa, Coconut chutney, Sambar, Tomato chutney |  | a/test-00000-of-00001.parquet:9:0:
+545 8 68 27 | Samosa |  | a/train-00000-of-00005.parquet:4:67:
+675 26 105 17 | Rajma, Chapati |  | a/test-00000-of-00001.parquet:21:8:
+410 9 64 13 | Dosa |  | a/train-00001-of-00005.parquet:6:49:
+605 14 76 27 | Dosa, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:24:46:
+345 8 47 14 | Vada pav |  | a/train-00002-of-00005.parquet:0:2:
+780 20 103 32 | Vada pav, Chutney powder |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:768:14
+745 13 85 40 | Dosa, Butter, Coconut chutney, Aloo masala |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:67:5
+470 11 68 18 | Poha |  | a/train-00001-of-00005.parquet:1:77:
+335 11 53 9 | Idli, Green chutney |  | a/train-00002-of-00005.parquet:16:83:
+520 11 61 26 | Dosa, Vegetable curry, Coconut chutney |  | a/train-00002-of-00005.parquet:16:88:
+235 8 38 6 | Idli |  | a/test-00000-of-00001.parquet:11:20:
+755 37 87 29 | Biryani, Green salad, Raita |  | a/train-00002-of-00005.parquet:13:81:
+610 11 77 29 | Dosa, Aloo masala, Butter, Tomato chutney, Coconut chutney |  | a/train-00002-of-00005.parquet:18:72:
+650 21 80 27 | Bhatura, Chana masala, Tomato |  | a/train-00004-of-00005.parquet:11:70:
+550 27 63 21 | Biryani |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:44:0
+615 11 74 31 | Dosa, Aloo masala, Chutney powder, Lemon, Tomato chutney |  | a/train-00001-of-00005.parquet:13:87:
+560 13 67 27 | Poori, Vegetable curry, Tea with milk |  | a/train-00001-of-00005.parquet:20:76:
+585 11 80 24 | Dosa, Aloo masala, Coconut chutney |  | a/test-00000-of-00001.parquet:16:56:
+380 14 52 13 | Idli, Chutney powder, Cucumber |  | a/test-00000-of-00001.parquet:6:75:
+235 4 34 9 | Aloo masala |  | a/train-00001-of-00005.parquet:18:53:
+535 17 80 17 | Idli, Coconut chutney, Sambar |  | a/test-00000-of-00001.parquet:3:12:
+940 44 92 44 | Chicken curry, Naan, Paratha |  | a/train-00001-of-00005.parquet:7:32:
+245 12 29 9 | Dal, Fresh herbs |  | a/train-00003-of-00005.parquet:24:38:
+555 12 66 27 | Poori, Indian pickle |  | a/train-00004-of-00005.parquet:25:24:
+735 27 72 38 | Dosa, Tea with milk, Green chutney, Tomato chutney |  | a/test-00000-of-00001.parquet:20:35:
+560 14 77 22 | Dosa, Green chutney, Sambar |  | a/test-00000-of-00001.parquet:1:95:
+414 13 76 6 | Idli, Tomato chutney, Coffee with milk |  | a/train-00004-of-00005.parquet:24:0:
+767 20 90 36 | Poori, Chana masala |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:439:1
+602 25 75 22 | Pizza |  | a/train-00000-of-00005.parquet:21:8:
+383 8 54 15 | Dosa |  | a/train-00000-of-00005.parquet:7:40:
+421 9 59 16 | Dosa |  | a/train-00004-of-00005.parquet:7:59:
+692 17 90 29 | Pav bhaji, Bread roll, Onion, Lemon, Fresh herbs |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:236:13
+976 25 130 40 |  |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:566:2
+692 18 92 28 | Pav bhaji, Bread roll, Onion, Fresh herbs, Lemon, Tea with milk |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:427:13
+269 9 56 1 | Idli |  | a/train-00001-of-00005.parquet:22:1:
+775 17 97 35 | Dhokla, Poori |  | a/train-00000-of-00005.parquet:6:76:
+545 13 75 21 | Dosa, Aloo masala, Coconut chutney, Sambar |  | a/train-00000-of-00005.parquet:4:99:
+328 11 58 6 | Chapati |  | a/train-00004-of-00005.parquet:0:76:
+648 51 32 35 | Onion, Lemon |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:685:10
+570 8 68 30 |  |  | a/train-00001-of-00005.parquet:3:54:
+316 12 54 6 | Idli, Sambar |  | a/train-00002-of-00005.parquet:22:1:
+585 14 82 22 | Raita |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:21:0
+1059 25 133 47 | Bhatura, Chana masala, Chips |  | a/train-00002-of-00005.parquet:21:92:
+1170 21 146 56 | Poori, Aloo masala, Halwa, Chana masala |  | a/train-00003-of-00005.parquet:6:93:
+822 23 93 40 | Peanuts |  | a/test-00000-of-00001.parquet:11:91:
+862 26 91 44 | Paneer curry, White rice, Paratha, Lemon, Fresh herbs |  | a/train-00004-of-00005.parquet:12:62:
+689 17 89 29 | Dosa, Sambar, Coconut chutney, Tomato chutney, Chutney powder, Aloo masala |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:260:5
+311 10 50 8 | Carrot, Fresh herbs, Bell pepper, Green beans, Peas |  | a/test-00000-of-00001.parquet:3:74:
+389 12 46 18 | Idli, Sambar, Coconut chutney, Chutney powder |  | a/train-00002-of-00005.parquet:17:21:
+486 10 58 24 | Dosa, Tomato chutney, Coconut chutney |  | a/train-00000-of-00005.parquet:5:89:
+484 12 72 17 | Pani puri |  | a/train-00001-of-00005.parquet:20:27:
+762 18 98 33 | Dosa, Aloo masala, Coconut chutney, Tomato chutney, Sambar |  | a/test-00000-of-00001.parquet:9:52:
+660 15 68 36 | Pakora, Tamarind chutney, Ketchup, Green chutney |  | a/train-00004-of-00005.parquet:4:7:
+585 14 68 28 | Dosa, Coconut chutney, Sambar |  | a/train-00003-of-00005.parquet:13:20:
+438 8 48 24 | Samosa |  | a/train-00003-of-00005.parquet:10:78:
+350 10 58 9 | Idli, Coconut chutney, Fresh herbs |  | a/train-00003-of-00005.parquet:20:75:
+704 18 95 28 | Pav bhaji, Bread roll, Onion, Lemon |  | a/test-00000-of-00001.parquet:6:40:
+761 20 110 27 | Pav bhaji, Bread roll, Onion |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:1:333:13
+316 16 39 10 | Dal |  | a/train-00003-of-00005.parquet:1:88:
+416 12 63 13 | Idli, Tomato chutney, Coconut chutney |  | a/train-00002-of-00005.parquet:9:74:
+923 23 113 42 | Bhatura, Onion, Chana masala, Indian pickle, Fresh herbs |  | a/train-00002-of-00005.parquet:1:47:
+569 13 91 17 | Dosa |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:159:5
+637 15 80 28 | Dosa, Tomato chutney, Coconut chutney, Sambar |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:38:5
+249 5 35 10 | Dosa |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:55:5
+474 11 76 14 | Dosa |  | a/train-00000-of-00005.parquet:16:69:
+533 19 72 19 | Idli, Sambar, Peanut chutney |  | a/test-00000-of-00001.parquet:22:23:
+392 10 53 15 | Fresh herbs |  | a/train-00000-of-00005.parquet:8:16:
+484 12 64 20 | Dosa, Sambar, Tomato chutney, Lemon |  | a/train-00001-of-00005.parquet:2:26:
+647 16 90 25 | Naan, Butter |  | a/test-00000-of-00001.parquet:17:11:
+509 13 72 19 | Pav bhaji, Onion, Lemon, Fresh herbs, Bread roll |  | a/train-00003-of-00005.parquet:7:25:
+421 9 59 16 | Dosa |  | a/train-00001-of-00005.parquet:6:80:
+526 16 79 16 | Idli, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:16:0:
+639 16 88 25 | Dosa, Sambar, Tomato chutney, Coconut chutney |  | a/test-00000-of-00001.parquet:21:48:
+409 7 48 21 | Samosa, Ketchup, Fresh herbs |  | a/train-00002-of-00005.parquet:9:68:
+913 26 114 39 | Chana masala, Bhatura, Lemon, Tomato |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:97:1
+454 13 65 16 | Idli, Sambar, Coconut chutney, Fresh herbs |  | a/train-00000-of-00005.parquet:4:88:
+510 16 78 15 | Idli, Sambar, Coconut chutney, Vegetable poriyal |  | a/train-00002-of-00005.parquet:25:23:
+729 18 102 28 | Dosa, Sambar, Aloo masala, Coconut chutney |  | a/train-00000-of-00005.parquet:2:23:
+829 22 105 35 | Bhatura, Chana masala, Onion, Fresh herbs, Lemon |  | a/test-00000-of-00001.parquet:2:38:
+224 8 45 1 | Idli, Fresh herbs |  | a/test-00000-of-00001.parquet:15:46:
+391 11 58 13 | Idli, Coconut chutney, Tomato chutney |  | a/train-00001-of-00005.parquet:7:45:
+655 15 62 38 | Pakora, Green chutney, Ketchup |  | a/test-00000-of-00001.parquet:10:9:
+392 11 48 17 | Idli, Sambar, Coconut chutney |  | a/train-00004-of-00005.parquet:8:73:
+596 15 79 24 |  |  | a/train-00003-of-00005.parquet:0:83:
+253 6 50 3 |  |  | a/train-00003-of-00005.parquet:6:80:
+658 28 74 28 |  |  | a/train-00004-of-00005.parquet:16:99:
+729 21 89 32 | Poori, Dal |  | a/train-00003-of-00005.parquet:7:97:
+1022 28 125 46 | Bhatura, Chana masala, Indian pickle, Onion |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:402:1
+397 14 76 4 | Idli, Sambar |  | a/train-00000-of-00005.parquet:18:59:
+682 16 60 42 | Pakora |  | a/train-00000-of-00005.parquet:16:53:
+354 11 53 11 |  |  | a/train-00001-of-00005.parquet:12:84:
+136 4 24 2 | Chapati |  | a/train-00001-of-00005.parquet:11:90:
+253 6 50 3 |  |  | a/train-00001-of-00005.parquet:5:74:
+615 19 72 28 | Sambar, Coconut chutney, Cashews |  | a/train-00002-of-00005.parquet:7:14:
+517 12 64 24 | Dosa, Sambar, Coconut chutney |  | a/train-00004-of-00005.parquet:10:32:
+481 12 68 18 | Dosa, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:13:67:
+771 17 80 43 | Dosa, Sambar, Coconut chutney, Coffee with milk |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:36:5
+231 8 48 1 | Idli |  | a/test-00000-of-00001.parquet:3:66:
+658 28 74 28 |  |  | a/train-00001-of-00005.parquet:15:39:
+429 12 66 13 | Dosa, Sambar |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:140:5
+463 11 59 20 |  |  | a/train-00004-of-00005.parquet:10:13:
+1090 30 127 52 | Bhatura, Chana masala, Indian pickle |  | a/train-00002-of-00005.parquet:2:34:
+810 37 89 34 | Lemon, Fresh herbs |  | a/train-00004-of-00005.parquet:2:80:
+556 14 80 20 | Dosa, Sambar, Tomato chutney, Coconut chutney |  | a/train-00002-of-00005.parquet:9:1:
+440 9 56 20 | Dosa, Coconut chutney, Tomato chutney, Aloo masala |  | a/train-00004-of-00005.parquet:22:13:
+490 13 53 25 | Dhokla |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:849:4
+610 14 78 27 | Dosa, Sambar, Coconut chutney, Aloo masala |  | a/train-00000-of-00005.parquet:17:77:
+485 12 58 23 | Dosa, Peanut chutney, Tomato chutney, Coconut chutney, Aloo masala |  | a/train-00000-of-00005.parquet:5:71:
+585 14 80 23 | Pav bhaji, Bread roll, Lemon, Fresh herbs |  | a/train-00004-of-00005.parquet:6:53:
+245 12 31 8 | Dal, Onion |  | a/test-00000-of-00001.parquet:12:13:
+480 10 70 18 | Lemon rice |  | a/train-00003-of-00005.parquet:8:27:
+330 7 49 12 | Dosa |  | a/train-00001-of-00005.parquet:16:67:
+335 7 50 12 | Poha |  | a/train-00004-of-00005.parquet:24:15:
+545 10 70 25 | Tamarind chutney, Lemon, Fresh herbs |  | a/train-00003-of-00005.parquet:5:69:
+385 10 50 16 | Dosa, Coconut chutney, Sambar |  | a/train-00002-of-00005.parquet:11:89:
+590 13 90 20 |  |  | a/train-00004-of-00005.parquet:23:65:
+770 20 107 29 | Vada pav |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:954:14
+540 14 69 23 | Dosa, Coconut chutney, Sambar |  | a/train-00001-of-00005.parquet:5:14:
+545 12 64 27 | Raita, Aloo masala |  | a/test-00000-of-00001.parquet:17:16:
+450 10 53 22 | Dosa, Tomato chutney, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:154:5
+505 12 69 20 | Dosa, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:5:87:
+565 11 65 29 | Poori, Vegetable curry |  | a/train-00004-of-00005.parquet:10:69:
+430 9 53 20 | Dosa, Chutney powder, Coconut chutney |  | a/train-00004-of-00005.parquet:18:82:
+570 11 86 20 | Dosa, Sambar, Coconut chutney, Tomato chutney, Cola |  | a/train-00000-of-00005.parquet:6:93:
+465 12 61 19 | Vada pav, Chutney powder |  | a/train-00002-of-00005.parquet:6:52:
+920 26 116 39 | Bhatura, Chana masala, Onion, Green chutney, Indian pickle |  | a/train-00002-of-00005.parquet:7:48:
+485 11 50 27 | Pakora, Ketchup |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:833:10
+605 13 75 28 | Tea with milk, Vegetable curry, Tamarind chutney, Green chutney |  | a/train-00000-of-00005.parquet:23:35:
+450 16 54 19 | Green chutney |  | a/train-00002-of-00005.parquet:2:78:
+490 12 61 22 | Dosa, Peanut chutney, Green chutney, Fresh herbs |  | a/test-00000-of-00001.parquet:9:97:
+395 14 44 18 |  |  | a/train-00002-of-00005.parquet:17:78:
+365 11 53 12 | Idli, Coconut chutney, Sambar |  | a/test-00000-of-00001.parquet:21:54:
+340 11 49 11 | Idli, Coconut chutney, Tomato chutney, Sambar |  | a/train-00002-of-00005.parquet:3:65:
+500 16 42 30 | Ketchup |  | a/train-00000-of-00005.parquet:22:62:
+285 4 38 13 |  |  | a/train-00003-of-00005.parquet:8:90:
+330 7 40 16 | Dosa, Tomato chutney, Coconut chutney |  | a/train-00004-of-00005.parquet:11:82:
+890 27 114 36 | Chana masala, Bhatura, Onion, Cucumber |  | a/train-00000-of-00005.parquet:11:88:
+250 9 36 8 | Dhokla |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:955:4
+435 10 63 16 | Green chutney |  | a/train-00001-of-00005.parquet:11:99:
+580 15 87 19 | Dosa, Sambar, Aloo masala |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:65:5
+675 29 84 25 | Biryani, Onion, Orange |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:95:0
+450 10 58 20 | Dosa, Tomato chutney, Coconut chutney, Aloo masala |  | a/train-00000-of-00005.parquet:17:37:
+730 20 95 30 | Bhatura, Chana masala, Onion |  | a/test-00000-of-00001.parquet:7:51:
+525 12 72 21 | Dosa, Coconut chutney |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:71:5
+285 9 46 7 | Idli, Coconut chutney |  | a/test-00000-of-00001.parquet:8:26:
+490 15 69 17 | Paratha, Dal, Onion |  | a/train-00003-of-00005.parquet:18:8:
+770 19 102 32 | Dosa, Sambar, Tomato chutney, Coconut chutney, Aloo masala |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:259:5
+210 11 26 7 | Dal |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:760:3
+410 9 58 16 | Dosa, Butter |  | a/train-00002-of-00005.parquet:1:87:
+520 8 64 26 | Samosa, Tamarind chutney, Fresh herbs |  | a/train-00004-of-00005.parquet:13:86:
+495 20 50 24 | Dosa, Tea with milk, Green chutney, Tomato chutney |  | a/train-00001-of-00005.parquet:6:63:
+450 10 53 22 | Dosa, Coconut chutney |  | a/train-00004-of-00005.parquet:7:53:
+450 10 42 27 | Pakora |  | a/train-00003-of-00005.parquet:2:75:
+435 12 61 16 | Chapati, Cucumber |  | a/train-00001-of-00005.parquet:10:4:
+485 9 58 24 | Mayonnaise |  | a/train-00003-of-00005.parquet:21:38:
+860 24 103 39 | Poori, Chana masala |  | a/train-00002-of-00005.parquet:13:47:
+615 16 84 24 | Dosa, Tomato chutney, Green chutney, Coconut chutney, Sambar |  | a/train-00003-of-00005.parquet:23:71:
+455 14 62 17 | Vada, Idli, Sambar, Coconut chutney |  | a/train-00003-of-00005.parquet:18:50:
+230 8 45 2 | Idli, Green chutney |  | a/test-00000-of-00001.parquet:14:93:
+415 15 55 15 | Tomato chutney |  | a/train-00001-of-00005.parquet:23:88:
+665 21 57 39 | Dosa, Sambar, Coconut chutney, Butter, Tomato chutney, Cashews |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:78:5
+525 16 90 11 | Naan |  | a/train-00004-of-00005.parquet:10:21:
+365 12 57 10 | Idli, Sambar, Coconut chutney |  | a/test-00000-of-00001.parquet:8:13:
+545 10 63 28 | Samosa, Tea with milk, Fresh herbs |  | a/train-00003-of-00005.parquet:19:52:
+515 16 70 19 | Idli, Sambar, Coconut chutney, Tomato chutney, Green chutney |  | a/train-00004-of-00005.parquet:22:60:
+605 14 79 26 | Dosa, Sambar, Coconut chutney |  | a/train-00002-of-00005.parquet:11:10:
+585 13 79 24 | Dosa, Aloo masala, Coconut chutney, Cashews |  | a/train-00003-of-00005.parquet:0:50:
+450 10 42 27 | Pakora |  | b/test-00000-of-00001-75236f054535aed8.parquet:0:637:10
+620 15 79 27 | Dosa, Coconut chutney, Sambar |  | b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:73:5
+995 31 126 41 | Bhatura, Chana masala, Onion, Indian pickle |  | a/test-00000-of-00001.parquet:18:70:
+450 10 42 27 | Pakora |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:851:10
+525 16 90 11 | Naan |  | b/train-00001-of-00002-7cca688335b50fc2.parquet:0:388:9

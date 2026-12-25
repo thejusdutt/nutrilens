@@ -18,6 +18,7 @@ export const CHUTNEY_COLOUR = {
   'onion-chutney': 'orange',
   'green-chutney': 'green',
   chutney: 'brown', // sweet tamarind / date
+  'tamarind-chutney': 'brown',
 };
 const CHUTNEYS = ['coconut-chutney', 'tomato-chutney', 'peanut-chutney', 'onion-chutney', 'green-chutney'];
 
