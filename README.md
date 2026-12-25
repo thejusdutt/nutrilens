@@ -100,12 +100,12 @@ was made in [docs/MODELS.md](docs/MODELS.md).
 - **Ten reusable MIT libraries** under `packages/`, each with a small API and unit tests. An
   eleventh, `claude-nutrition`, is used at build time only.
 
-**Live:** https://nutrilens-e4o.pages.dev (Cloudflare Pages). Deploy an update with:
+**Live:** https://nutrilens-e4o.pages.dev (Cloudflare Pages). Every change on `main` is tested,
+built and published by `.github/workflows/deploy.yml`; it needs the repository secret
+`CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit). Afterwards, does it still open offline?
 
 ```bash
-npm run build
-npx wrangler pages deploy app/dist --project-name nutrilens
-node eval/offline-test.mjs https://nutrilens-e4o.pages.dev   # does it still open offline?
+node eval/offline-test.mjs https://nutrilens-e4o.pages.dev
 ```
 
 ## Quick start
