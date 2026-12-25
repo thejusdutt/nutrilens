@@ -25,30 +25,30 @@ How right is it? Measured on photos kept out of training:
 
 | | the 85 MB camera before it | this one |
 |---|---|---|
-| 57 photos of what people ate, against a careful look: calories off by | 49% | **31%** |
-| the same: protein, carbohydrate, fat | 56%, 59%, 71% | **39%, 45%, 51%** |
+| 57 photos of what people ate, against a careful look: calories off by | 49% | **33%** |
+| the same: protein, carbohydrate, fat | 56%, 59%, 71% | **45%, 45%, 50%** |
 | the same: within 25% or 50 kcal | 26 of 57 | **34 of 57** |
-| 150 canteen plates weighed on a scale: calories off by | 58% | **25%** |
+| 150 canteen plates weighed on a scale: calories off by | 58% | **23%** |
 | Naming one dish out of 563 (9,017 photos), first guess / first five | **78%** / 94% | 72% / 91% |
 
 And 124 dishes from Indian, Malaysian, Vietnamese and many other kitchens, against a careful look at each
-([WORLD_PHOTOS.md](eval/results/WORLD_PHOTOS.md)): 76% named right (Indian 97%), calories off by 21%, 89 of 124
+([WORLD_PHOTOS.md](eval/results/WORLD_PHOTOS.md)): 76% named right (Indian 97%), calories off by 19%, 91 of 124
 within 25% or 50 kcal, 25 of 38 sides found. On 116 Indian plates no training saw, against two looks that knew nothing of each other,
-it finds 245 of 323 foods, sides included, and calories are 21% off; the two looks themselves differ by 10%
+it finds 245 of 323 foods, sides included, and calories are 17% off; the two looks themselves differ by 10%
 ([SIDES_PHOTOS.md](eval/results/SIDES_PHOTOS.md)). The first test flatters a little, because the camera learned portions from looks by the same eye.
 
 **One photo gives an estimate, not a measurement.** It finds what is on the plate well and
 how much of it only roughly. Misses above and below cancel out: added up over as many photos as
-people take in a day, calories on 335 photos of 22 people the camera never saw are 35%
-off one by one and 4% off all together ([EVERYDAY_PHOTOS.md](eval/results/EVERYDAY_PHOTOS.md)).
+people take in a day, calories on 335 photos of 22 people the camera never saw are 31%
+off one by one and 1% off all together ([EVERYDAY_PHOTOS.md](eval/results/EVERYDAY_PHOTOS.md)).
 
 To come closer (on the weighed plates made of foods the app has records for):
 
 | | calories off by | vitamins and minerals |
 |---|---|---|
-| the photo alone | 25% | 45% |
-| + put wrong names right (one tap each) | 27% | 52% |
-| + "I weighed it": one number for the whole plate | **17%** | **18%** |
+| the photo alone | 23% | 43% |
+| + put wrong names right (one tap each) | 23% | 45% |
+| + "I weighed it": one number for the whole plate | **16%** | **18%** |
 | every food weighed | **9%** | the reference itself |
 
 The last line is not zero because the same food differs from kitchen to kitchen. The app also learns: once you have logged a

@@ -4,9 +4,9 @@
 
 | | before | now | two careful looks differ by |
 |---|---|---|---|
-| calories, protein, carbohydrate, fat off by | 27%, 26%, 26%, 33% | **21%, 22%, 20%, 27%** | 10%, 12%, 9%, 11% |
-| calories within 25% or 50 kcal | 59 of 116 | **78 of 116** | |
-| all plates added up | -24% | **-14%** | |
+| calories, protein, carbohydrate, fat off by | 27%, 26%, 26%, 33% | **17%, 21%, 18%, 24%** | 10%, 12%, 9%, 11% |
+| calories within 25% or 50 kcal | 59 of 116 | **89 of 116** | |
+| all plates added up | -24% | **-10%** | |
 | foods found, of those both looks list | 205 of 323 | **245 of 323** | |
 | foods listed that at least one look has too | 211 of 251 | **253 of 298** | |
 

@@ -40,6 +40,15 @@ for (const line of read('tools/data/servings.tsv').split('\n').filter((l) => l &
   const servingG = Number(grams);
   if (food.prior?.servingG !== servingG) { food.prior = { ...food.prior, servingG }; servings++; }
 }
+// What lies on a photo of a dish is not what a person logs without one: three samosas, not one.
+// The middle of what was judged on photos the camera learned from (tools/camera/world-seen.txt).
+for (const f of [...Object.values(db.foods), ...Object.values(lib.foods)]) if (f.prior) delete f.prior.photoG;
+for (const [id, photoG] of Object.entries(JSON.parse(read('tools/data/photo-grams.json')))) {
+  const food = id.startsWith('lib:') ? lib.foods[id.slice(4)] : db.foods[id];
+  if (!food) throw new Error(`photo-grams.json: no food ${id}`);
+  food.prior = { ...food.prior, photoG };
+}
+
 let fixed = 0;
 for (const [slug, [kcal]] of Object.entries(JSON.parse(read('tools/data/library-fixes.json')))) {
   const { per100g } = lib.foods[slug];

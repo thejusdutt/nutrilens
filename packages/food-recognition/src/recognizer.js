@@ -24,9 +24,10 @@ export class FoodRecognizer {
    * @param {import('./dish-head.js').DishHead|null} [dishHead]
    * @param {import('./plate-head.js').PlateHead|null} [plateHead]
    * @param {import('./close-head.js').CloseHead|null} [closeHead]
+   * @param {import('./size-head.js').SizeHead|null} [sizeHead]
    */
-  constructor(zeroShot, vocab, dishHead = null, plateHead = null, closeHead = null) {
-    Object.assign(this, { zeroShot, vocab, dishHead, plateHead, closeHead });
+  constructor(zeroShot, vocab, dishHead = null, plateHead = null, closeHead = null, sizeHead = null) {
+    Object.assign(this, { zeroShot, vocab, dishHead, plateHead, closeHead, sizeHead });
   }
 
   /**
@@ -49,6 +50,7 @@ export class FoodRecognizer {
     const result = { top: all.slice(0, 8), isFood: rest < NOT_FOOD, plate: null, dish: null, beside: [], seen: null };
     if (whole && this.dishHead) {
       result.top = this.dishHead.name(seen.features, all).slice(0, 8);
+      if (this.sizeHead) result.seen = this.sizeHead.read(seen.features, (await this.zeroShot.embed(img, { all: true })).features);
       if (this.plateHead) this.#lookForPlainThings(result, seen.features, new Map(all.map((a) => [a.id, a.prob])));
     }
     return { ...result, ms: performance.now() - start };
@@ -73,7 +75,6 @@ export class FoodRecognizer {
   #lookForPlainThings(result, features, named) {
     const [dish] = result.top;
     const plate = this.plateHead.read(features, dish.prob);
-    result.seen = plate.seen;
     // The list of plain foods was learned on fewer kitchens than the dishes were. Where the dish
     // head is sure, and the name alone says the same, it is a dish: which of the first two (dosa
     // or masala dosa) may still be open.

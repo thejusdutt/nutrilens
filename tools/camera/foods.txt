@@ -27,7 +27,7 @@ Sparkling wine|Alcoholic beverage, wine, table, white|110|prosecco champagne sek
 Beer|Alcoholic beverage, beer, regular, all|330|beer light-beer|glass
 Cocktail|Cocktail|200|cocktail aperitif-with-alcohol-aperol-spritz|glass
 White bread|Bread, white|45|bread-white bread bread-french-white-flour bread-half-white bread-ticino dough-puff-pastry-shortcrust-bread-pizza-dough gluten-free-bread|slice
-Bread roll|Roll, white, soft|55|roll-of-half-white-or-white-flour-with-large-void hamburger-bun|roll
+Bread roll|Roll, white, soft|90|roll-of-half-white-or-white-flour-with-large-void hamburger-bun|roll 45
 Braided loaf|Bread, egg, Challah|45|braided-white-loaf brioche white-bread-with-butter-eggs-and-milk|slice
 Wholemeal bread|Bread, whole wheat|45|bread-wholemeal bread-whole-wheat bread-grain bread-5-grain bread-spelt bread-nut bread-black|slice
 Rye bread|Bread, rye|40|bread-rye|slice
@@ -38,7 +38,7 @@ Wholemeal toast|Bread, whole wheat, toasted|30|bread-wholemeal-toast|slice
 Olive bread|Focaccia, Italian flatbread, plain|60|bread-olive focaccia|slice
 Pretzel bread|Pretzels, soft, ready-to-eat|80|lye-pretzel-soft|pretzel
 Pita bread|Pita bread|60|bread-pita|pita
-Naan|Bread, naan, plain, commercially prepared, refrigerated|90|naan-indien-bread|naan
+Naan|Bread, naan, plain, commercially prepared, refrigerated|160|naan-indien-bread|naan 90
 Tortilla|Tortilla, flour|45|fajita-bread-only|tortilla
 Bagel|Bagel|95|bagel-without-filling|bagel
 Crispbread|Crackers, crispbread|22|crisp-bread-wasa|crispbread 11
@@ -294,39 +294,39 @@ Cocoa with milk|Hot chocolate / cocoa, made with whole or reduced fat (2%) milk|
 Granola|Cereals ready-to-eat, granola, homemade|50||handful
 Egg whites|Egg, white, cooked, no added fat|100||serving
 Fried egg|Fried egg|50||egg
-Dosa|Dosa (plain)|110||dosa
-Idli|Idli|120||idli 40
+Dosa|Dosa (plain)|160||dosa 100
+Idli|Idli|160||idli 40
 Vada|Vada|90||vada 45
 Uttapam|Uttapam|150||uttapam
-Poori|Poori|60||poori 30
-Chapati|Chapati / Roti|80||chapati 40
-Paratha|Paratha|80||paratha
+Poori|Poori|120||poori 30
+Chapati|Chapati / Roti|110||chapati 40
+Paratha|Paratha|80||paratha 80
 Papad|Papad|12||papad
-Sambar|Sambar|150||bowl
+Sambar|Sambar|120||bowl
 Rasam|Rasam|150||bowl
-Coconut chutney|Coconut chutney|40||spoonful
-Tomato chutney|Tomato chutney|35||spoonful
-Green chutney|Green chutney|30||spoonful
+Coconut chutney|Coconut chutney|50||spoonful 20
+Tomato chutney|Tomato chutney|40||spoonful 20
+Green chutney|Green chutney|40||spoonful 20
 Raita|Raita|80||bowl
 Biryani|Biryani|300||serving
 Pulao|Pulao|250||serving
 Curd rice|Curd Rice|250||bowl
 Lemon rice|Lemon Rice|200||serving
-Poha|Poha|180||serving
+Poha|Poha|250||serving
 Upma|Upma|200||serving
 Pongal|Pongal|200||serving
 Khichdi|Khichdi|250||bowl
 Aloo masala|Aloo masala (spiced potatoes)|100||serving
-Chana masala|Chana masala|200||bowl
+Chana masala|Chana masala|170||bowl
 Rajma|Rajma|200||bowl
-Paneer curry|Paneer Butter Masala|220||bowl
+Paneer curry|Paneer Butter Masala|200||bowl
 Fish curry|Fish curry, home style|220||bowl
-Samosa|Samosa|100||samosa 50
-Pakora|Pakora|100||piece 25
-Vada pav|Vada Pav|150||vada pav
-Pav bhaji|Pav Bhaji|300||serving
+Samosa|Samosa|155||samosa 50
+Pakora|Pakora|150||piece 25
+Vada pav|Vada Pav|210||vada pav 150
+Pav bhaji|Pav Bhaji|250||serving
 Pani puri|Pani Puri|120||piece 20
-Dhokla|Dhokla|120||piece 40
+Dhokla|Dhokla|155||piece 40
 Gulab jamun|Gulab jamun|100||piece 50
 Jalebi|Jalebi|100||piece 50
 Halwa|Gajar Halwa|120||serving
@@ -350,12 +350,12 @@ Seaweed|Seaweed salad|50||serving
 Injera|Injera|150||piece
 Cassava|Cassava, cooked|150||serving
 Cornbread|Cornbread, made from home recipe|65||piece
-Bhatura|Bhatura, Fried|120||bhatura 60
+Bhatura|Bhatura, Fried|160||bhatura 60
 Vegetable poriyal|Classic mixed vegetables, frozen, cooked with oil|80||serving
-Peanut chutney|Peanut chutney|35||spoonful
-Tamarind chutney|Tamarind Chutney|20||spoonful
-Chutney powder|Chutney powder (podi)|10||spoonful
-Indian pickle|Indian pickle in oil|12||spoonful
+Peanut chutney|Peanut chutney|35||spoonful 20
+Tamarind chutney|Tamarind Chutney|30||spoonful 15
+Chutney powder|Chutney powder (podi)|15||spoonful 8
+Indian pickle|Indian pickle in oil|20||spoonful 10
 Payasam|Payasam|150||bowl
 Lassi|Lassi|250||glass
 Kurma|Kurma Vegetable|150||bowl

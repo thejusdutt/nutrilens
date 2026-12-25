@@ -11,7 +11,7 @@
  */
 import { el, fill, fmt, openSheet, closeSheet } from './ui.js';
 import { food as foodById, servingsFor, search } from './foods.js';
-import { bestServing, niceCount, stepFor } from './servings.js';
+import { bestServing, counted, stepFor } from './servings.js';
 import { iconEl } from './icons.js';
 import { confidenceNeedsReview } from './confidence.js';
 
@@ -110,7 +110,7 @@ export function portionControl(it, foodRecord, refresh, { gramsId } = {}) {
         }),
         title: 'Enter an exact weight',
       },
-      el('b', null, `${niceCount(unit.count)} ${unit.label}`),
+      el('b', null, counted(unit.count, unit.label)),
       el('span.portion-g', null,
         el('output', { id: gramsId, value: String(Math.round(it.grams)) }), ' g')),
       el('button.step', { onclick: () => step(inc), 'aria-label': 'Bigger portion' }, '+'),

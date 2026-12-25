@@ -1,27 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { FoodRecognizer, PlateHead } from '../src/index.js';
 
-/** Two inputs; three foods; one hidden unit that carries the calories. */
+/** Two inputs and three foods. */
 function head(over = {}) {
   const meta = {
-    inputs: 2, scale: 1, hidden: 1, minProb: 0.3, minBeside: 0.4, second: 0.5, most: 6, floor: 1, everyday: [-1, 1, 0, 0],
+    inputs: 2, scale: 1, minProb: 0.3, minBeside: 0.4, second: 0.5, most: 6, everyday: [-1, 1, 0, 0],
     foods: [{ id: 'toast', kind: 0, grams: 30, per100g: [290, 9, 53, 4] }, { id: 'water', kind: 1, grams: 250, per100g: [0, 0, 0, 0] }, { id: 'ham', kind: 2, grams: 40, per100g: [110, 18, 2, 4] }], ...over,
   };
-  // scale and bias: foods, hidden, the four, everyday
-  const floats = new Float32Array([0.1, 0.1, 0.1, 0, 0, 0, 0.1, 0, 0.1, 0.1, 0.1, 0.1, 0, 0, 0, 0, 0.1, 0]);
-  const ints = new Int8Array([50, 0, 0, 50, -50, 0, 10, 0, 100, 40, 60, 0, 20, 0]); // input → foods, hidden; hidden → the four; input → everyday
+  // scale and bias: foods, everyday
+  const floats = new Float32Array([0.1, 0.1, 0.1, 0, 0, 0, 0.1, 0]);
+  const ints = new Int8Array([50, 0, 0, 50, -50, 0, 20, 0]); // input → foods; input → everyday
   const buffer = new Uint8Array(floats.byteLength + ints.byteLength);
   buffer.set(new Uint8Array(floats.buffer)); buffer.set(new Uint8Array(ints.buffer), floats.byteLength);
   return new PlateHead(meta, buffer.buffer);
 }
 
 describe('PlateHead', () => {
-  it('reads which foods are there and what they come to, from its file', () => {
-    const { foods, seen } = head().read(new Float32Array([0.5, 0.1]));
+  it('reads which foods are there, from its file', () => {
+    const { foods } = head().read(new Float32Array([0.5, 0.1]));
     expect(foods.map((f) => f.id)).toEqual(['toast', 'water', 'ham']);
     expect(foods[0].prob).toBeCloseTo(1 / (1 + Math.exp(-2.5)), 5);
-    expect(seen[0]).toBeCloseTo(Math.exp(5) - 1, 1); // hidden 0.5 × 10 × 0.1 = 0.5; × 100 × 0.1 = 5
-    expect(seen[3]).toBe(0);
   });
 
   it('leans to a plate of plain things when they fit better than any dish', () => {
@@ -53,11 +51,11 @@ describe('PlateHead', () => {
 describe('a photo of plain things', () => {
   const vocab = [{ id: 'kaya-toast', name: 'Kaya toast' }, { id: 'hands', name: 'hands', nonFood: true }];
   const recognizer = (dishProb, everyday) => {
-    const zeroShot = { classify: async () => ({ probs: Float32Array.from([0.9, 0.1]), embedding: new Float32Array(2), features: new Float32Array(2) }) };
+    const zeroShot = { classify: async () => ({ probs: Float32Array.from([0.9, 0.1]), embedding: new Float32Array(2), features: new Float32Array(2) }), embed: async (_, { all }) => ({ features: Float32Array.of(all ? 1 : 0, 0) }) };
     const dishes = { inputs: 2, name: () => [{ id: 'kaya-toast', prob: dishProb }] };
     const h = head();
-    h.read = () => ({ foods: [{ id: 'toast', prob: 0.8 }, { id: 'water', prob: 0.7 }, { id: 'ham', prob: 0.1 }], seen: [88, 3, 16, 1], everyday });
-    return new FoodRecognizer(zeroShot, vocab, dishes, h);
+    h.read = () => ({ foods: [{ id: 'toast', prob: 0.8 }, { id: 'water', prob: 0.7 }, { id: 'ham', prob: 0.1 }], everyday });
+    return new FoodRecognizer(zeroShot, vocab, dishes, h, null, { read: (middle, whole) => [88 * (1 - middle[0]) * whole[0], 3, 16, 1] }); // of both looks
   };
 
   it('lists what is there', async () => {

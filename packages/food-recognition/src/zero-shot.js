@@ -1,4 +1,4 @@
-import { resizeShortestSide, centerCrop, toTensor } from '@nutrilens/image-preprocess';
+import { resizeShortestSide, centerCrop, squeeze, toTensor } from '@nutrilens/image-preprocess';
 
 /** Numerically stable softmax. */
 export function softmax(logits) {
@@ -69,11 +69,11 @@ export class ZeroShotFoodClassifier {
   /**
    * Run the model: the image's embedding (L2-normalized), and the features under it.
    * @param {{data:Uint8ClampedArray,width:number,height:number}} img
+   * @param {{all?:boolean}} [opts] `all: true` squeezes in the whole photo; otherwise its middle square counts
    * @returns {Promise<{embedding:Float32Array, features:Float32Array|null}>}
    */
-  async embed(img) {
-    const resized = resizeShortestSide(img, this.inputSize);
-    const cropped = centerCrop(resized, this.inputSize, this.inputSize);
+  async embed(img, { all = false } = {}) {
+    const cropped = all ? squeeze(img, this.inputSize) : centerCrop(resizeShortestSide(img, this.inputSize), this.inputSize, this.inputSize);
     // MobileCLIP: rescale to 0-1 only, no mean/std normalization.
     const t = toTensor(cropped, { mean: [0, 0, 0], std: [1, 1, 1] });
     const input = new this.ort.Tensor('float32', t.data, t.dims);

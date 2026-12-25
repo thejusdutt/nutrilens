@@ -64,6 +64,8 @@ const SHELL_ASSETS = [
   '/data/plate.bin',
   '/data/close.json',
   '/data/close.bin',
+  '/data/size.json',
+  '/data/size.bin',
   // Names the current barcode table. The table itself is ~4 MB and lives in
   // the model cache (see app/src/barcode-db.js), so it is not listed here.
   '/data/barcodes.json',

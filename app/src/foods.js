@@ -119,7 +119,7 @@ export function plateFood({ id, name, of, grams, unit, each = grams }) {
   return {
     ...f, id, name, kind: 'plate', brand: undefined,
     portions: [[`1 ${unit}`, each], ...(each === grams ? [] : [['1 serving', grams]])],
-    prior: { ...f.prior, servingG: grams, minG: undefined, maxG: undefined },
+    prior: { ...f.prior, servingG: grams, photoG: undefined, minG: undefined, maxG: undefined },
   };
 }
 

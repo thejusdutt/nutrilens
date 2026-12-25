@@ -1,4 +1,4 @@
-"""Everything that reads the tuned camera: plain foods, calories, dish-or-plate, dish names.
+"""What reads the tuned camera: plain foods, dish-or-plate, dish names. How much there is: portions.py.
 
 They are trained one after the other on what the finished model sees, and what each is
 worth is measured on photos no training saw. Writes app/public/data/plate.{json,bin} and,
@@ -14,14 +14,12 @@ from labels import DAILY, KIND, NAMES, ROOT, describe, set_apart
 from train import Tail, Views, listed_loss, rounded, small
 
 nn, F = torch.nn, torch.nn.functional
-DATA = os.path.join(ROOT, 'app/public/data'); HIDDEN = 64
+DATA = os.path.join(ROOT, 'app/public/data')
 # Chosen on photos of people whose other photos were left out, with the first half of the
-# training done: how sure to be of a food to list it, and what is added to calories and grams before their logarithm, so that a lettuce
-# leaf more or less is no error.
-MIN_PROB, MOST, FLOOR = .3, 6, 5
+# training done: how sure to be of a food to list it.
+MIN_PROB, MOST = .3, 6
 BESIDE_PROB = .4  # to list a food beside a dish that has a name; chosen, like CLOSE_PROB in around.js, on 460 judged dishes
 SECOND = .85  # and to list two of a kind, say toast and white bread
-SEEN_WEIGHT = 10  # of a photo looked at, against one of the 40 times as many weighed
 
 
 def look(workdir, every):
@@ -83,24 +81,6 @@ def main(workdir, every):
     fit(foods, np.where(told & (part == 'train'))[0], lambda n, j: (listed_loss(n(X[j]), Y[j].float(), A[j], 1.) * weight[j]).sum() / len(j), 14, 5e-4)
     fq, fs, fw = eight_bits(foods[1].weight.data.numpy()); fb = foods[1].bias.data.numpy().astype(np.float32); P = 1 / (1 + np.exp(-(X.numpy() @ fw.T + fb)))
 
-    # --- calories, protein, carbohydrate, fat (weight is learned beside them, for the plates where only it is known) ---
-    M = L['mass'].copy(); M[kind == 'daily', 0] = np.nan; known = (part == 'train') & ~np.isnan(M).all(1); looked = (kind == 'daily') | world
-    # A dish counts with its calories: all alike, large helpings came out a fifth too small, and days with them.
-    size = np.where(world, np.clip(np.nan_to_num(M[:, 1]) / 400, .25, 3), 1.); size[world] /= size[world].mean()
-    has = torch.tensor(~np.isnan(M)).float() * torch.tensor(np.select([looked, kind == 'fpb'], [SEEN_WEIGHT, 2.], 1.) * size).float()[:, None]; Z = torch.tensor(np.log(np.nan_to_num(M) + FLOOR)).float()
-    def weigh(rows):
-        net = nn.Sequential(nn.Dropout(.2), nn.Linear(X.shape[1], HIDDEN), nn.ReLU(), nn.Dropout(.2), nn.Linear(HIDDEN, 5)); net[4].bias.data = torch.tensor([5.3, 5.4, 2.5, 2.8, 2.2])
-        return fit(net, rows, lambda n, j: (F.smooth_l1_loss(n(X[j]), Z[j], reduction='none', beta=.3) * has[j]).sum() / has[j].sum(), 20)
-    mass = weigh(np.where(known)[0])
-    # Its error on daily life: five times over, with a fifth of the people left out.
-    person = np.array([(s if w else i.rsplit('|', 1)[1].rsplit('_', 1)[0]) if k else '' for i, k, w, s in zip(info, looked, world, short)]); people = sorted(set(person[looked & known])); fold = dict(zip(people, np.random.default_rng(0).integers(0, 5, len(people)))); group = np.array([fold.get(p, -1) for p in person]); strange = np.full((len(f), 4), np.nan)
-    for g in range(5):
-        q = looked & known & (group == g)
-        if q.any():
-            net = weigh(np.where(known & ~q)[0]); strange[q] = np.exp(net(X[torch.tensor(q)]).detach().numpy()[:, 1:]) - FLOOR
-    hq, hs, hw = eight_bits(mass[1].weight.data.numpy()); hb = mass[1].bias.data.numpy().astype(np.float32); kq, ks, kw = eight_bits(mass[4].weight.data.numpy()[1:]); kb = mass[4].bias.data.numpy()[1:].astype(np.float32)
-    whole = np.maximum(np.exp(np.maximum(X.numpy() @ hw.T + hb, 0) @ kw.T + kb) - FLOOR, 0); kcal = whole[:, 0]
-
     # --- dish names, by dishes.py, which reads what this leaves for it ---
     g = kind == 'indian'; np.savez(os.path.join(workdir, 'indian-views.npz'), f=f[g].astype(np.float16), name=L['name'][g], part=part[g], view=view[g])
     d = np.isin(kind, ['dish']); np.savez(os.path.join(workdir, 'dish-views.npz'), f=f[d].astype(np.float16), e=e[d].astype(np.float16), i=np.array(info)[d], part=part[d], view=view[d], scale=scale)
@@ -123,22 +103,17 @@ def main(workdir, every):
     for k, m in enumerate(DAILY.values()):
         member[k, m] = True
     say(f'| Photos of 22 people the camera never saw ({len(q):,}), against what nutritionists wrote | {(g & ((said @ member) > 0)).sum() / g.sum():.0%} of the foods listed are of a kind they saw; {(said & ((g @ member.T) > 0)).sum() / said.sum():.0%} of the kinds they saw are listed |')
-    for k, what in (('overhead', 'Plates from above'), ('side', 'Plates from the side')):
-        q = np.where((kind == k) & (part == 'test') & (view == 0))[0]; say(f'| {what}, weighed ({len(q):,}) | calories off by {np.abs(kcal[q] - M[q, 1]).mean() / M[q, 1].mean():.0%} |')
-    # Only the eighth of these that train.py --pack kept for validation: the camera knows the others.
-    q = np.where(world & known & (view == 0) & (np.array([sum(map(ord, s)) % 8 for s in short]) == 0))[0]; off = np.abs(strange[q] - M[q, 1:]).mean(0) / M[q, 1:].mean(0)
-    say(f'| Dishes from many cuisines ({len(q)}) no training saw, against a careful look | calories off by {off[0]:.0%}, protein {off[1]:.0%}, carbohydrate {off[2]:.0%}, fat {off[3]:.0%} |')
     h = a[~r]; say(f'| One dish or a plate of things ({len(h):,}) | {((every_day[h] > 0) == (yt[h].numpy() == 1)).mean():.0%} told right |')
-    m = kind == 'mine'; np.savez(os.path.join(workdir, 'daily.npz'), P=P[m], whole=whole[m], lean=every_day[m], i=np.array(info)[m])
+    m = kind == 'mine'; np.savez(os.path.join(workdir, 'daily.npz'), P=P[m], lean=every_day[m], i=np.array(info)[m])
     if every > 1:
         return
     table = json.load(open(os.path.join(DATA, 'plate-foods.json')))
-    json.dump(dict(inputs=X.shape[1], hidden=HIDDEN, scale=scale, minProb=MIN_PROB, minBeside=BESIDE_PROB, second=SECOND, most=MOST, floor=FLOOR, everyday=[round(float(x), 5) for x in lw[-4:]],
+    json.dump(dict(inputs=X.shape[1], scale=scale, minProb=MIN_PROB, minBeside=BESIDE_PROB, second=SECOND, most=MOST, everyday=[round(float(x), 5) for x in lw[-4:]],
                    foods=[dict(id=c['id'], kind=KIND[i]) for i, c in enumerate(table)]), open(os.path.join(DATA, 'plate.json'), 'w'))
     with open(os.path.join(DATA, 'plate.bin'), 'wb') as out:
-        for x in (fs, fb, hs, hb, ks, kb, es, eb):
+        for x in (fs, fb, es, eb):
             out.write(np.asarray(x, '<f4').tobytes())
-        for x in (fq, hq, kq, eq):
+        for x in (fq, eq):
             out.write(x.tobytes())
     open(os.path.join(ROOT, 'eval/results/PLATE_HEAD.md'), 'w').write("""# Can the camera find what is on a plate?
 

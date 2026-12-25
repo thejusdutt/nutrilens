@@ -40,6 +40,9 @@ export function niceCount(n) {
   return whole ? `${whole}${frac}` : frac;
 }
 
+/** "2 cups", but "2 idli": only the measures that are English words take their s. */
+export const counted = (count, unit) => `${niceCount(count)} ${count > 1.125 ? unit.replace(/^(spoonful|cup|glass|bowl|slice|piece|roll|handful|tablespoon|teaspoon)$/i, (w) => (/s$/i.test(w) ? `${w}es` : `${w}s`)) : unit}`;
+
 /** Step size that keeps the count on values worth showing. */
 export function stepFor(count) {
   if (count < 2) return 0.25;
@@ -86,5 +89,5 @@ export function bestServing(measures, grams, foodName = 'serving') {
 /** Ready-to-render phrase for a weight, e.g. "1½ cup". */
 export const servingPhrase = (measures, grams, foodName) => {
   const u = bestServing(measures, grams, foodName);
-  return `${niceCount(u.count)} ${u.label}`;
+  return counted(u.count, u.label);
 };

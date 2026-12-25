@@ -117,6 +117,19 @@ export function resizeShortestSide(img, size) {
 }
 
 /**
+ * The whole photo squeezed into a square, whatever its shape: nothing is cut off, and nothing
+ * keeps its proportions.
+ * @param {{data:Uint8ClampedArray|Uint8Array, width:number, height:number}} img
+ * @param {number} size
+ */
+export function squeeze(img, size) {
+  // In two steps when it is large: one alone would skip over most of the photo.
+  const [w, h] = [Math.min(img.width, size * 2), Math.min(img.height, size * 2)];
+  const half = w < img.width || h < img.height ? resizeBilinear(img, w, h) : img;
+  return resizeBilinear(half, size, size);
+}
+
+/**
  * Center crop to (w, h). Image must be at least that large.
  * @param {RawImage} img
  * @param {number} w

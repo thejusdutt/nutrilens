@@ -55,7 +55,8 @@ Written by \`node eval/everyday-photos.mjs --report\`.
 ${table}
 
 The truth is one careful look at each photo by Claude, not a scale (see WEIGHED_PLATES.md for that).
-The camera before this one was 13 MB, this one is 7.5: the smaller one is as good on such food,
-not better. Differences of two or three points are chance even with this many photos.
+"Before" is the camera of 25 December 2026 with 13 MB. The one of 7.5 MB that followed was as good, not
+better; what is better now is how the amounts are judged (tools/camera/portions.py). Differences of
+two or three points are chance even with this many photos.
 `);
 }

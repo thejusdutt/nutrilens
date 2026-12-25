@@ -11,7 +11,7 @@ export * from './beside.js';
 export { amounts, tidy };
 
 /** How firmly usual amounts are held on to (see `amounts`). The camera learned size on plain food, not on dishes. */
-export const PLATE_HOLD = 0.2;
+export const PLATE_HOLD = 0.1;
 export const DISH_HOLD = 2;
 /** A list whose calories are this far (as a logarithm) from what the plate looks like is doubted, if a dish this likely is not. */
 const UNEXPLAINED = 0.45;
@@ -60,7 +60,7 @@ export function withAmounts(items, seen, foodById, { own = () => null, hold = PL
   const foods = items.map((item) => {
     const food = foodById(item.id); const mine = own(item.id);
     return {
-      grams: item.set ? item.grams : mine ?? food.prior?.servingG ?? 250,
+      grams: item.set ? item.grams : mine ?? food.prior?.photoG ?? food.prior?.servingG ?? 250,
       hold: item.set ? 1e6 : mine ? Math.max(OWN_HOLD, hold) : hold,
       per100g: ['kcal', 'protein', 'carbs', 'fat'].map((k) => food.per100g?.[k] ?? 0),
     };

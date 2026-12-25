@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  unitNoun, niceCount, stepFor, bestServing, servingPhrase,
+  counted, unitNoun, niceCount, stepFor, bestServing, servingPhrase,
 } from '../src/servings.js';
 
 // The measures below are copied verbatim out of app/public/data/nutrition-db.json,
@@ -27,6 +27,13 @@ describe('unitNoun', () => {
   it('never returns an empty string', () => {
     expect(unitNoun('1')).toBeTruthy();
     expect(unitNoun('')).toBeTruthy();
+  });
+});
+
+describe('counted', () => {
+  it('says two cups and two idli, and one of either as it is', () => {
+    expect([counted(2, 'spoonful'), counted(1.5, 'cup'), counted(2, 'glass'), counted(2, 'idli')]).toEqual(['2 spoonfuls', '1½ cups', '2 glasses', '2 idli']);
+    expect([counted(1, 'cup'), counted(0.5, 'slice')]).toEqual(['1 cup', '½ slice']);
   });
 });
 

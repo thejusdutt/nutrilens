@@ -3,37 +3,33 @@ import { eightBits, logit } from './layer.js';
 /**
  * Everything on an everyday plate, from one look.
  *
- * Two opinions about the same photo, both small layers over features the recognition
- * model has already computed. One says which of 349 plain foods are there: it learned
- * from food diaries with every item named. The other says how many calories, how much
- * protein, carbohydrate and fat the whole photo holds: it learned from plates weighed on
- * a scale and from photos of daily life looked at one by one. The plate analyzer fits the
- * first to the second.
+ * A small layer over features the recognition model has already computed says which of 358 plain
+ * foods are there: it learned from food diaries with every item named. How much there is of
+ * them all together is for the size head to say; the plate analyzer brings the two together.
  *
- * File format (tools/camera/heads.py): `plate.json` holds { inputs, scale, hidden,
- * foods: [{ id, kind }], minProb, minBeside, second, most, floor, everyday: [4] }. `plate.bin` holds, for d inputs, n foods and h hidden units, float32
- * scale[n], bias[n], scale[h], bias[h], scale[4], bias[4], scale[1], bias[1], then int8
- * weights input→food [n × d], input→hidden [h × d], hidden→the four [4 × h],
+ * File format (tools/camera/heads.py): `plate.json` holds { inputs, scale, foods: [{ id, kind }],
+ * minProb, minBeside, second, most, everyday: [4] }. `plate.bin` holds, for d inputs and n foods,
+ * float32 scale[n], bias[n], scale[1], bias[1], then int8 weights input→food [n × d] and
  * input→everyday [d].
  */
 export class PlateHead {
   constructor(meta, buffer) {
-    const { inputs: d, hidden: h } = meta; const n = meta.foods.length;
-    if (buffer.byteLength !== (2 * n + 2 * h + 10) * 4 + n * d + h * d + 4 * h + d) throw new Error('plate head does not match its description');
+    const { inputs: d } = meta; const n = meta.foods.length;
+    if (buffer.byteLength !== (2 * n + 2) * 4 + n * d + d) throw new Error('plate head does not match its description');
     Object.assign(this, meta);
     this.byId = new Map(meta.foods.map((f) => [f.id, f]));
     let at = 0;
     const floats = (k) => { at += k * 4; return new Float32Array(buffer, at - k * 4, k); };
     const ints = (k) => { at += k; return new Int8Array(buffer, at - k, k); };
-    const sides = [n, h, 4, 1].map((k) => [floats(k), floats(k)]);
-    [this.toFood, this.toHidden, this.toSeen, this.toEveryday] = [n * d, h * d, 4 * h, d].map((k, i) => eightBits(...sides[i], ints(k)));
+    const sides = [n, 1].map((k) => [floats(k), floats(k)]);
+    [this.toFood, this.toEveryday] = [n * d, d].map((k, i) => eightBits(...sides[i], ints(k)));
   }
 
   /**
    * @param {Float32Array} features what the recognition model saw
    * @param {number} [dishProb] how sure the dish head is of its first answer
-   * @returns {{foods:{id:string, prob:number}[], seen:number[], everyday:number}} every food, likeliest
-   *   first; calories, protein, carbohydrate and fat of the whole photo; and how likely this is a plate of plain things
+   * @returns {{foods:{id:string, prob:number}[], everyday:number}} every food, likeliest
+   *   first; and how likely this is a plate of plain things
    *   rather than one dish with a name
    */
   read(features, dishProb = 0.5) {
@@ -44,8 +40,7 @@ export class PlateHead {
     // The look of the photo, and how well either opinion fits it.
     const signs = [logit(dishProb), logit(foods[0].prob), logit(foods[1].prob), Math.log(foods.reduce((s, f) => s + f.prob, 0.05))];
     const lean = this.toEveryday(x)[0] + signs.reduce((s, v, i) => s + v * this.everyday[i], 0);
-    const seen = Array.from(this.toSeen(this.toHidden(x).map((v) => Math.max(0, v))), (v) => Math.max(0, Math.exp(v) - this.floor));
-    return { foods, seen, everyday: 1 / (1 + Math.exp(-lean)) };
+    return { foods, everyday: 1 / (1 + Math.exp(-lean)) };
   }
 
   /**

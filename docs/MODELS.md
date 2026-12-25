@@ -23,8 +23,10 @@ The heads are small layers in `app/public/data`, stored in 8 bits (0.95 MB toget
 - **Close head** (`close.bin`, 36 KB): 35 foods that lie beside others, from chutneys and sambar to
   potato palya, seen from near. It learned from pieces of 947 photos on which every food is
   marked with its place (`tools/camera/marked.txt`, `close.py`).
-- **Plate head** (`plate.bin`): 358 plain foods, each there or not; calories, protein,
-  carbohydrate and fat of the whole photo; and whether this is one dish or a plate of things.
+- **Plate head** (`plate.bin`): 358 plain foods, each there or not, and whether this is one dish or
+  a plate of things.
+- **Size head** (`size.bin`, 66 KB): calories, protein, carbohydrate and fat of the whole photo, from
+  two looks: at its middle, and at all of it squeezed into a square.
 
 The model itself is 45 MB of full-precision numbers. What is downloaded holds of each only how many
 steps it lies from zero, and is gzipped: three to four bits for a weight of a large layer
@@ -38,6 +40,9 @@ of 13.5, 0.5 MB on the wire. The first photo ever takes 5 s on a good mobile con
 slow one, half of what it took before; a phone also has an eighth of the code to compile.
 
 ## From a look to a list
+
+How much of a food there usually is comes from photos too, where enough were judged
+(`tools/data/photo-grams.json`): plates hold three samosas, not the one a serving is.
 
 1. Is it one dish or a plate of plain things? The plate head decides, unless the dish head and
    the name alone agree on a dish: the plain foods were learned mostly in Europe, where a dosa
@@ -53,6 +58,16 @@ slow one, half of what it took before; a phone also has an eighth of the code to
    the amounts are changed together, as little as possible, until the foods add up to about
    the calories and macros the whole photo looks like
    (`packages/plate-analyzer/src/amounts.js`).
+
+How much is on the plate was where nearly all of the error lay: with the right foods and
+grams the nutrition records come within 7% of what two judges make of an Indian plate, and with
+the camera's own grams the plate was 21% off. The size head learned from a reader too large to
+ship, which compares a photo with 2,250 judged and 700 weighed ones and sees it with the 72 MB
+model as well (`tools/camera/portions.py`). That and the usual amounts brought it to 17%.
+
+Tried, and of no use: more looks at the plate for its size, several small readers voting, and
+learning from someone's corrections whether their helpings run large (people differ no more
+than chance would have it).
 
 What the person knows takes over from what the camera guesses: an amount they set stays, a
 corrected name fits the others again, a weight for the whole plate is divided over the foods to
@@ -76,6 +91,7 @@ python train.py <workdir> --pack    # 4 more, with rounded weights and the photo
 python heads.py <workdir>       # the small layers again, after deleting <workdir>/seen1.npz
 python export.py <workdir>      # the 7.5 MB file
 python close.py <workdir>       # what lies beside a dish
+python portions.py <workdir>    # how much there is
 ```
 
 It learned from about 130,000 photos: 69,000 of dishes with a name; 38,000 of a Swiss food

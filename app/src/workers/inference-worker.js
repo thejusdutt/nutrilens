@@ -17,7 +17,7 @@
 // to download. tools/postbuild.mjs fails a build that names another variant.
 import * as ort from 'onnxruntime-web/wasm';
 import {
-  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead, CloseHead, unpackModel,
+  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead, CloseHead, SizeHead, unpackModel,
 } from '@nutrilens/food-recognition';
 import { loadModelBytes, MODELS, ModelUnavailableError } from '../model-cache.js';
 
@@ -96,17 +96,17 @@ async function loadHead(Head, file) {
 async function init() {
   console.log('[nutrilens-worker] init start');
   // All at once: on a phone the wait is for the network, and none of these needs another.
-  const [vocab, embMeta, embBuf, probe, dishes, plate, close, model] = await Promise.all([
+  const [vocab, embMeta, embBuf, probe, dishes, plate, close, size, model] = await Promise.all([
     fetch('/data/vocabulary.json').then((r) => r.json()),
     fetch('/data/label-embeddings.json').then((r) => r.json()),
     fetch('/data/label-embeddings.bin').then((r) => r.arrayBuffer()),
-    loadProbe(), loadHead(DishHead, 'dishes'), loadHead(PlateHead, 'plate'), loadHead(CloseHead, 'close'),
+    loadProbe(), loadHead(DishHead, 'dishes'), loadHead(PlateHead, 'plate'), loadHead(CloseHead, 'close'), loadHead(SizeHead, 'size'),
     fetchWithProgress(MODELS.recognizer, 'food recognition').then(unpackModel),
   ]);
   const zs = await ZeroShotFoodClassifier.load(ortLike, model, {
     labels: vocab.map((v) => v.id), matrix: new Float32Array(embBuf), dim: embMeta.dim, logitScale: embMeta.logitScale,
   }, { probe });
-  recognizer = new FoodRecognizer(zs, vocab, dishes, plate, close);
+  recognizer = new FoodRecognizer(zs, vocab, dishes, plate, close, size);
   console.log('[nutrilens-worker] ready');
   postMessage({ type: 'ready' });
 }

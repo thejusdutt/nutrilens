@@ -27,6 +27,7 @@ tools/data/*
 !tools/data/dish-classes.json
 !tools/data/servings.tsv
 !tools/data/library-fixes.json
+!tools/data/photo-grams.json
 !tools/data/library-additions.json
 !tools/data/record-fixes.json
 eval/data/
