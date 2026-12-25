@@ -32,23 +32,24 @@ should be exact starts disagreeing about iron by 0.01.
 
 ## 3. The camera — "does the number match what a person sees?"
 
-Five measurements, because no one of them is the whole truth:
+Six measurements, because no one of them is the whole truth:
 
 | | question | truth |
 |---|---|---|
 | `eval/daily-photos.mjs` | photos people took of what they ate: calories and macros right? | estimates by eye, written down before any output was seen |
+| `eval/world-photos.mjs` | 124 dishes from many cuisines: name, sides, helping | estimates by eye; the photos were set aside before training |
 | `eval/weighed-plates.mjs` | canteen plates: how right, and what do names and a scale add? | a scale |
 | `npm run test:vision` | 85 plates from 13 cuisines: dish names and calories | bands read by a person |
 | `tools/camera/heads.py` | thousands of photos kept out of training: right food? | the label of the photo |
 | `npm run test:stability` | the same photo saved five ways: same answer? | itself |
 
-All but the fourth run the app's own code through `eval/lib/pipeline.mjs`. A benchmark
+All but `heads.py` run the app's own code through `eval/lib/pipeline.mjs`. A benchmark
 once kept a private copy of the pipeline for an hour, went stale, and reported numbers for a
 path the app had stopped taking.
 
 `eval/daily-photos.mjs` has two halves. The first was looked at while the camera was being
-built and its thresholds chosen. The second, `--sealed`, was scored once, at the end; it is the
-number to believe. 22 of the people in it appear in no training photo at all.
+built and its thresholds chosen. The second, `--sealed`, is only ever scored, never
+looked at to change something; it is the number to believe. 22 of the people in it appear in no training photo at all.
 
 Truth from a photo is stated with room: from one picture, a person cannot tell 150 g of rice from
 180 either.

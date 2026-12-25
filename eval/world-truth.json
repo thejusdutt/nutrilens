@@ -1,0 +1,1559 @@
+{
+"000": {
+"cuisine": "World",
+"photo": "advancedcv/Francesinha\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:21:9",
+"name": "francesinha",
+"sides": [
+"chips|fries"
+],
+"want": [
+1250,
+50,
+100,
+70
+]
+},
+"001": {
+"cuisine": "World",
+"photo": "advancedcv/Fish_head_curry\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:20:59",
+"name": "fish.*curry|curry.*fish",
+"sides": [],
+"want": [
+350,
+32,
+14,
+18
+]
+},
+"002": {
+"cuisine": "World",
+"photo": "advancedcv/Corn_tortilla\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:16:18",
+"name": "tortilla",
+"sides": [],
+"want": [
+250,
+6,
+50,
+3
+]
+},
+"003": {
+"cuisine": "World",
+"photo": "advancedcv/Andong_jjimdak\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:0:92",
+"name": "jjimdak|braised chicken|chicken stew|dakdoritang",
+"sides": [],
+"want": [
+450,
+35,
+35,
+18
+]
+},
+"004": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/mixed_rice\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:13:97",
+"name": "mixed rice|nasi campur|tofu",
+"sides": [
+"rice"
+],
+"want": [
+600,
+18,
+75,
+24
+]
+},
+"005": {
+"cuisine": "World",
+"photo": "advancedcv/Coleslaw\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:15:53",
+"name": "coleslaw|cabbage",
+"sides": [],
+"want": [
+200,
+4,
+16,
+14
+]
+},
+"006": {
+"cuisine": "World",
+"photo": "advancedcv/Carrot_bread\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:9:88",
+"name": "carrot bread|carrot cake|loaf|zucchini bread",
+"sides": [],
+"want": [
+220,
+5,
+28,
+10
+]
+},
+"007": {
+"cuisine": "World",
+"photo": "advancedcv/Butter_cake\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:8:67",
+"name": "butter cake|cake",
+"sides": [],
+"want": [
+480,
+5,
+60,
+25
+]
+},
+"008": {
+"cuisine": "World",
+"photo": "advancedcv/Eggplant_omelette\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:19:82",
+"name": "eggplant omelet|tortang talong|aubergine",
+"sides": [],
+"want": [
+220,
+11,
+10,
+15
+]
+},
+"009": {
+"cuisine": "World",
+"photo": "advancedcv/Apple_cobbler\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:1:28",
+"name": "cobbler|apple crumble|crisp|apple pie",
+"sides": [
+"ice cream"
+],
+"want": [
+520,
+5,
+75,
+22
+]
+},
+"010": {
+"cuisine": "World",
+"photo": "advancedcv/Bean_pie\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:4:92",
+"name": "bean pie|shepherd|cottage pie|casserole",
+"sides": [
+"salad"
+],
+"want": [
+330,
+13,
+40,
+13
+]
+},
+"011": {
+"cuisine": "World",
+"photo": "advancedcv/AEbleflaesk\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:0:7",
+"name": "aebleflaesk|salad|pork",
+"sides": [],
+"want": [
+350,
+14,
+18,
+25
+]
+},
+"012": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/popiah\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:8:16",
+"name": "popiah|spring roll",
+"sides": [],
+"want": [
+350,
+10,
+38,
+18
+]
+},
+"013": {
+"cuisine": "World",
+"photo": "advancedcv/Cheese_fries\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:11:59",
+"name": "cheese fries|fries|chips",
+"sides": [
+"bacon"
+],
+"want": [
+650,
+18,
+60,
+38
+]
+},
+"014": {
+"cuisine": "World",
+"photo": "advancedcv/Aligot\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:0:41",
+"name": "aligot|mashed potato",
+"sides": [
+"sausage"
+],
+"want": [
+620,
+26,
+35,
+42
+]
+},
+"015": {
+"cuisine": "World",
+"photo": "advancedcv/Chowder\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:14:19",
+"name": "chowder|corn soup|cream.*soup",
+"sides": [
+"crouton"
+],
+"want": [
+320,
+9,
+34,
+16
+]
+},
+"016": {
+"cuisine": "World",
+"photo": "advancedcv/Bun_bo_hue\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:8:15",
+"name": "bun bo hue|bun rieu|noodle soup",
+"sides": [],
+"want": [
+520,
+30,
+60,
+17
+]
+},
+"017": {
+"cuisine": "World",
+"photo": "advancedcv/Fried_aubergine\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:21:68",
+"name": "fried (aubergine|eggplant)|tempura|aubergine",
+"sides": [],
+"want": [
+330,
+4,
+28,
+23
+]
+},
+"018": {
+"cuisine": "Vietnamese",
+"photo": "TuyenTrungLe/Bun bo Hue\ttest\tTuyenTrungLe_vietnamese_food_images_test-00000-of-00002.parquet:22:67",
+"name": "bun bo hue|noodle soup|noodle",
+"sides": [],
+"want": [
+480,
+30,
+58,
+14
+]
+},
+"019": {
+"cuisine": "World",
+"photo": "advancedcv/Black_Forest_gateau\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:6:10",
+"name": "black forest|chocolate cake",
+"sides": [],
+"want": [
+420,
+5,
+48,
+24
+]
+},
+"020": {
+"cuisine": "World",
+"photo": "advancedcv/Green_bean_casserole\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:23:36",
+"name": "green bean casserole|green beans",
+"sides": [],
+"want": [
+230,
+7,
+18,
+15
+]
+},
+"021": {
+"cuisine": "World",
+"photo": "advancedcv/Doufunao\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:19:27",
+"name": "doufunao|tofu",
+"sides": [],
+"want": [
+200,
+14,
+12,
+11
+]
+},
+"022": {
+"cuisine": "World",
+"photo": "advancedcv/Crab_puff\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:16:83",
+"name": "crab (puff|rangoon)|wonton|dumpling",
+"sides": [],
+"want": [
+420,
+12,
+36,
+25
+]
+},
+"023": {
+"cuisine": "World",
+"photo": "advancedcv/Bisque_food\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:5:99",
+"name": "bisque|chowder|cream.*soup",
+"sides": [
+"bacon"
+],
+"want": [
+300,
+9,
+20,
+20
+]
+},
+"024": {
+"cuisine": "World",
+"photo": "advancedcv/Apple_sauce\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:1:66",
+"name": "apple ?sauce|compote",
+"sides": [],
+"want": [
+110,
+0,
+28,
+0
+]
+},
+"026": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/laksa\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:1:23",
+"name": "laksa",
+"sides": [],
+"want": [
+650,
+28,
+60,
+34
+]
+},
+"027": {
+"cuisine": "World",
+"photo": "advancedcv/Applesauce_cake\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:1:83",
+"name": "applesauce cake|cake",
+"sides": [],
+"want": [
+420,
+6,
+65,
+16
+]
+},
+"028": {
+"cuisine": "World",
+"photo": "advancedcv/Di_san_xian\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:18:84",
+"name": "di san xian|aubergine|eggplant|stir.?fr",
+"sides": [],
+"want": [
+330,
+5,
+32,
+21
+]
+},
+"029": {
+"cuisine": "World",
+"photo": "advancedcv/Fishcake\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:20:91",
+"name": "fish ?cake|crab cake",
+"sides": [],
+"want": [
+330,
+22,
+24,
+16
+]
+},
+"030": {
+"cuisine": "World",
+"photo": "advancedcv/Deep-fried_peanuts\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:18:46",
+"name": "peanut",
+"sides": [],
+"want": [
+600,
+25,
+18,
+50
+]
+},
+"031": {
+"cuisine": "World",
+"photo": "advancedcv/Banana_pancakes\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:4:9",
+"name": "pancake",
+"sides": [
+"banana"
+],
+"want": [
+470,
+11,
+75,
+14
+]
+},
+"032": {
+"cuisine": "World",
+"photo": "advancedcv/Chicken_and_waffles\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:12:44",
+"name": "chicken and waffles|waffle",
+"sides": [
+"chicken"
+],
+"want": [
+900,
+40,
+80,
+45
+]
+},
+"033": {
+"cuisine": "World",
+"photo": "advancedcv/Carpaccio\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:9:77",
+"name": "carpaccio",
+"sides": [],
+"want": [
+250,
+22,
+4,
+16
+]
+},
+"034": {
+"cuisine": "World",
+"photo": "advancedcv/Cassoulet\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:10:58",
+"name": "cassoulet|stew",
+"sides": [],
+"want": [
+550,
+35,
+38,
+28
+]
+},
+"035": {
+"cuisine": "World",
+"photo": "advancedcv/Cheesecake\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:11:95",
+"name": "cheesecake",
+"sides": [],
+"want": [
+380,
+7,
+32,
+25
+]
+},
+"036": {
+"cuisine": "World",
+"photo": "advancedcv/Chicken_fingers\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:12:72",
+"name": "chicken (finger|tender|nugget|strip)|fried chicken",
+"sides": [
+"sauce|ketchup"
+],
+"want": [
+480,
+32,
+38,
+22
+]
+},
+"037": {
+"cuisine": "World",
+"photo": "advancedcv/Cheese_roll\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:11:86",
+"name": "cinnamon roll|cheese roll|bun",
+"sides": [],
+"want": [
+400,
+6,
+58,
+16
+]
+},
+"038": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/hamburger\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:7:9",
+"name": "burger",
+"sides": [],
+"want": [
+600,
+30,
+42,
+34
+]
+},
+"039": {
+"cuisine": "World",
+"photo": "advancedcv/Chilli_crab\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:13:64",
+"name": "crab",
+"sides": [],
+"want": [
+350,
+35,
+14,
+16
+]
+},
+"040": {
+"cuisine": "World",
+"photo": "advancedcv/Corned_beef_sandwich\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:16:36",
+"name": "corned beef|sandwich",
+"sides": [],
+"want": [
+620,
+32,
+55,
+30
+]
+},
+"041": {
+"cuisine": "World",
+"photo": "advancedcv/Coffee_jelly\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:15:35",
+"name": "coffee",
+"sides": [],
+"want": [
+120,
+3,
+18,
+4
+]
+},
+"042": {
+"cuisine": "World",
+"photo": "advancedcv/Dinuguan\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:18:90",
+"name": "dinuguan|stew|black",
+"sides": [],
+"want": [
+330,
+25,
+6,
+23
+]
+},
+"043": {
+"cuisine": "World",
+"photo": "advancedcv/Filet_mignon\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:20:26",
+"name": "filet|steak|beef",
+"sides": [],
+"want": [
+420,
+45,
+0,
+26
+]
+},
+"044": {
+"cuisine": "World",
+"photo": "advancedcv/Apple_strudel\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:1:78",
+"name": "strudel",
+"sides": [],
+"want": [
+300,
+4,
+42,
+13
+]
+},
+"045": {
+"cuisine": "World",
+"photo": "advancedcv/Calamari\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:9:45",
+"name": "calamari|squid|onion ring",
+"sides": [
+"green bean"
+],
+"want": [
+420,
+20,
+32,
+24
+]
+},
+"046": {
+"cuisine": "World",
+"photo": "advancedcv/Fish_steak\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:20:87",
+"name": "fish|swordfish|salmon",
+"sides": [
+"fries|chips",
+"salad"
+],
+"want": [
+560,
+35,
+35,
+30
+]
+},
+"047": {
+"cuisine": "World",
+"photo": "advancedcv/Cherry_ice_cream\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:12:10",
+"name": "ice cream",
+"sides": [],
+"want": [
+280,
+5,
+33,
+15
+]
+},
+"048": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/fried_rice\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:1:67",
+"name": "fried rice|nasi goreng",
+"sides": [
+"egg"
+],
+"want": [
+550,
+22,
+70,
+20
+]
+},
+"049": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/fried_noodles\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:2:69",
+"name": "fried noodle|noodle|pad thai|char kway|chow fun",
+"sides": [],
+"want": [
+600,
+18,
+80,
+22
+]
+},
+"050": {
+"cuisine": "World",
+"photo": "advancedcv/Aloo_gobi\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:0:64",
+"name": "aloo gobi|cauliflower",
+"sides": [],
+"want": [
+230,
+6,
+28,
+12
+]
+},
+"051": {
+"cuisine": "World",
+"photo": "advancedcv/Chicken_nugget\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:13:8",
+"name": "chicken nugget|nugget",
+"sides": [
+"pea",
+"mac"
+],
+"want": [
+480,
+23,
+45,
+23
+]
+},
+"052": {
+"cuisine": "World",
+"photo": "advancedcv/Gravlax\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:23:10",
+"name": "gravlax|salmon",
+"sides": [],
+"want": [
+350,
+38,
+3,
+20
+]
+},
+"053": {
+"cuisine": "Vietnamese",
+"photo": "TuyenTrungLe/Banh chung\ttest\tTuyenTrungLe_vietnamese_food_images_test-00000-of-00002.parquet:6:98",
+"name": "banh chung|bánh chưng|sticky rice cake",
+"sides": [],
+"want": [
+420,
+12,
+62,
+13
+]
+},
+"054": {
+"cuisine": "Vietnamese",
+"photo": "TuyenTrungLe/Banh mi\ttest\tTuyenTrungLe_vietnamese_food_images_test-00000-of-00002.parquet:14:40",
+"name": "banh mi|bánh mì|sandwich",
+"sides": [
+"summer roll|spring roll"
+],
+"want": [
+680,
+30,
+90,
+20
+]
+},
+"055": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/satay\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:15:22",
+"name": "satay|skewer|kebab",
+"sides": [],
+"want": [
+380,
+34,
+14,
+20
+]
+},
+"056": {
+"cuisine": "World",
+"photo": "advancedcv/Fried_Tofu\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:21:62",
+"name": "tofu",
+"sides": [
+"quinoa",
+"cashew"
+],
+"want": [
+600,
+25,
+55,
+32
+]
+},
+"057": {
+"cuisine": "World",
+"photo": "advancedcv/Arros_negre\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:2:10",
+"name": "arros negre|black rice|paella|risotto",
+"sides": [
+"shrimp"
+],
+"want": [
+450,
+22,
+60,
+13
+]
+},
+"058": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/kaya_toast\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:12:10",
+"name": "kaya toast|toast",
+"sides": [],
+"want": [
+330,
+7,
+42,
+15
+]
+},
+"059": {
+"cuisine": "World",
+"photo": "advancedcv/Banh_bo\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:4:68",
+"name": "banh bo|bánh bò|cake",
+"sides": [],
+"want": [
+200,
+2,
+40,
+4
+]
+},
+"060": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/fried_rice\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:4:47",
+"name": "fried rice",
+"sides": [],
+"want": [
+550,
+14,
+82,
+18
+]
+},
+"061": {
+"cuisine": "World",
+"photo": "advancedcv/Banana_bread\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:3:94",
+"name": "banana bread|loaf",
+"sides": [],
+"want": [
+230,
+4,
+34,
+9
+]
+},
+"062": {
+"cuisine": "World",
+"photo": "advancedcv/Cheese_pudding\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:11:73",
+"name": "pudding|custard|panna cotta|yogurt",
+"sides": [],
+"want": [
+220,
+6,
+22,
+12
+]
+},
+"063": {
+"cuisine": "World",
+"photo": "advancedcv/Gyutan\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:23:76",
+"name": "gyutan|tongue|beef|steak",
+"sides": [
+"potato salad"
+],
+"want": [
+430,
+32,
+8,
+30
+]
+},
+"064": {
+"cuisine": "World",
+"photo": "advancedcv/Broccoli_slaw\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:7:58",
+"name": "broccoli slaw|broccoli",
+"sides": [
+"chicken|fish"
+],
+"want": [
+480,
+38,
+20,
+28
+]
+},
+"065": {
+"cuisine": "World",
+"photo": "advancedcv/Denver_omelette\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:18:55",
+"name": "omelet|omelette",
+"sides": [
+"hash brown|rosti|potato"
+],
+"want": [
+620,
+34,
+28,
+40
+]
+},
+"066": {
+"cuisine": "World",
+"photo": "advancedcv/Butter_pecan\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:8:71",
+"name": "ice cream|sundae|butter pecan",
+"sides": [],
+"want": [
+550,
+8,
+60,
+32
+]
+},
+"067": {
+"cuisine": "World",
+"photo": "advancedcv/Dong'an_chicken\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:19:14",
+"name": "dong'?an chicken|chicken",
+"sides": [],
+"want": [
+350,
+32,
+6,
+22
+]
+},
+"068": {
+"cuisine": "World",
+"photo": "advancedcv/Ceviche\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:10:77",
+"name": "ceviche",
+"sides": [
+"cracker"
+],
+"want": [
+250,
+22,
+24,
+6
+]
+},
+"069": {
+"cuisine": "World",
+"photo": "advancedcv/Cucumber_soup\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:17:68",
+"name": "cucumber soup|gazpacho|soup",
+"sides": [],
+"want": [
+160,
+4,
+12,
+11
+]
+},
+"071": {
+"cuisine": "World",
+"photo": "advancedcv/Duck_soup_noodles\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:19:67",
+"name": "duck.*noodle|noodle soup|duck",
+"sides": [],
+"want": [
+620,
+35,
+55,
+28
+]
+},
+"072": {
+"cuisine": "World",
+"photo": "advancedcv/Ham_and_cheese_sandwich\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:24:3",
+"name": "ham and cheese|club|blt|sandwich",
+"sides": [],
+"want": [
+650,
+38,
+40,
+36
+]
+},
+"073": {
+"cuisine": "World",
+"photo": "advancedcv/Chicken_soup\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:13:39",
+"name": "chicken (noodle )?soup|noodle soup",
+"sides": [],
+"want": [
+180,
+14,
+16,
+6
+]
+},
+"074": {
+"cuisine": "Vietnamese",
+"photo": "TuyenTrungLe/Banh beo\ttest\tTuyenTrungLe_vietnamese_food_images_test-00000-of-00002.parquet:0:91",
+"name": "banh beo|bánh bèo",
+"sides": [],
+"want": [
+300,
+8,
+48,
+8
+]
+},
+"075": {
+"cuisine": "World",
+"photo": "advancedcv/Cabbage_soup\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:9:10",
+"name": "cabbage soup|soup|stew|lentil",
+"sides": [],
+"want": [
+200,
+9,
+28,
+6
+]
+},
+"077": {
+"cuisine": "World",
+"photo": "advancedcv/Bugnes\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:8:9",
+"name": "bugnes|angel wings|beignet|pastry|cookie",
+"sides": [],
+"want": [
+380,
+5,
+48,
+18
+]
+},
+"078": {
+"cuisine": "Vietnamese",
+"photo": "TuyenTrungLe/Banh khot\ttest\tTuyenTrungLe_vietnamese_food_images_test-00000-of-00002.parquet:13:33",
+"name": "banh khot|bánh khọt",
+"sides": [],
+"want": [
+450,
+16,
+45,
+23
+]
+},
+"079": {
+"cuisine": "World",
+"photo": "advancedcv/Cherry_cake\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:12:9",
+"name": "cherry cake|cupcake|black forest|muffin",
+"sides": [],
+"want": [
+330,
+4,
+40,
+17
+]
+},
+"080": {
+"cuisine": "World",
+"photo": "advancedcv/Beef_chow_fun\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:5:37",
+"name": "chow fun|noodle|kway teow",
+"sides": [],
+"want": [
+620,
+24,
+75,
+24
+]
+},
+"081": {
+"cuisine": "Malaysian",
+"photo": "lowyisan/fish_and_chips\ttest\tlowyisan_malaysian_food_images_test-00000-of-00001.parquet:9:87",
+"name": "fish and chips|fried fish",
+"sides": [],
+"want": [
+850,
+40,
+70,
+45
+]
+},
+"082": {
+"cuisine": "World",
+"photo": "advancedcv/Fuqi_feipian\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:22:47",
+"name": "fuqi|beef|tripe",
+"sides": [],
+"want": [
+350,
+35,
+6,
+20
+]
+},
+"084": {
+"cuisine": "World",
+"photo": "advancedcv/Bubur_ayam\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:7:89",
+"name": "bubur ayam|congee|porridge",
+"sides": [
+"chicken"
+],
+"want": [
+330,
+20,
+42,
+9
+]
+},
+"085": {
+"cuisine": "World",
+"photo": "advancedcv/Chow_mein\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:14:5",
+"name": "chow mein|noodle",
+"sides": [],
+"want": [
+450,
+13,
+70,
+13
+]
+},
+"086": {
+"cuisine": "Vietnamese",
+"photo": "TuyenTrungLe/Banh bot loc\ttest\tTuyenTrungLe_vietnamese_food_images_test-00000-of-00002.parquet:1:66",
+"name": "banh bot loc|bánh bột lọc|dumpling",
+"sides": [],
+"want": [
+220,
+6,
+35,
+6
+]
+},
+"087": {
+"cuisine": "Vietnamese",
+"photo": "TuyenTrungLe/Banh duc\ttest\tTuyenTrungLe_vietnamese_food_images_test-00000-of-00002.parquet:9:86",
+"name": "banh duc|bánh đúc",
+"sides": [],
+"want": [
+350,
+14,
+45,
+13
+]
+},
+"088": {
+"cuisine": "World",
+"photo": "advancedcv/Congee\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:15:68",
+"name": "congee|porridge",
+"sides": [],
+"want": [
+260,
+9,
+40,
+7
+]
+},
+"089": {
+"cuisine": "Vietnamese",
+"photo": "TuyenTrungLe/Banh canh\ttest\tTuyenTrungLe_vietnamese_food_images_test-00000-of-00002.parquet:5:75",
+"name": "banh canh|bánh canh|noodle soup|soup",
+"sides": [],
+"want": [
+400,
+28,
+40,
+14
+]
+},
+"090": {
+"cuisine": "World",
+"photo": "advancedcv/Es_campur\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:20:3",
+"name": "es campur|ais kacang|ice|halo",
+"sides": [],
+"want": [
+300,
+4,
+60,
+6
+]
+},
+"091": {
+"cuisine": "World",
+"photo": "advancedcv/Bubur_kacang_hijau\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:7:95",
+"name": "bubur kacang|mung bean|bean soup",
+"sides": [],
+"want": [
+320,
+9,
+52,
+9
+]
+},
+"092": {
+"cuisine": "World",
+"photo": "advancedcv/Cream_of_broccoli_soup\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:16:98",
+"name": "cream of broccoli|broccoli soup|pea soup|soup",
+"sides": [],
+"want": [
+260,
+8,
+20,
+17
+]
+},
+"093": {
+"cuisine": "World",
+"photo": "advancedcv/Chicken_Kiev\ttest\tadvancedcv_Food500Cap_test-00000-of-00002-032e07b311d1db77.parquet:12:36",
+"name": "chicken kiev|cordon bleu|kiev",
+"sides": [
+"salad"
+],
+"want": [
+600,
+42,
+28,
+35
+]
+},
+"096": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00004-of-00005.parquet:13:88:",
+"name": "paneer",
+"sides": [],
+"want": [
+380,
+17,
+14,
+28
+]
+},
+"097": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00000-of-00005.parquet:0:29:",
+"name": "biryani",
+"sides": [],
+"want": [
+600,
+28,
+75,
+21
+]
+},
+"098": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00001-of-00005.parquet:4:0:",
+"name": "fried rice|pulao",
+"sides": [],
+"want": [
+480,
+10,
+80,
+13
+]
+},
+"099": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00002-of-00005.parquet:24:26:",
+"name": "jalebi",
+"sides": [],
+"want": [
+450,
+6,
+75,
+15
+]
+},
+"100": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00002-of-00005.parquet:16:92:",
+"name": "dhokla",
+"sides": [],
+"want": [
+320,
+14,
+45,
+9
+]
+},
+"101": {
+"cuisine": "Indian",
+"photo": "indian|a/test-00000-of-00001.parquet:22:53:",
+"name": "fried rice",
+"sides": [],
+"want": [
+520,
+26,
+70,
+14
+]
+},
+"102": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00002-of-00005.parquet:18:32:",
+"name": "dosa",
+"sides": [
+"sambar",
+"chutney"
+],
+"want": [
+380,
+9,
+55,
+13
+]
+},
+"103": {
+"cuisine": "Indian",
+"photo": "indian|a/test-00000-of-00001.parquet:3:7:",
+"name": "pav bhaji|vada pav|dabeli|bhaji",
+"sides": [],
+"want": [
+500,
+13,
+72,
+18
+]
+},
+"104": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00001-of-00005.parquet:20:20:",
+"name": "dumpling|momo",
+"sides": [],
+"want": [
+380,
+19,
+48,
+12
+]
+},
+"105": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00003-of-00005.parquet:3:48:",
+"name": "dhokla",
+"sides": [],
+"want": [
+180,
+8,
+26,
+5
+]
+},
+"106": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00002-of-00005.parquet:7:64:",
+"name": "dhokla",
+"sides": [],
+"want": [
+240,
+10,
+34,
+7
+]
+},
+"107": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00001-of-00005.parquet:2:18:",
+"name": "malai kofta|kofta",
+"sides": [],
+"want": [
+480,
+12,
+32,
+34
+]
+},
+"108": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00002-of-00005.parquet:17:96:",
+"name": "chai|tea",
+"sides": [],
+"want": [
+90,
+3,
+12,
+3
+]
+},
+"109": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00003-of-00005.parquet:0:58:",
+"name": "samosa",
+"sides": [],
+"want": [
+620,
+12,
+70,
+33
+]
+},
+"110": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00002-of-00005.parquet:8:71:",
+"name": "pav bhaji",
+"sides": [],
+"want": [
+550,
+14,
+78,
+20
+]
+},
+"111": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00002-of-00005.parquet:6:54:",
+"name": "wrap|roll|kathi",
+"sides": [],
+"want": [
+450,
+20,
+45,
+21
+]
+},
+"113": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00001-of-00005.parquet:7:61:",
+"name": "vada pav",
+"sides": [],
+"want": [
+380,
+9,
+55,
+14
+]
+},
+"114": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00002-of-00005.parquet:20:21:",
+"name": "pani puri|golgappa|puri",
+"sides": [],
+"want": [
+250,
+6,
+42,
+7
+]
+},
+"115": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00001-of-00005.parquet:9:24:",
+"name": "dumpling|momo",
+"sides": [],
+"want": [
+330,
+16,
+45,
+9
+]
+},
+"116": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00004-of-00005.parquet:17:90:",
+"name": "pav bhaji",
+"sides": [],
+"want": [
+520,
+13,
+75,
+18
+]
+},
+"117": {
+"cuisine": "Indian",
+"photo": "indian|a/test-00000-of-00001.parquet:8:67:",
+"name": "dosa",
+"sides": [
+"chutney"
+],
+"want": [
+450,
+11,
+65,
+17
+]
+},
+"118": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00004-of-00005.parquet:6:19:",
+"name": "poori|puri|thali|chole",
+"sides": [
+"raita",
+"rice",
+"gulab"
+],
+"want": [
+1100,
+28,
+150,
+42
+]
+},
+"119": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00003-of-00005.parquet:24:29:",
+"name": "biryani",
+"sides": [],
+"want": [
+650,
+30,
+78,
+24
+]
+},
+"120": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00003-of-00005.parquet:15:91:",
+"name": "dhokla",
+"sides": [],
+"want": [
+240,
+10,
+34,
+7
+]
+},
+"121": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00003-of-00005.parquet:20:36:",
+"name": "pitha|dumpling|jamun",
+"sides": [],
+"want": [
+400,
+7,
+65,
+13
+]
+},
+"123": {
+"cuisine": "Indian",
+"photo": "indian|a/train-00000-of-00005.parquet:12:85:",
+"name": "dumpling|momo",
+"sides": [],
+"want": [
+400,
+20,
+50,
+13
+]
+},
+"124": {
+"cuisine": "Indian",
+"photo": "indian|b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:137:5",
+"name": "dosa",
+"sides": [
+"chutney"
+],
+"want": [
+480,
+10,
+70,
+17
+]
+},
+"125": {
+"cuisine": "Indian",
+"photo": "indian|b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:125:5",
+"name": "dosa",
+"sides": [
+"chutney"
+],
+"want": [
+420,
+9,
+58,
+17
+]
+},
+"126": {
+"cuisine": "Indian",
+"photo": "indian|b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:105:5",
+"name": "dosa",
+"sides": [
+"chutney"
+],
+"want": [
+400,
+9,
+58,
+14
+]
+},
+"127": {
+"cuisine": "Indian",
+"photo": "indian|b/train-00000-of-00002-5de00600cb70f0ee.parquet:1:31:5",
+"name": "dosa",
+"sides": [
+"sambar",
+"chutney"
+],
+"want": [
+430,
+11,
+62,
+15
+]
+},
+"128": {
+"cuisine": "Indian",
+"photo": "indian|b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:708:3",
+"name": "dal|khichdi|lentil",
+"sides": [],
+"want": [
+280,
+14,
+38,
+8
+]
+},
+"129": {
+"cuisine": "Indian",
+"photo": "indian|b/train-00000-of-00002-5de00600cb70f0ee.parquet:0:767:3",
+"name": "dal|lentil",
+"sides": [],
+"want": [
+280,
+14,
+38,
+8
+]
+},
+"130": {
+"cuisine": "Indian",
+"photo": "indian|b/train-00001-of-00002-7cca688335b50fc2.parquet:1:54:11",
+"name": "paneer",
+"sides": [],
+"want": [
+420,
+17,
+16,
+33
+]
+},
+"131": {
+"cuisine": "Indian",
+"photo": "indian|b/test-00000-of-00001-75236f054535aed8.parquet:0:858:14",
+"name": "vada pav",
+"sides": [],
+"want": [
+350,
+9,
+50,
+13
+]
+}
+}

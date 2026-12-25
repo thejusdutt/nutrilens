@@ -814,7 +814,7 @@ try {
     await tab('diary');
     const d = await diary();
     check('a photographed plate logs one entry per dish', all(d).length - before, 2);
-    const burger = all(d).filter((r) => r.name === 'Hamburger' || r.name === 'French fries');
+    const burger = all(d).filter((r) => ['Hamburger', 'French fries', 'Chips'].includes(r.name));
     near('and the entries add up to the plate', burger.reduce((s, r) => s + r.kcal, 0), plate, 1);
   });
 

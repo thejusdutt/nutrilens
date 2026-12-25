@@ -4,14 +4,14 @@ import { eightBits, logit } from './layer.js';
  * Everything on an everyday plate, from one look.
  *
  * Two opinions about the same photo, both small layers over features the recognition
- * model has already computed. One says which of 292 plain foods are there: it learned
+ * model has already computed. One says which of 349 plain foods are there: it learned
  * from food diaries with every item named. The other says how many calories, how much
  * protein, carbohydrate and fat the whole photo holds: it learned from plates weighed on
  * a scale and from photos of daily life looked at one by one. The plate analyzer fits the
  * first to the second.
  *
  * File format (tools/camera/heads.py): `plate.json` holds { inputs, scale, hidden,
- * foods: [{ id, kind }], minProb, second, most, floor, everyday: [4] }. `plate.bin` holds, for d inputs, n foods and h hidden units, float32
+ * foods: [{ id, kind }], minProb, minBeside, second, most, floor, everyday: [4] }. `plate.bin` holds, for d inputs, n foods and h hidden units, float32
  * scale[n], bias[n], scale[h], bias[h], scale[4], bias[4], scale[1], bias[1], then int8
  * weights input→food [n × d], input→hidden [h × d], hidden→the four [4 × h],
  * input→everyday [d].
@@ -55,15 +55,24 @@ export class PlateHead {
    * @returns {{id:string, prob:number}[]}
    */
   list({ foods }) {
+    // One food at the least: someone took a photo of something.
+    return this.#kinds(foods).slice(0, this.most).filter((f, i) => !i || f.prob >= this.minProb);
+  }
+
+  /** What is there besides a dish that has a name of its own. */
+  beside({ foods }) {
+    return this.#kinds(foods, false).filter((f) => f.prob >= this.minBeside).slice(0, this.most);
+  }
+
+  #kinds(foods, both = true) {
     const none = new Map(); // kind → the chance that nothing of the kind is there
     for (const f of foods) { const { kind } = this.byId.get(f.id); none.set(kind, (none.get(kind) ?? 1) * (1 - f.prob)); }
     const first = new Set();
     const list = [];
     for (const f of foods) {
       const { kind } = this.byId.get(f.id);
-      if (!first.has(kind)) { first.add(kind); list.push({ id: f.id, prob: 1 - none.get(kind) }); } else if (f.prob >= this.second) list.push(f);
+      if (!first.has(kind)) { first.add(kind); list.push({ id: f.id, prob: 1 - none.get(kind) }); } else if (both && f.prob >= this.second) list.push(f);
     }
-    // One food at the least: someone took a photo of something.
-    return list.sort((a, b) => b.prob - a.prob).slice(0, this.most).filter((f, i) => !i || f.prob >= this.minProb);
+    return list.sort((a, b) => b.prob - a.prob);
   }
 }

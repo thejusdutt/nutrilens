@@ -15,6 +15,7 @@
  *
  * Usage: node eval/nutrition-e2e.mjs [--headed]   (requires `npm run build`)
  */
+import { loadFoods } from './lib/node-runtime.mjs';
 import puppeteer from 'puppeteer-core';
 import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -26,6 +27,9 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 const headed = process.argv.includes('--headed');
 const db = JSON.parse(readFileSync(join(root, 'app/public/data/nutrition-db.json'), 'utf8'));
+// The camera's plain foods are priced by the record each points at.
+const everyFood = loadFoods();
+const foodOf = (id) => db.foods[id] ?? everyFood.food(id);
 
 // Foods spanning cuisines, densities and macro profiles (incl. near-zero kcal).
 const FOODS = [
@@ -72,7 +76,7 @@ function expectedPlate(items) {
   const acc = {};
   for (const { id, grams } of items) {
     const factor = grams / 100; // same order as forPortion (see expected())
-    for (const [key, per100] of Object.entries(db.foods[id].per100g)) {
+    for (const [key, per100] of Object.entries(foodOf(id).per100g)) {
       if (!db.nutrients[key]) continue;
       acc[key] = (acc[key] ?? 0) + per100 * factor;
     }
@@ -83,7 +87,7 @@ function expectedPlate(items) {
   };
   // Key order follows the first item that introduces each key (engine.aggregate).
   const order = [];
-  for (const { id } of items) for (const k of Object.keys(db.foods[id].per100g)) if (db.nutrients[k] && !order.includes(k)) order.push(k);
+  for (const { id } of items) for (const k of Object.keys(foodOf(id).per100g)) if (db.nutrients[k] && !order.includes(k)) order.push(k);
   return {
     kcal: String(Math.round(acc.kcal ?? 0)),
     macros: MACRO_ORDER.filter((k) => acc[k] != null).map((k) => ({
@@ -313,14 +317,14 @@ try {
   if (items.length < 3) throw new Error(`expected ≥3 plate items, got ${items.length}`);
   for (const it of items) {
     check(`plate item ${it.id} @ ${it.grams} g kcal`, it.kcal,
-      `${Math.round((db.foods[it.id].per100g.kcal ?? 0) * it.grams / 100)} kcal`);
+      `${Math.round((foodOf(it.id).per100g.kcal ?? 0) * it.grams / 100)} kcal`);
   }
   check(`plate total (${items.length} items)`, await readCard(), expectedPlate(items));
   console.log(`B. plate totals: ${items.length} items, per-item kcal + summed macros/micros`);
 
   // ---------------- C. diary arithmetic ----------------
   // Saving a plate writes one diary line per dish, so each stays editable.
-  const perItemKcal = items.map((it) => Math.round((db.foods[it.id].per100g.kcal ?? 0) * it.grams / 100));
+  const perItemKcal = items.map((it) => Math.round((foodOf(it.id).per100g.kcal ?? 0) * it.grams / 100));
   await page.select('#save-slot', 'lunch');
   await clickIn('#btn-save');
   await new Promise((r) => setTimeout(r, 900));

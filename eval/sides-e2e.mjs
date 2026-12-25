@@ -19,10 +19,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 
-/** photo → the side dishes it must gain (ids), or [] for "stays one dish". */
+/** photo → the side dishes it must show, by name, or [] for "stays one dish". */
 const CASES = [
-  ['eval/data/smoke_0_beignets.jpg', 'Beignets', []],
-  ['eval/data/web/burger-fries/3.jpg', 'Hamburger', ['French fries']],
+  ['eval/data/smoke_0_beignets.jpg', 'Beignets', ['Coffee']],
+  ['eval/data/web/burger-fries/3.jpg', 'Hamburger', ['Chips']],
   ['eval/data/user/masala-dosa-original.png', 'Masala dosa', ['Peanut chutney', 'Coconut chutney']],
 ];
 

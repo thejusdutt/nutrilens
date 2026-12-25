@@ -5,7 +5,7 @@
  */
 import { toRawImage, crop, ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
-import { foodsIn, withAmounts, findCompanions, findMissedCompanions, mainFirst, DISH_HOLD, GOES_WITH, PLATE_HOLD } from '@nutrilens/plate-analyzer';
+import { foodsIn, withAmounts, findCompanions, findMissedCompanions, mainFirst, newBeside, DISH_HOLD, GOES_WITH, PLATE_HOLD } from '@nutrilens/plate-analyzer';
 import { askWeight, renderPlate, openAddDish, portionControl } from './plate-ui.js';
 import { bestServing } from './servings.js';
 import { makeEntry } from '@nutrilens/diary';
@@ -326,9 +326,9 @@ async function startAnalysis(blob) {
       selectFood(found[0].id, found[0].grams);
     }
     setSpinner(null);
-    if (state.meal || result.plate) return;
-    // The main dish is on screen now; side dishes join it when found.
-    await addSideDishes(run);
+    if (result.plate || !found.length) return;
+    // The dish is on screen now, with what the first look saw beside it; small bowls join it when found.
+    await addSideDishes(run, found[0].id);
   } catch (err) {
     if (run !== analysisRun) return;
     setSpinner(null);
@@ -344,41 +344,24 @@ async function startAnalysis(blob) {
  * quadrant lines cut in half. The numbers behind both are in
  * packages/plate-analyzer/src/companions.js and eval/results/VISION_BENCH.md.
  */
-async function addSideDishes(run) {
-  const mainId = state.selectedId;
+async function addSideDishes(run, mainId = state.selectedId) {
   if (!GOES_WITH[mainId]) return;
   const status = $('sides-status');
   status.textContent = 'Checking for side dishes…';
   status.hidden = false;
-  const args = {
-    image: state.raw,
-    mainId,
-    classify: recognize,
-    foodById: (id) => engine.food(id),
-  };
-  // The user may have moved on: a new photo, another dish, or saved.
-  const stillHere = () => run === analysisRun && state.selectedId === mainId;
-  let meal = null; // the plate this function built, if any
+  const args = { image: state.raw, mainId, classify: recognize, foodById };
+  // The user may have moved on: a new photo, another dish or food, or saved.
+  let { meal } = state;
+  let shown = meal?.items.length;
+  const stillHere = () => run === analysisRun && (meal ? state.meal === meal && meal.items.length === shown && meal.items[0].id === mainId : !state.meal && state.selectedId === mainId);
   const add = (found) => {
-    if (!found.length) return;
-    const sides = found.map((c) => ({
-      id: c.id, grams: c.grams, prob: c.prob,
-      candidates: [{ id: c.id, name: engine.food(c.id).name, prob: c.prob }],
-    }));
-    if (!meal) {
-      if (state.meal) return; // the user added something themselves
-      meal = {
-        hold: DISH_HOLD,
-        items: [{
-          id: mainId, grams: state.grams, prob: state.candidates[0]?.prob ?? 1,
-          candidates: state.candidates.slice(0, 5),
-        }, ...sides],
-      };
-      state.meal = meal;
-    } else {
-      if (state.meal !== meal) return; // cleared or replaced since the first pass
-      meal.items.push(...sides);
-    }
+    const news = newBeside(meal?.items ?? [{ id: mainId }], found, foodById);
+    if (!news.length) return;
+    if (!meal) meal = { items: [theDish(state.candidates[0]?.prob ?? 1)] };
+    meal.items.push(...news.map((c) => ({ ...c, candidates: [{ id: c.id, name: foodById(c.id).name, prob: c.prob }] })));
+    shown = meal.items.length;
+    state.meal = meal;
+    refit(meal);
     showMealCard();
   };
   try {
@@ -470,7 +453,11 @@ async function learnOwnPortions() {
 const ownPortion = (id) => own.get(id) ?? null;
 
 /** How much of one food there is, judged from what is usual and what the photo looks like. */
-const sizeOf = (id) => withAmounts([{ id }], state.seen, foodById, { own: ownPortion, hold: foodById(id)?.kind === 'plate' ? PLATE_HOLD : DISH_HOLD })[0].grams;
+const sizeOf = (id) => withAmounts([{ id }], state.seen, foodById, { own: ownPortion, hold: holdFor([{ id }]) })[0].grams;
+
+const holdFor = (items) => (items.length > 1 || foodById(items[0]?.id)?.kind === 'plate' ? PLATE_HOLD : DISH_HOLD);
+/** The single dish on screen, as the first item of a plate. */
+const theDish = (prob = 1) => ({ id: state.selectedId, grams: state.grams, set: state.portionSet, prob, candidates: state.candidates.slice(0, 5) });
 
 /** Drinks are not on the plate, so not on the scale. */
 const isDrink = (id) => { const f = foodById(id); return f?.kind === 'plate' && /^1 (glass|cup|can)$/.test(f.portions?.[0]?.[0] ?? ''); };
@@ -485,15 +472,13 @@ function refit(meal) {
   const { weight } = meal;
   const all = meal.items;
   const some = weight ? all.filter((it) => !isDrink(it.id)) : all;
-  const fitted = withAmounts(some, weight && some.length < all.length ? null : state.seen, foodById, { own: ownPortion, hold: meal.hold ?? PLATE_HOLD, weight });
+  const fitted = withAmounts(some, weight && some.length < all.length ? null : state.seen, foodById, { own: ownPortion, hold: holdFor(some), weight });
   some.forEach((it, i) => { it.grams = fitted[i].grams; });
 }
 
 /** Put a food on the plate, which until now may have been a single dish. */
 function addToPlate(item) {
-  if (!state.meal) {
-    state.meal = { hold: DISH_HOLD, items: state.selectedId ? [{ id: state.selectedId, grams: state.grams, set: state.portionSet, prob: 1, candidates: state.candidates.slice(0, 5) }] : [] };
-  }
+  state.meal ??= { items: state.selectedId ? [theDish()] : [] };
   state.meal.items.push(item);
   refit(state.meal);
   showMealCard();

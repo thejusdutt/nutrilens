@@ -18,9 +18,9 @@ of the weights were trained further for food. It looks at the centre square of a
 
 The heads are small layers in `app/public/data`, stored in 8 bits (0.95 MB together):
 
-- **Dish head** (`dishes.bin`): one layer, 559 dishes. Foods it had no photos of are left to
+- **Dish head** (`dishes.bin`): one layer, 563 dishes. Foods it had no photos of are left to
   the zero-shot head by a small learned gate.
-- **Plate head** (`plate.bin`): 292 plain foods, each there or not; calories, protein,
+- **Plate head** (`plate.bin`): 349 plain foods, each there or not; calories, protein,
   carbohydrate and fat of the whole photo; and whether this is one dish or a plate of things.
 
 Large layers of the model are stored in 8 bits and small ones in 16, and everything is
@@ -30,10 +30,15 @@ to noise.
 
 ## From a look to a list
 
-1. Is it one dish or a plate of plain things? The plate head decides.
-2. **One dish**: its usual serving, moved part of the way to what the photo looks like. If
-   it is a dish that comes with sides (idli, a burger), only those are looked for, in parts
-   of the photo (`packages/plate-analyzer/src/companions.js`).
+1. Is it one dish or a plate of plain things? The plate head decides, unless the dish head and
+   the name alone agree on a dish: the plain foods were learned mostly in Europe, where a dosa
+   is a crêpe. And a list whose calories cannot be what the plate looks like gives way to a dish
+   that can.
+2. **One dish**: its usual serving, moved part of the way to what the photo looks like. With
+   it goes what the plate head sees beside it, if people serve that beside such a dish
+   (`packages/plate-analyzer/src/beside.js`), and the small bowls a dish is known to come with
+   are looked for in parts of the photo (`companions.js`). All of it together is then fitted
+   as in 3.
 3. **A plate**: every food it is sure enough of, in the amounts people usually eat. Then all
    the amounts are changed together, as little as possible, until the foods add up to about
    the calories and macros the whole photo looks like
@@ -71,6 +76,13 @@ looked at one by one, by Claude, and written down as foods and grams
 one part of the training data that is. With them, the error on people left out of training
 fell from 51% to 36%.
 
+The same was done for 654 photos of dishes from many cuisines (`tools/camera/world-seen.txt`): the
+helping, and what lies beside the dish. Until then dishes came out 27% too low. The usual serving
+of all 616 dishes was judged again one by one (`tools/data/servings.tsv`), and eight estimates in
+the dish library that had left out the broth or the like were corrected
+(`tools/data/library-fixes.json`). Four dishes that had no photos got some: plain dosa, dal, vada
+pav and malai kofta. They are rows added to the finished head, so the 13 MB file did not change.
+
 ## Licences
 
 Before any commercial use, these need a second look or a replacement:
@@ -83,5 +95,7 @@ Before any commercial use, these need a second look or a replacement:
 | Food Portion Benchmark | CC BY-NC 4.0 |
 | FoodNExTDB (AI4Food, a copy on Hugging Face) | MIT stated on the copy |
 | Nutrition5k, Indian dishes | CC BY 4.0 |
+| Indian foods in 15 classes (bharat-raghunathan/indian-foods-dataset) | CC0 |
+| Indian cuisine photos (Dashyash/indian_cuisine_dataset), a hundred of them looked at | none stated |
 
 No photo ships with the app. The code in this repository is MIT; the model file is not.

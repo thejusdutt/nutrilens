@@ -2,7 +2,7 @@
  * The photo pipeline, exactly as the app runs it, in one place: every harness
  * scores the same code.
  */
-import { foodsIn, findCompanions, findMissedCompanions } from '@nutrilens/plate-analyzer';
+import { foodsIn, findCompanions, findMissedCompanions, newBeside, withAmounts } from '@nutrilens/plate-analyzer';
 import { createRecognizer, loadFoods } from './node-runtime.mjs';
 
 /** Load the models once and return an `analyse(image)` bound to them. */
@@ -20,7 +20,8 @@ export async function createPipeline(recognizerOpts = {}) {
     if (!result.plate && items.length && companions) {
       const args = { image, mainId: items[0].id, classify: (img) => recognizer.recognize(img), foodById };
       const found = await findCompanions(args);
-      items.push(...found, ...await findMissedCompanions({ ...args, found }));
+      const news = newBeside(items, [...found, ...await findMissedCompanions({ ...args, found })], foodById);
+      if (news.length) return { items: withAmounts([...items, ...news], result.seen, foodById), result, engine };
     }
     return { items, result, engine };
   }

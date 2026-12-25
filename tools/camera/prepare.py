@@ -8,7 +8,7 @@ Views: the centre square the app uses, and for training photos a random crop, of
 mirrored and a little lighter or darker. "crop" views are close-ups like the ones the
 app takes of side bowls, with what the earlier, larger model saw in them.
 
-Usage: python prepare.py <workdir> [--only daily]     after fetch.py and features.py (twice: plain, --everyday; then --more)
+Usage: python prepare.py <workdir> [--only daily|indian]     after fetch.py and features.py (twice: plain, --everyday; then --more)
 """
 import glob, io, os, random, sys, time
 os.environ['OMP_NUM_THREADS'] = '1'
@@ -50,9 +50,20 @@ def daily():
     return [('daily', f, None, 0, os.path.basename(f), 2) for f in sorted(glob.glob(os.path.join(W, 'daily/*.jpg')))]
 
 
+def indian():
+    """Two sets of Indian dishes: `a` without labels, `b` with fifteen."""
+    J = []
+    for f in sorted(glob.glob(os.path.join(W, 'ind/*/*.parquet'))):
+        p = pq.ParquetFile(f); at = '/'.join(f.split('/')[-2:]); named = 'label' in p.schema_arrow.names
+        for g in range(p.num_row_groups):
+            names = p.read_row_group(g, columns=['label']).column('label').to_pylist() if named else [''] * p.metadata.row_group(g).num_rows
+            J += [('indian', f, g, k, f'{at}:{g}:{k}:{n}', 2) for k, n in enumerate(names)]
+    return J
+
+
 def jobs():
     """(kind, file, row group, row, label, views) for every photo."""
-    J = daily()
+    J = daily() + indian()
     dishes = [i.split('\t') for f in sorted(glob.glob(os.path.join(W, 'feats/*.npz'))) for i in np.load(f)['i']]
     for l, split, at in dishes:
         b, g, k = at.rsplit(':', 2); J.append(('dish', find(b), None if g == 'None' else int(g), int(k), '\t'.join((l, split, at)), 1 if split == 'test' else 2))
@@ -111,10 +122,10 @@ def work(k, J, name=''):
 
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); cut(); only = '--only' in sys.argv; J = daily() if only else jobs(); print(len(J), 'photos', sum(j[5] for j in J), 'views', flush=True)
+    os.makedirs(OUT, exist_ok=True); cut(); only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else ''; J = {'daily': daily, 'indian': indian, '': jobs}[only](); print(len(J), 'photos', sum(j[5] for j in J), 'views', flush=True)
     shares = [[] for _ in range(WORKERS)]
     for i in range(0, len(J), 400):
         min(shares, key=len).extend(J[i:i + 400])
-    procs = [Process(target=work, args=(k, s, 'daily' if only else '')) for k, s in enumerate(shares)]
+    procs = [Process(target=work, args=(k, s, only)) for k, s in enumerate(shares)]
     for p in procs: p.start()
     for p in procs: p.join()

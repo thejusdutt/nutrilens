@@ -52,6 +52,7 @@ their licences allow: [MODELS.md](MODELS.md#licences).
 | Food500Cap (ISIA Food-500) | world dishes | 25,000 |
 | Vietnamese, Indian, Malaysian dishes; Food-101 validation split | dishes | 53,000 |
 | fruit, vegetables, everyday foods | dishes | 4,500 |
+| Two sets of Indian food (15 labelled classes, CC0; 15,000 without labels, of which about 100 were looked at) | dosa, dal, vada pav, kofta, chutneys | 4,900 |
 | Food Recognition 2022 (MyFoodRepo, a Swiss food diary) | the plain foods on a plate | 42,000 |
 | FoodNExTDB (AI4Food), labelled by nutritionists | the same, in Spain | 9,000 |
 | Nutrition5k, Flavoria, Food Portion Benchmark | weight, calories, macros from a scale | 24,000 |
@@ -68,6 +69,7 @@ Never trained on, near copies removed:
 - 113 photos drawn at random from FoodNExTDB, in two halves, with calories and macros
   estimated by eye (`eval/daily-truth.json`). The photos the same person took just before
   and after are kept out of training too, and 22 people altogether;
+- 124 dishes from many cuisines (`eval/world-truth.json`), estimated by eye;
 - 85 photographed plates from 13 cuisines, most of them Wikimedia Commons photos listed with
   their licences in `eval/web-sources.json` and fetched by `node eval/fetch-web-set.mjs`.
 

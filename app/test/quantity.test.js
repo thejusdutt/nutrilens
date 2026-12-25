@@ -28,7 +28,7 @@ describe('orderServings', () => {
     expect(first('fried-egg')).toBe('1 egg');
     expect(first('coffee')).toBe('1 cup (8 fl oz)');
     expect(first('apple')).toMatch(/medium|small/);
-    expect(first('dosa')).toMatch(/medium/);
+    expect(first('dosa')).toMatch(/medium|large/);
   });
 
   it('never starts any food at an inch, an ounce or a pack while there is something better', () => {

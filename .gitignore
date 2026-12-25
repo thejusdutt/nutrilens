@@ -25,6 +25,8 @@ tools/data/*
 !tools/data/recipe-controls.txt
 !tools/data/extra-dishes.txt
 !tools/data/dish-classes.json
+!tools/data/servings.tsv
+!tools/data/library-fixes.json
 eval/data/
 eval/results/*.jsonl
 eval/results/raw/

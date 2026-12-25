@@ -15,8 +15,8 @@ feature-by-feature table, with the test behind each row, is
 One model of **13 MB**, downloaded once with the first photo. After that a photo is read in
 0.2 to 0.5 seconds (Chrome on a laptop; no phone has been timed). It does three things in one look:
 
-- **names dishes**: 559 learned from photos, about 80 more from their name alone
-- **lists the plain things on an everyday plate**: 292 of them, toast and half a banana included
+- **names dishes**: 563 learned from photos, about 75 more from their name alone
+- **lists the plain things on an everyday plate**: 349 of them, toast, half a banana and coconut chutney included; next to a dish it lists what lies beside it
 - **judges how much there is**: calories, protein, carbohydrate and fat of the whole photo,
   to which the amounts of the listed foods are then fitted
 
@@ -24,22 +24,26 @@ How right is it? Measured on photos kept out of training:
 
 | | the 85 MB camera before it | this one |
 |---|---|---|
-| 57 photos of what people ate, scored once, against a careful look: calories off by | 49% | **27%** |
-| the same: protein, carbohydrate, fat | 56%, 59%, 71% | **39%, 37%, 38%** |
-| the same: within 25% or 50 kcal | 26 of 57 | **39 of 57** |
-| 150 canteen plates weighed on a scale: calories off by | 58% | **33%** |
-| Naming one dish out of 559 (9,017 photos), first guess / first five | **78%** / 94% | 73% / 91% |
+| 57 photos of what people ate, against a careful look: calories off by | 49% | **27%** |
+| the same: protein, carbohydrate, fat | 56%, 59%, 71% | **40%, 35%, 40%** |
+| the same: within 25% or 50 kcal | 26 of 57 | **40 of 57** |
+| 150 canteen plates weighed on a scale: calories off by | 58% | **26%** |
+| Naming one dish out of 563 (9,017 photos), first guess / first five | **78%** / 94% | 72% / 91% |
+
+And 124 dishes from Indian, Malaysian, Vietnamese and many other kitchens, against a careful look at each
+([WORLD_PHOTOS.md](eval/results/WORLD_PHOTOS.md)): 77% named right (Indian 97%), calories off by 20%, 89 of 124
+within 25% or 50 kcal. That test flatters a little, because the camera learned portions from looks by the same eye.
 
 **One photo gives an estimate, not a measurement.** It finds what is on the plate well and
 how much of it only roughly. Misses above and below cancel out: added up over as many photos as
-people take in a day, calories in that test are about 11% off, and in a week about 5%.
+people take in a day, calories in that test come close to right: all 57 together are less than 1% off.
 
 To come closer (on the weighed plates made of foods the app has records for):
 
 | | calories off by | vitamins and minerals |
 |---|---|---|
-| the photo alone | 31% | 45% |
-| + put wrong names right (one tap each) | 26% | 51% |
+| the photo alone | 26% | 42% |
+| + put wrong names right (one tap each) | 26% | 50% |
 | + "I weighed it": one number for the whole plate | **17%** | **18%** |
 | every food weighed | **9%** | the reference itself |
 

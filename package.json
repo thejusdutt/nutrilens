@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "fetch-assets": "bash tools/fetch-assets.sh",
-    "build:db": "node tools/build-nutrition-db.mjs",
+    "build:db": "node tools/build-nutrition-db.mjs && node tools/apply-servings.mjs",
     "build:plate-foods": "node tools/build-plate-foods.mjs",
     "build:usda": "node tools/build-usda-foods.mjs",
     "build:micros": "node tools/build-library-micros.mjs && node tools/build-library-micros.mjs --score",
@@ -34,7 +34,7 @@
     "verify:nutrition": "node tools/verify-nutrition-claude.mjs",
     "adjudicate:nutrition": "node tools/adjudicate-claude.mjs",
     "build:catalogue": "node tools/build-food-catalogue.mjs",
-    "build:library": "node tools/compute-food-library.mjs",
+    "build:library": "node tools/compute-food-library.mjs && node tools/apply-servings.mjs",
     "test:stability": "node eval/stability.mjs",
     "test:mobile": "node eval/mobile-e2e.mjs",
     "test:file": "node eval/diary-file-e2e.mjs",

@@ -47,6 +47,14 @@ jobs += [('ethz/food101', p) for p in files('ethz/food101') if 'validation' in p
 with ThreadPoolExecutor(6) as pool:
     list(pool.map(get, jobs))
 
+# --- Indian food, for `prepare.py`: `a` has no labels (no licence stated), `b` fifteen (CC0) ---
+for name, ds in dict(a='Dashyash/indian_cuisine_dataset', b='bharat-raghunathan/indian-foods-dataset').items():
+    folder = os.path.join(sys.argv[1], 'ind', name); os.makedirs(folder, exist_ok=True)
+    for path in files(ds):
+        out = os.path.join(folder, os.path.basename(path))
+        if not os.path.exists(out):
+            r = requests.get(f'{HF}/datasets/{ds}/resolve/main/{path}', timeout=600); r.raise_for_status(); open(out, 'wb').write(r.content)
+
 # --- everyday foods, for `features.py --everyday` ---------------------------------
 OUT2, PLATES = os.path.join(sys.argv[1], 'ds2'), os.path.join(sys.argv[1], 'n5k')
 os.makedirs(OUT2, exist_ok=True); os.makedirs(PLATES, exist_ok=True)

@@ -79,7 +79,7 @@ number is the 85 MB camera this one replaced, the second is the camera that ship
 | photos | n | calories off by | protein | carbohydrate | fat | within 25% or 50 kcal | all photos added up |
 |---|---|---|---|---|---|---|---|
 ${line('Open half, looked at while the camera was made', before.photos, sum(open))}
-${line('**Sealed half, scored once at the end**', before.sealed, sum(sealed))}
+${line('**Sealed half, nothing tuned on it**', before.sealed, sum(sealed))}
 ${line('of which: people in no training photo', before.strangers, sum(strangers))}
 
 "Off by" is the mean distance divided by the mean truth, so a 400 kcal meal counts for more than

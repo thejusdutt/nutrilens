@@ -4,7 +4,7 @@ import { FoodRecognizer, PlateHead } from '../src/index.js';
 /** Two inputs; three foods; one hidden unit that carries the calories. */
 function head(over = {}) {
   const meta = {
-    inputs: 2, scale: 1, hidden: 1, minProb: 0.3, second: 0.5, most: 6, floor: 1, everyday: [-1, 1, 0, 0],
+    inputs: 2, scale: 1, hidden: 1, minProb: 0.3, minBeside: 0.4, second: 0.5, most: 6, floor: 1, everyday: [-1, 1, 0, 0],
     foods: [{ id: 'toast', kind: 0, grams: 30, per100g: [290, 9, 53, 4] }, { id: 'water', kind: 1, grams: 250, per100g: [0, 0, 0, 0] }, { id: 'ham', kind: 2, grams: 40, per100g: [110, 18, 2, 4] }], ...over,
   };
   // scale and bias: foods, hidden, the four, everyday
@@ -70,7 +70,14 @@ describe('a photo of plain things', () => {
     const r = await recognizer(0.6, 0.2).recognize({}, { whole: true });
     expect(r.plate).toBeNull();
     expect(r.top[0].id).toBe('kaya-toast');
+    expect(r.beside.map((f) => f.id)).toEqual(['toast', 'water']); // what lies beside it
     expect(r.seen[0]).toBe(88);
+  });
+
+  it('does not overrule a dish that both other heads recognise', async () => {
+    // A dosa, to a list of foods learned in Europe, is a crêpe.
+    expect((await recognizer(0.95, 0.76).recognize({}, { whole: true })).plate).toBeNull();
+    expect((await recognizer(0.95, 0.95).recognize({}, { whole: true })).plate).not.toBeNull();
   });
 
   it('is only asked about whole photos', async () => {
