@@ -12,11 +12,11 @@ feature-by-feature table, with the test behind each row, is
 
 ## The camera
 
-One model of **13 MB**, downloaded once with the first photo. A photo is read in a second
-or two. It does three things in one look:
+One model of **13 MB**, downloaded once with the first photo. After that a photo is read in
+0.2 to 0.5 seconds (Chrome on a laptop; no phone has been timed). It does three things in one look:
 
 - **names dishes**: 559 learned from photos, about 80 more from their name alone
-- **lists the plain things on an everyday plate**: 291 of them, toast and half a banana included
+- **lists the plain things on an everyday plate**: 292 of them, toast and half a banana included
 - **judges how much there is**: calories, protein, carbohydrate and fat of the whole photo,
   to which the amounts of the listed foods are then fitted
 
@@ -24,22 +24,30 @@ How right is it? Measured on photos kept out of training:
 
 | | the 85 MB camera before it | this one |
 |---|---|---|
-| Photos people took of what they ate (56), against a careful look: calories off by | 51% | **32%** |
-| the same: protein, carbohydrate, fat | 64%, 54%, 70% | **36%, 42%, 41%** |
-| the same: within 25% or 50 kcal | 21 of 56 | **33 of 56** |
+| 57 photos of what people ate, scored once, against a careful look: calories off by | 49% | **27%** |
+| the same: protein, carbohydrate, fat | 56%, 59%, 71% | **39%, 37%, 38%** |
+| the same: within 25% or 50 kcal | 26 of 57 | **39 of 57** |
+| 150 canteen plates weighed on a scale: calories off by | 58% | **33%** |
 | Naming one dish out of 559 (9,017 photos), first guess / first five | **78%** / 94% | 73% / 91% |
-| Naming a single everyday food (2,394) | not measured | **89%** / 98% in three |
 
-These photos were looked at while the camera was made; a second set is sealed for the final test.
+**One photo gives an estimate, not a measurement.** It finds what is on the plate well and
+how much of it only roughly. Misses above and below cancel out: added up over as many photos as
+people take in a day, calories in that test are about 11% off, and in a week about 5%.
 
-The honest summary: **it finds what is on the plate well and how much of it only roughly.**
-A photo has no ruler in it. The amounts are a starting point that one tap corrects; for
-numbers to rely on, weigh the food. Side dishes the photo hides, oil above all, are
-guesses. More in [DAILY_PHOTOS.md](eval/results/DAILY_PHOTOS.md),
-[PLATE_HEAD.md](eval/results/PLATE_HEAD.md), [DISH_HEAD.md](eval/results/DISH_HEAD.md),
-[WEIGHED_PLATES.md](eval/results/WEIGHED_PLATES.md) and
-[VISION_BENCH.md](eval/results/VISION_BENCH.md); how it was made in
-[docs/MODELS.md](docs/MODELS.md).
+To come closer (on the weighed plates made of foods the app has records for):
+
+| | calories off by | vitamins and minerals |
+|---|---|---|
+| the photo alone | 31% | 45% |
+| + put wrong names right (one tap each) | 26% | 51% |
+| + "I weighed it": one number for the whole plate | **17%** | **18%** |
+| every food weighed | **9%** | the reference itself |
+
+The last line is not zero because the same food differs from kitchen to kitchen. The app also learns: once you have logged a
+food twice, it starts from the amount you usually have. More in
+[DAILY_PHOTOS.md](eval/results/DAILY_PHOTOS.md), [WEIGHED_PLATES.md](eval/results/WEIGHED_PLATES.md),
+[PLATE_HEAD.md](eval/results/PLATE_HEAD.md) and [DISH_HEAD.md](eval/results/DISH_HEAD.md); how it
+was made in [docs/MODELS.md](docs/MODELS.md).
 
 ## What else is in it
 
@@ -149,7 +157,7 @@ docs/                  architecture, models, datasets, testing, design, research
 ## Tests
 
 ```bash
-npm test                       # 352 unit tests, every shipped USDA value traced to its source
+npm test                       # 354 unit tests, every shipped USDA value traced to its source
 npm run test:tracker           # every diary flow end to end
 npm run test:parity            # MyFitnessPal parity, feature by feature
 npm run test:nutrition-ui      # the numbers on screen against an independent calculation

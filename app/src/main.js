@@ -5,8 +5,8 @@
  */
 import { toRawImage, crop, ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
-import { foodsIn, findCompanions, findMissedCompanions, mainFirst, GOES_WITH } from '@nutrilens/plate-analyzer';
-import { renderPlate, openAddDish, portionControl } from './plate-ui.js';
+import { foodsIn, withAmounts, findCompanions, findMissedCompanions, mainFirst, DISH_HOLD, GOES_WITH, PLATE_HOLD } from '@nutrilens/plate-analyzer';
+import { askWeight, renderPlate, openAddDish, portionControl } from './plate-ui.js';
 import { bestServing } from './servings.js';
 import { makeEntry } from '@nutrilens/diary';
 import { saveMeal, deleteMeals, listMeals, dateKey, exportBackup, restoreBackup } from './db.js';
@@ -313,11 +313,12 @@ async function startAnalysis(blob) {
     setSpinner('Getting ready…');
     await Promise.all([ensureWorker(), allFoodsReady]);
     setSpinner('Identifying food…');
-    const result = await recognize(state.raw, true);
+    const [result] = await Promise.all([recognize(state.raw, true), learnOwnPortions()]);
     if (run !== analysisRun) return;
+    state.seen = result.seen;
     $('nonfood-warning').hidden = result.isFood;
     state.candidates = mainFirst(result.top.filter((t) => foodById(t.id)));
-    const found = foodsIn(result, foodById);
+    const found = foodsIn(result, foodById, ownPortion);
     if (found.length > 1) {
       state.meal = { items: found.map((t) => ({ ...t, candidates: state.candidates.slice(0, 5) })) };
       showMealCard();
@@ -367,6 +368,7 @@ async function addSideDishes(run) {
     if (!meal) {
       if (state.meal) return; // the user added something themselves
       meal = {
+        hold: DISH_HOLD,
         items: [{
           id: mainId, grams: state.grams, prob: state.candidates[0]?.prob ?? 1,
           candidates: state.candidates.slice(0, 5),
@@ -411,7 +413,7 @@ function resetResultUI() {
   $('search-results').hidden = true;
   $('search-input').value = '';
   $('meal-card').hidden = true;
-  $('btn-add-dish').hidden = true;
+  $('plate-actions').hidden = true;
   $('correction').hidden = false;
   $('btn-save').disabled = false;
   $('photo-hint').hidden = false;
@@ -444,7 +446,7 @@ async function chooseMain(id) {
   await addSideDishes(run);
 }
 
-function selectFood(id, grams = usualGrams(id)) {
+function selectFood(id, grams = sizeOf(id)) {
   state.selectedId = id;
   state.grams = grams;
   state.portionSet = false;
@@ -453,15 +455,47 @@ function selectFood(id, grams = usualGrams(id)) {
   renderNutritionCard();
 }
 
-/** An ordinary amount of a food. One photo has no ruler in it, so this is where every portion starts. */
-const usualGrams = (id) => foodById(id)?.prior?.servingG ?? 250;
+/** What this person has had of each food lately: a better guess than what people have in general. */
+const own = new Map();
+async function learnOwnPortions() {
+  const lately = new Map();
+  for (const e of await listMeals(500).catch(() => [])) { // newest first
+    const grams = (e.servingGrams ?? 0) * (e.servings ?? 1);
+    const list = lately.get(e.foodId) ?? [];
+    if (e.foodId && grams > 0 && list.length < 5) lately.set(e.foodId, [...list, grams]);
+  }
+  own.clear();
+  for (const [id, list] of lately) if (list.length > 1) own.set(id, list.sort((a, b) => a - b)[Math.floor(list.length / 2)]);
+}
+const ownPortion = (id) => own.get(id) ?? null;
+
+/** How much of one food there is, judged from what is usual and what the photo looks like. */
+const sizeOf = (id) => withAmounts([{ id }], state.seen, foodById, { own: ownPortion, hold: foodById(id)?.kind === 'plate' ? PLATE_HOLD : DISH_HOLD })[0].grams;
+
+/** Drinks are not on the plate, so not on the scale. */
+const isDrink = (id) => { const f = foodById(id); return f?.kind === 'plate' && /^1 (glass|cup|can)$/.test(f.portions?.[0]?.[0] ?? ''); };
+
+/**
+ * The foods changed, or their weight is known: judge the amounts again, all together. What
+ * the person has set stays. On canteen plates, right names alone bring calories from 31% off
+ * to 26%, and the weight of the plate brings vitamins and minerals from 45% to 17%
+ * (eval/results/WEIGHED_PLATES.md).
+ */
+function refit(meal) {
+  const { weight } = meal;
+  const all = meal.items;
+  const some = weight ? all.filter((it) => !isDrink(it.id)) : all;
+  const fitted = withAmounts(some, weight && some.length < all.length ? null : state.seen, foodById, { own: ownPortion, hold: meal.hold ?? PLATE_HOLD, weight });
+  some.forEach((it, i) => { it.grams = fitted[i].grams; });
+}
 
 /** Put a food on the plate, which until now may have been a single dish. */
 function addToPlate(item) {
   if (!state.meal) {
-    state.meal = { items: state.selectedId ? [{ id: state.selectedId, grams: state.grams, prob: 1, candidates: state.candidates.slice(0, 5) }] : [] };
+    state.meal = { hold: DISH_HOLD, items: state.selectedId ? [{ id: state.selectedId, grams: state.grams, set: state.portionSet, prob: 1, candidates: state.candidates.slice(0, 5) }] : [] };
   }
   state.meal.items.push(item);
+  refit(state.meal);
   showMealCard();
 }
 
@@ -481,7 +515,7 @@ $('photo-canvas').addEventListener('click', async (e) => {
     const here = new Set(state.meal ? state.meal.items.map((it) => it.id) : [state.selectedId]);
     const news = top.find((t) => !here.has(t.id));
     if (!news || (here.has(top[0]?.id) && news.prob < 0.3)) { toast(top[0] ? `${foodById(top[0].id).name} is on the list already` : 'Nothing new there'); return; }
-    addToPlate({ id: news.id, grams: usualGrams(news.id), prob: news.prob, candidates: top.slice(0, 5) });
+    addToPlate({ id: news.id, prob: news.prob, candidates: top.slice(0, 5) });
   } catch (err) {
     console.error(err);
     showError(`Could not read that spot: ${err.message}`);
@@ -504,7 +538,7 @@ $('search-input').addEventListener('input', async (e) => {
       $('search-input').value = '';
       $('nonfood-warning').hidden = true;
       if (state.meal) {
-        addToPlate({ id: h.id, grams: usualGrams(h.id), prob: 1, candidates: [] });
+        addToPlate({ id: h.id, prob: 1, candidates: [] });
         return;
       }
       state.candidates = [{ id: h.id, name: h.name, prob: 1 }, ...state.candidates.filter((c) => c.id !== h.id)];
@@ -519,7 +553,7 @@ $('search-input').addEventListener('input', async (e) => {
 function renderPortion() {
   const card = $('portion-card');
   card.hidden = false;
-  $('btn-add-dish').hidden = false;
+  $('plate-actions').hidden = false;
   const kcal = (foodById(state.selectedId)?.per100g?.kcal ?? 0) * state.grams / 100;
   // Amounts people eat of one dish run from about half the usual to twice it.
   $('portion-note').textContent = state.portionSet ? ''
@@ -561,7 +595,25 @@ function renderNutritionCard() {
 // ---------------------------------------------------------------------------
 // Several foods
 // ---------------------------------------------------------------------------
-$('btn-add-dish').onclick = () => openAddDish((id) => addToPlate({ id, grams: usualGrams(id), prob: 1, candidates: [] }));
+$('btn-add-dish').onclick = () => openAddDish((id) => addToPlate({ id, prob: 1, candidates: [] }));
+$('btn-weigh').onclick = () => askWeight({
+  title: 'What does it weigh?',
+  hint: state.meal ? 'All the food together, without plate and drinks. It is divided over the foods in the list, so first put their names right.' : 'The food alone, without the plate.',
+  grams: state.meal ? state.meal.weight : state.grams,
+  onSet: (grams) => {
+    if (state.meal) {
+      state.meal.weight = grams;
+      state.meal.items.forEach((it) => { it.set = false; });
+      refit(state.meal);
+      renderMeal();
+    } else {
+      state.grams = grams;
+      state.portionSet = true;
+      renderPortion();
+      renderNutritionCard();
+    }
+  },
+});
 
 /** Swap the single-dish view for the plate card showing state.meal. */
 function showMealCard() {
@@ -577,14 +629,12 @@ function showMealCard() {
 function renderMeal() {
   const meal = state.meal;
   $('meal-card').hidden = false;
-  $('btn-add-dish').hidden = false;
-  $('meal-count').textContent = `${meal.items.length} dish${meal.items.length > 1 ? 'es' : ''}`;
+  $('plate-actions').hidden = false;
   renderPlate($('meal-items'), meal, {
-    onChanged: ({ rerender = false } = {}) => {
+    onChanged: ({ refit: again = false } = {}) => {
       if (!meal.items.length) { resetResultUI(); return; }
-      if (rerender) renderMeal(); else renderMealNutrition();
+      if (again) { refit(meal); renderMeal(); } else { meal.weight = null; renderMealNutrition(); }
     },
-    usualGrams,
   });
   renderMealNutrition();
 }
@@ -600,7 +650,8 @@ function renderMealNutrition() {
   $('plate-kcal').textContent = fmt.kcal(v('kcal'));
   $('save-kcal').textContent = fmt.energy(v('kcal'));
   document.querySelector('.plate-kcal-unit').textContent = EU();
-  $('meal-count').textContent = `${meal.items.length} dish${meal.items.length > 1 ? 'es' : ''}`;
+  $('meal-count').textContent = `${meal.items.length} food${meal.items.length > 1 ? 's' : ''}`;
+  $('meal-basis').textContent = meal.weight ? `, ${meal.weight} g on the scale divided over them.` : ', amounts judged from one photo. Set what you had.';
   const macros = [['Protein', 'protein'], ['Carbs', 'carbs'], ['Fat', 'fat']];
   fill($('plate-macros'), macros.map(([label, key]) => el('span.plate-macro', { style: `--macro: ${MACRO_COLORS[key]}` },
     el('b', null, `${fmt.g(v(key))} g`), el('span', null, label))));

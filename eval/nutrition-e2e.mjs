@@ -294,6 +294,16 @@ try {
   // Add two known foods, then set every item's grams to an awkward value.
   for (const id of ['plain-rice', 'dal']) await addDish(id);
   const rowCount = await page.evaluate(() => document.querySelectorAll('.dish').length);
+  // The weight of the whole plate is divided over the foods, to the gram.
+  await clickIn('#btn-weigh');
+  await page.waitForSelector('.grams-input');
+  await page.evaluate(() => {
+    document.querySelector('.grams-input').value = '640';
+    [...document.querySelectorAll('.sheet button')].find((b) => b.textContent.includes('Use this weight')).click();
+  });
+  await new Promise((r) => setTimeout(r, 300));
+  const shared = await page.evaluate(() => [...document.querySelectorAll('.dish')].map((d) => Number(d.dataset.grams)));
+  check('the weighed plate adds up', Math.abs(shared.reduce((a, b) => a + b, 0) - 640) <= shared.length, true);
   for (let i = 0; i < rowCount; i++) await setDishGrams(i, 35 + i * 47); // 35, 82, 129, …
   const items = await page.evaluate(() => [...document.querySelectorAll('.dish')].map((row) => ({
     id: row.dataset.id,

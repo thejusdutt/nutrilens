@@ -23,8 +23,8 @@ const kcalOf = (id, grams) => Math.round(((foodById(id)?.per100g?.kcal ?? 0) * g
  * @param {HTMLElement} host
  * @param {{items:object[]}} plate
  * @param {Object} hooks
- * @param {() => void} hooks.onChanged        totals/overlay need redrawing
- * @param {(id:string) => number} hooks.usualGrams  grams for a newly-named dish
+ * @param {(change?:{refit?:boolean}) => void} hooks.onChanged  an amount changed; or, with
+ *   `refit`, which foods there are, so the amounts of the others may change too
  */
 export function renderPlate(host, plate, hooks) {
   fill(host, plate.items.map((it, i) => dishRow(it, i, plate, hooks)));
@@ -38,6 +38,7 @@ function dishRow(it, i, plate, hooks) {
   const kcalEl = el('span.dish-kcal', null, `${fmt.energy(kcalOf(it.id, it.grams))}`);
   let row;
   const refresh = () => {
+    it.set = true;
     kcalEl.textContent = `${fmt.energy(kcalOf(it.id, it.grams))}`;
     // Mirror the weight onto the row so the DOM never disagrees with the
     // state behind it — the plate is the one screen where a stale number is
@@ -50,8 +51,8 @@ function dishRow(it, i, plate, hooks) {
     onPick: (id) => {
       it.id = id;
       it.prob = 1;
-      it.grams = hooks.usualGrams(id);
-      hooks.onChanged({ rerender: true });
+      it.set = false;
+      hooks.onChanged({ refit: true });
     },
   });
 
@@ -73,7 +74,7 @@ function dishRow(it, i, plate, hooks) {
         'aria-label': `Remove ${name}`,
         onclick: () => {
           plate.items.splice(i, 1);
-          hooks.onChanged({ rerender: true });
+          hooks.onChanged({ refit: true });
         },
       }, iconEl('close', { size: 14 }))),
   );
@@ -103,7 +104,10 @@ export function portionControl(it, foodRecord, refresh, { gramsId } = {}) {
     fill(wrap,
       el('button.step', { onclick: () => step(-inc), 'aria-label': 'Smaller portion' }, '−'),
       el('button.portion-read', {
-        onclick: () => openGramEntry(it, () => { draw(); refresh(it, bestServing(servingsFor(foodRecord), it.grams, foodRecord?.name)); }),
+        onclick: () => askWeight({
+          title: `How much ${foodRecord?.name ?? 'food'}?`, grams: it.grams, hint: 'If you did not weigh it, the − and + are close enough.',
+          onSet: (g) => { it.grams = g; draw(); refresh(it, bestServing(servingsFor(foodRecord), it.grams, foodRecord?.name)); },
+        }),
         title: 'Enter an exact weight',
       },
       el('b', null, `${niceCount(unit.count)} ${unit.label}`),
@@ -116,22 +120,22 @@ export function portionControl(it, foodRecord, refresh, { gramsId } = {}) {
   return wrap;
 }
 
-function openGramEntry(it, done) {
+/** One number off a kitchen scale, for one food or everything on the plate. */
+export function askWeight({ title, hint, grams, onSet }) {
   const input = el('input.grams-input', {
-    type: 'number', min: 1, max: 2000, step: 1, value: Math.round(it.grams),
+    type: 'number', min: 1, max: 2000, step: 1, value: grams ? Math.round(grams) : '',
     inputmode: 'numeric', 'aria-label': 'Weight in grams',
   });
   const apply = () => {
     const v = Number(input.value);
-    if (v > 0) it.grams = Math.min(2000, v);
     closeSheet();
-    done();
+    if (v > 0) onSet(Math.min(2000, v));
   };
   openSheet({
-    title: `How much ${foodById(it.id)?.name ?? 'food'}?`,
+    title,
     body: el('div.gram-sheet', null,
       el('label.field', null, el('span', null, 'Weight'), el('div.gram-row', null, input, el('span', null, 'g'))),
-      el('p.muted', null, 'Weighing beats guessing. If you did not weigh it, the serving stepper is close enough.'),
+      el('p.muted', null, hint),
       el('button.primary.wide', { onclick: apply }, 'Use this weight')),
   });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') apply(); });

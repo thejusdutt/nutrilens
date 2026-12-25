@@ -1,17 +1,30 @@
 # How close is a photo to the scale?
 
-Written by `eval/weighed-plates.mjs --report`: 150 canteen plates from Nutrition5k
-(Google Research, CC BY 4.0), photographed from above, every ingredient weighed.
+Written by `eval/weighed-plates.mjs --report` on Nutrition5k (Google Research, CC BY 4.0): canteen
+plates photographed from above, every ingredient weighed, none of them in the training photos.
+The figures are the average error divided by the average plate.
 
-| | average plate | average error | error / average plate |
-|---|---|---|---|
-| Weight | 209 g | 105 g | 50% |
-| Calories | 254 kcal | 146 kcal | 58% |
-| Protein | 17 g | 11 g | 64% |
-| Carbohydrate | 19 g | 16 g | 83% |
-| Fat | 13 g | 10 g | 76% |
+## All 150 plates
 
-Most of these plates hold several unrelated foods, and the app names one dish and
-gives it that dish's typical serving. **A photo of a mixed plate is a rough guess**;
-VISION_BENCH.md, scored against what a person would estimate from the same picture,
-is kinder. For a number to rely on, weigh the food and enter the grams.
+| | calories | protein | carbohydrate | fat |
+|---|---|---|---|---|
+| Photo alone | 32% | 52% | 45% | 51% |
+| + the weight of the whole plate | 47% | 46% | 56% | 75% |
+
+## What it takes to come closer
+
+The 108 plates made only of foods the app has a record for:
+
+| | calories | protein | carbohydrate | fat | vitamins and minerals¹ |
+|---|---|---|---|---|---|
+| Photo alone | 31% | 51% | 37% | 48% | 45% |
+| + the weight of the whole plate | 33% | 46% | 35% | 58% | 43% |
+| + the right names, no scale | 26% | 35% | 40% | 35% | 51% |
+| + the right names and the weight of the plate | 17% | 24% | 18% | 33% | 18% |
+| + every food weighed | 9% | 8% | 8% | 23% | – |
+
+¹ The middle one of 13. They were not measured in the dataset; the truth is USDA's figure for
+the foods that were weighed.
+
+The last line is not zero because the same food is not the same everywhere: it compares USDA's figure for
+"chicken breast" with the dataset's for the chicken that was served. No photo can do better than that line.

@@ -8,7 +8,6 @@ browser or in Node.
 - **`DishHead`** names the dishes it learned from photos, and leaves the rest to the first.
 - **`PlateHead`** lists the plain foods on an everyday plate, and judges the calories,
   protein, carbohydrate and fat of the whole photo.
-- **`amounts`** fits usual servings to that judgement.
 - **`FoodRecognizer`** runs the model once and asks all of them.
 
 ```js
@@ -19,7 +18,7 @@ const zeroShot = await ZeroShotFoodClassifier.load(ort, modelBytes, { labels, ma
 const camera = new FoodRecognizer(zeroShot, vocab, new DishHead(dishes, dishBytes), new PlateHead(plate, plateBytes));
 
 const { top, plate, seen, isFood } = await camera.recognize(photo, { whole: true });
-// plate: [{ id: 'cam:toast', prob: 0.93, grams: 60 }, …] when it is a plate of things
+// plate: [{ id: 'cam:toast', prob: 0.93 }, …] when it is a plate of things
 // top:   [{ id: 'masala-dosa', prob: 0.88 }, …]         when it is a dish
 ```
 

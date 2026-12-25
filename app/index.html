@@ -117,7 +117,7 @@
           <div id="meal-card" class="card plate-card" hidden>
             <div class="plate-summary">
               <div class="plate-total"><span id="plate-kcal" class="plate-kcal">0</span><span class="plate-kcal-unit">kcal</span></div>
-              <p class="muted tiny plate-note"><span id="meal-count"></span>, amounts judged from one photo. Set what you had.</p>
+              <p class="muted tiny plate-note"><span id="meal-count"></span><span id="meal-basis"></span></p>
               <div id="plate-macros" class="plate-macros"></div>
             </div>
             <div id="meal-items" class="meal-items"></div>
@@ -133,7 +133,10 @@
             </div>
             <p id="portion-note" class="muted tiny"></p>
           </div>
-          <button id="btn-add-dish" class="ghost" hidden>Add another food</button>
+          <div id="plate-actions" class="plate-actions" hidden>
+            <button id="btn-add-dish" class="ghost">Add another food</button>
+            <button id="btn-weigh" class="ghost">I weighed it</button>
+          </div>
           <div id="nutrition-card" class="card" hidden>
             <div class="card-head">
               <h3 id="nutrition-title">Nutrition</h3>

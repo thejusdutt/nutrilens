@@ -15,7 +15,7 @@ Red cabbage, Cabbage, Coleslaw, Sauerkraut
 Pizza, Pizza with vegetables, Pizza with ham, Flammkuchen
 Cooked ham, Cured ham, Salami, Meatloaf
 Bacon, Sausage
-Boiled egg, Scrambled eggs, Omelette, Spanish omelette
+Boiled egg, Scrambled eggs, Egg whites, Omelette, Spanish omelette
 Chicken breast, Chicken leg, Chicken wings, Chicken nuggets, Cordon bleu, Pork, Beef, Lamb
 Minced beef, Beef tartare, Meatballs, Bolognese sauce, Chilli con carne
 Salmon, White fish, Fried fish

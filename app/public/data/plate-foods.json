@@ -93,9 +93,9 @@
 {"id":"cam:cordon-bleu","name":"Cordon bleu","of":"usda:2706441","grams":180,"unit":"piece"},
 {"id":"cam:lamb","name":"Lamb","of":"usda:2705906","grams":130,"unit":"piece"},
 {"id":"cam:meatballs","name":"Meatballs","of":"meatballs","grams":110,"unit":"meatball","each":28},
-{"id":"cam:salmon","name":"Salmon","of":"usda:2706286","grams":130,"unit":"piece"},
+{"id":"cam:salmon","name":"Salmon","of":"usda:175168","grams":130,"unit":"piece"},
 {"id":"cam:smoked-salmon","name":"Smoked salmon","of":"usda:2706292","grams":45,"unit":"serving"},
-{"id":"cam:white-fish","name":"White fish","of":"usda:2706241","grams":140,"unit":"piece"},
+{"id":"cam:white-fish","name":"White fish","of":"usda:171956","grams":140,"unit":"piece"},
 {"id":"cam:fried-fish","name":"Fried fish","of":"usda:2706244","grams":130,"unit":"piece"},
 {"id":"cam:tuna","name":"Tuna","of":"usda:2706311","grams":80,"unit":"serving"},
 {"id":"cam:anchovies","name":"Anchovies","of":"usda:2706232","grams":15,"unit":"serving"},
@@ -289,5 +289,6 @@
 {"id":"cam:croquettes","name":"Croquettes","of":"croquetas","grams":100,"unit":"croquette","each":35},
 {"id":"cam:potato-and-tuna-salad","name":"Potato and tuna salad","of":"lib:potato-salad","grams":200,"unit":"serving"},
 {"id":"cam:cocoa-with-milk","name":"Cocoa with milk","of":"usda:2705473","grams":240,"unit":"cup"},
-{"id":"cam:granola","name":"Granola","of":"usda:171646","grams":50,"unit":"handful"}
+{"id":"cam:granola","name":"Granola","of":"usda:171646","grams":50,"unit":"handful"},
+{"id":"cam:egg-whites","name":"Egg whites","of":"usda:2707170","grams":100,"unit":"serving"}
 ]

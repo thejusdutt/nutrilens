@@ -31,8 +31,8 @@ export class FoodRecognizer {
    *   what is under a finger) and not a tile searched for a side dish: the heads learned
    *   from whole photographs, and some probe classes are only sound on them.
    * @returns {Promise<{top:{id:string, name?:string, prob:number}[], isFood:boolean,
-   *   plate:{id:string, prob:number, grams:number}[]|null, seen:number[]|null, ms:number}>}
-   *   `plate`: when it is an everyday plate, the foods on it with an amount each; `seen`:
+   *   plate:{id:string, prob:number}[]|null, seen:number[]|null, ms:number}>}
+   *   `plate`: when it is an everyday plate, the foods on it; `seen`:
    *   calories, protein, carbohydrate and fat the whole photo looks like, for sizing a dish
    */
   async recognize(img, { whole = false } = {}) {
@@ -55,7 +55,7 @@ export class FoodRecognizer {
     const plate = this.plateHead.read(features, result.top[0].prob);
     result.seen = plate.seen;
     if (plate.everyday < 0.5) return;
-    const there = this.plateHead.serve(plate);
+    const there = this.plateHead.list(plate);
     result.plate = there;
     result.isFood = true;
     // For a single food these are what it is, then what else it might be.

@@ -4,7 +4,7 @@ Each layer answers a different question, and all of them exercise the code that 
 
 ## 1. Unit tests — "is the math right?" (`npm test`)
 
-352 vitest cases across every package and the app, in about ten seconds. The ones that
+354 vitest cases across every package and the app, in about ten seconds. The ones that
 carry weight:
 
 - **provenance**: every shipped per-100 g value traced back to the USDA files, or to the
@@ -37,7 +37,7 @@ Five measurements, because no one of them is the whole truth:
 | | question | truth |
 |---|---|---|
 | `eval/daily-photos.mjs` | photos people took of what they ate: calories and macros right? | estimates by eye, written down before any output was seen |
-| `eval/weighed-plates.mjs` | canteen plates: calories right? | a scale |
+| `eval/weighed-plates.mjs` | canteen plates: how right, and what do names and a scale add? | a scale |
 | `npm run test:vision` | 85 plates from 13 cuisines: dish names and calories | bands read by a person |
 | `tools/camera/heads.py` | thousands of photos kept out of training: right food? | the label of the photo |
 | `npm run test:stability` | the same photo saved five ways: same answer? | itself |

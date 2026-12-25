@@ -95,9 +95,9 @@ Pork|Pork|130|pork pork-escalope pork-roast pork-chop|piece
 Cordon bleu|Chicken or turkey cordon bleu|180|cordon-bleu-from-pork-schnitzel-fried|piece
 Lamb|Lamb, chop|130|lamb lamb-chop|piece
 Meatballs|Meatballs|110|meat-balls|meatball 28
-Salmon|Fish, salmon, baked or broiled|130|salmon|piece
+Salmon|Fish, salmon, Atlantic, farmed, cooked, dry heat|130|salmon|piece
 Smoked salmon|Fish, salmon, smoked|45|salmon-smoked|serving
-White fish|Fish, cod, baked or broiled|140|fish cod perch-fillets-lake|piece
+White fish|Fish, cod, Atlantic, cooked, dry heat|140|fish cod perch-fillets-lake|piece
 Fried fish|Fish, cod, fried|130|fish-crunchies-battered fish-fingers-breaded|piece
 Tuna|Fish, tuna, canned|80|tuna tuna-in-oil-drained|serving
 Anchovies|Fish, anchovy|15|anchovies|serving
@@ -292,3 +292,4 @@ Croquettes|Croquetas|100||croquette 35
 Potato and tuna salad|Potato salad|200||serving
 Cocoa with milk|Hot chocolate / cocoa, made with whole or reduced fat (2%) milk|240||cup
 Granola|Cereals ready-to-eat, granola, homemade|50||handful
+Egg whites|Egg, white, cooked, no added fat|100||serving

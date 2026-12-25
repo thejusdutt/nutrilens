@@ -765,9 +765,14 @@ try {
     const input = await page.$('#restore-file');
     await input.uploadFile(file);
     await page.waitForSelector('.sheet');
+    // The app reloads itself when it is done. A mark on the page tells the old one from the
+    // new; a question asked in between gets no answer, so ask again.
+    await ev(() => { window.beforeRestore = true; });
     await clickText('Replace and restore', '.sheet');
-    await page.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => {});
-    await page.waitForSelector('#rem-goal');
+    for (let i = 0; i < 60; i++) {
+      if (await ev(() => !window.beforeRestore && !!document.getElementById('rem-goal')).catch(() => false)) break;
+      await sleep(250);
+    }
     await sleep(500);
     const after = await diary();
     check('restore brings back every diary entry', JSON.stringify(after.sections), JSON.stringify(before.sections));

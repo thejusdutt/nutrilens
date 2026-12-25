@@ -16,11 +16,10 @@ from train import Tail, Views, listed_loss, small
 nn, F = torch.nn, torch.nn.functional
 DATA = os.path.join(ROOT, 'app/public/data'); HIDDEN = 64
 # Chosen on photos of people whose other photos were left out, with the first half of the
-# training done: how firmly to hold on to usual amounts, how sure to be of a food to list
-# it, and what is added to calories and grams before their logarithm, so that a lettuce
+# training done: how sure to be of a food to list it, and what is added to calories and grams before their logarithm, so that a lettuce
 # leaf more or less is no error.
-HOLD, MIN_PROB, MOST, FLOOR = .2, .25, 6, 5
-SECOND = .5  # and to list two of a kind, say toast and white bread
+MIN_PROB, MOST, FLOOR = .3, 6, 5
+SECOND = .85  # and to list two of a kind, say toast and white bread
 SEEN_WEIGHT = 10  # of a photo looked at, against one of the 40 times as many weighed
 
 
@@ -121,9 +120,9 @@ def main(workdir, every):
     m = kind == 'mine'; np.savez(os.path.join(workdir, 'daily.npz'), P=P[m], whole=whole[m], lean=every_day[m], i=np.array(info)[m])
     if every > 1:
         return
-    table = json.load(open(os.path.join(DATA, 'plate-foods.json'))); macros = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'macros.json')))
-    json.dump(dict(inputs=X.shape[1], hidden=HIDDEN, scale=scale, minProb=MIN_PROB, second=SECOND, most=MOST, hold=HOLD, floor=FLOOR, everyday=[round(float(x), 5) for x in lw[-4:]],
-                   foods=[dict(id=c['id'], kind=KIND[i], grams=c['grams'], per100g=[round(x, 1) for x in macros[c['name']]]) for i, c in enumerate(table)]), open(os.path.join(DATA, 'plate.json'), 'w'))
+    table = json.load(open(os.path.join(DATA, 'plate-foods.json')))
+    json.dump(dict(inputs=X.shape[1], hidden=HIDDEN, scale=scale, minProb=MIN_PROB, second=SECOND, most=MOST, floor=FLOOR, everyday=[round(float(x), 5) for x in lw[-4:]],
+                   foods=[dict(id=c['id'], kind=KIND[i]) for i, c in enumerate(table)]), open(os.path.join(DATA, 'plate.json'), 'w'))
     with open(os.path.join(DATA, 'plate.bin'), 'wb') as out:
         for x in (fs, fb, hs, hb, ks, kb, es, eb):
             out.write(np.asarray(x, '<f4').tobytes())

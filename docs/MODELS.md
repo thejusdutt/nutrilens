@@ -20,7 +20,7 @@ The heads are small layers in `app/public/data`, stored in 8 bits (0.95 MB toget
 
 - **Dish head** (`dishes.bin`): one layer, 559 dishes. Foods it had no photos of are left to
   the zero-shot head by a small learned gate.
-- **Plate head** (`plate.bin`): 291 plain foods, each there or not; calories, protein,
+- **Plate head** (`plate.bin`): 292 plain foods, each there or not; calories, protein,
   carbohydrate and fat of the whole photo; and whether this is one dish or a plate of things.
 
 Large layers of the model are stored in 8 bits and small ones in 16, and everything is
@@ -37,7 +37,11 @@ to noise.
 3. **A plate**: every food it is sure enough of, in the amounts people usually eat. Then all
    the amounts are changed together, as little as possible, until the foods add up to about
    the calories and macros the whole photo looks like
-   (`packages/food-recognition/src/amounts.js`).
+   (`packages/plate-analyzer/src/amounts.js`).
+
+What the person knows takes over from what the camera guesses: an amount they set stays, a
+corrected name fits the others again, a weight for the whole plate is divided over the foods to
+the gram, and a food logged twice before starts from their own usual amount.
 
 Adding up the usual amounts alone misses whatever was not recognised; judging calories
 alone cannot say what they are made of. Together they are better than either.
