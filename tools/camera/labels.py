@@ -76,10 +76,15 @@ def beside(food):
     p[mine] = 1; return p
 
 
+def sealed():
+    """Photos of the tests on dishes and their sides."""
+    return {v['photo'] for t in ('world', 'sides') for v in json.load(open(os.path.join(ROOT, f'eval/{t}-truth.json'))).values()}
+
+
 def set_apart(info, L, f):
     """Photos much like one of the world test (by their features `f`) are in no training, under
     whatever name they come. Returns which views are the test's own, are like them, were looked at."""
-    kind, part = L['kind'], L['part']; photos = {v['photo'] for v in json.load(open(os.path.join(ROOT, 'eval/world-truth.json'))).values()}
+    kind, part = L['kind'], L['part']; photos = sealed()
     short = np.array([i.split('|', 2)[2] if k == 'dish' else i.split('|', 2)[0] + '|' + i.split('|', 2)[2] for i, k in zip(info, kind)]); mine = np.isin(short, list(photos)); q = np.isin(kind, ['dish', 'indian']) & (part != 'test') & ~mine; r = np.where(q)[0]
     unit = lambda x: x.astype(np.float32) / np.linalg.norm(x.astype(np.float32), axis=1, keepdims=True); own = unit(f[mine]).T; q[r] = np.concatenate([(unit(f[r[a:a + 20000]]) @ own).max(1) > .97 for a in range(0, len(r), 20000)])
     part[q & (kind == 'indian')] = 'none'; L['mass'][q] = np.nan; L['plate'][q] = -1; world = np.array([s.replace('indian|', '').replace('\t', '→') in WORLD for s in short]) & ~q & (part != 'test')
@@ -97,7 +102,7 @@ def describe(workdir, info):
         items.setdefault(r['dish_id'], []).append((r['name'], r['grams']))
     looks = dict(l.split(' = ') for l in open(os.path.join(HERE, 'ingredients.txt')).read().split('\n') if ' = ' in l); at = {n: i for i, n in enumerate(NAMES)}
     twins = [[at[x] for x in t] for t in TWINS]; n = len(info)
-    path = os.path.join(workdir, 'daily/labels.json'); notes = json.load(open(path)) if os.path.exists(path) else {}; away, strangers = held_out(); macros = json.load(open(os.path.join(HERE, 'macros.json'))); test = {v['photo'] for v in json.load(open(os.path.join(ROOT, 'eval/world-truth.json'))).values()}
+    path = os.path.join(workdir, 'daily/labels.json'); notes = json.load(open(path)) if os.path.exists(path) else {}; away, strangers = held_out(); macros = json.load(open(os.path.join(HERE, 'macros.json'))); test = sealed()
     L = dict(name=np.array([''] * n, dtype='<U40'), foods=foods, kind=np.array([i.split('|')[0] for i in info]), view=np.array([int(i.split('|')[1]) for i in info]), part=np.array([''] * n, dtype='<U8'),
              dish=np.full(n, -1), plate=np.full((n, len(NAMES)), -1, np.int8), mass=np.full((n, 5), np.nan, np.float32), any=np.full((n, len(DAILY)), -1, np.int8), old=np.zeros((n, 512), np.float32))
     for m, i in enumerate(info):

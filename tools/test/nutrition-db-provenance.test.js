@@ -116,6 +116,21 @@ d('shipped database vs USDA FNDDS source', () => {
     return out;
   }
 
+  // Values a first reader found wrong and a second confirmed, each with its reason. The unsaturated
+  // fats make room when the fat was corrected (tools/apply-servings.mjs).
+  const fixes = JSON.parse(readFileSync(join(root, 'tools/data/record-fixes.json'), 'utf8'));
+  const isFixed = (id, key) => fixes[id] && (key in fixes[id].fix || ['monoFat', 'polyFat'].includes(key));
+
+  it('values corrected by hand are the ones on record, and say why', () => {
+    const bad = [];
+    for (const [id, { fix, why }] of Object.entries(fixes)) {
+      if (!why) bad.push(`${id}: no reason given`);
+      if (id.startsWith('lib:')) continue;
+      for (const [key, value] of Object.entries(fix)) if (db.foods[id]?.per100g[key] !== value) bad.push(`${id}.${key}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('mixture foods name real FNDDS rows and sum to their declared recipe', () => {
     const bad = [];
     for (const [id, mix] of mixById) {
@@ -128,7 +143,7 @@ d('shipped database vs USDA FNDDS source', () => {
       if (correctedIds.has(id)) continue;
       for (const [key, value] of Object.entries(db.foods[id].per100g)) {
         const expected = roundPer100g(src[key] ?? 0);
-        if (value !== expected) bad.push(`${id}.${key}: db ${value} vs mixture ${expected}`);
+        if (value !== expected && !isFixed(id, key)) bad.push(`${id}.${key}: db ${value} vs mixture ${expected}`);
       }
     }
     expect(bad, bad.slice(0, 10).join('; ')).toEqual([]);
@@ -152,6 +167,7 @@ d('shipped database vs USDA FNDDS source', () => {
       if (mixById.has(id) || correctedIds.has(id)) continue; // recipe / overlay instead
       const src = srcNutrients.get(String(db.foods[id].fdcId)) ?? {};
       for (const [key, value] of Object.entries(db.foods[id].per100g)) {
+        if (isFixed(id, key)) continue;
         if (src[key] == null) { bad.push(`${id}.${key}=${value} has no source row`); continue; }
         const expected = roundPer100g(src[key]);
         if (value !== expected) bad.push(`${id}.${key}: db ${value} vs FNDDS ${expected}`);
@@ -183,7 +199,7 @@ d('shipped database vs USDA FNDDS source', () => {
       const ov = overlay[id].per100g;
       for (const [key, value] of Object.entries(ov)) {
         const expected = roundPer100g(value);
-        if (shipped[key] !== expected) bad.push(`${id}.${key}: shipped ${shipped[key]} vs overlay ${expected}`);
+        if (shipped[key] !== expected && !isFixed(id, key)) bad.push(`${id}.${key}: shipped ${shipped[key]} vs overlay ${expected}`);
       }
       // Micronutrients FNDDS carried must survive the correction.
       const src = mixById.has(id) ? {} : (srcNutrients.get(String(db.foods[id].fdcId)) ?? {});

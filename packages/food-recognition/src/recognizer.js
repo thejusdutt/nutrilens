@@ -23,9 +23,10 @@ export class FoodRecognizer {
    * @param {VocabEntry[]} vocab in the order of the zero-shot labels
    * @param {import('./dish-head.js').DishHead|null} [dishHead]
    * @param {import('./plate-head.js').PlateHead|null} [plateHead]
+   * @param {import('./close-head.js').CloseHead|null} [closeHead]
    */
-  constructor(zeroShot, vocab, dishHead = null, plateHead = null) {
-    Object.assign(this, { zeroShot, vocab, dishHead, plateHead });
+  constructor(zeroShot, vocab, dishHead = null, plateHead = null, closeHead = null) {
+    Object.assign(this, { zeroShot, vocab, dishHead, plateHead, closeHead });
   }
 
   /**
@@ -54,13 +55,15 @@ export class FoodRecognizer {
   }
 
   /**
-   * Only the plain foods on a piece of a photo, for what lies around a dish.
+   * What lies around a dish, from closer looks at pieces of the photo.
+   * @param {{data:Uint8ClampedArray,width:number,height:number}} img the whole photo
+   * @param {string} dish its name
    * @returns {Promise<{id:string, prob:number}[]>} likeliest first
    */
-  async plainFoods(img) {
-    if (!this.plateHead) return [];
-    const { features } = await this.zeroShot.embed(img);
-    return this.plateHead.beside(this.plateHead.read(features));
+  async lookAround(img, dish) {
+    if (!this.closeHead) return [];
+    const others = this.plateHead ? (features) => this.plateHead.beside(this.plateHead.read(features)) : undefined;
+    return this.closeHead.lookAround(img, dish, async (piece) => (await this.zeroShot.embed(piece)).features, others);
   }
 
   /**

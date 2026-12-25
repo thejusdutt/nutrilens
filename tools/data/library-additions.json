@@ -1,0 +1,193 @@
+{
+ "indian-pickle": {
+  "name": "Indian pickle in oil",
+  "group": "condiments",
+  "per100g": {
+   "kcal": 190,
+   "protein": 1.8,
+   "carbs": 9,
+   "fat": 16.5,
+   "fiber": 4,
+   "sugars": 3,
+   "satFat": 1.9,
+   "sodium": 4200,
+   "monoFat": 8,
+   "polyFat": 5,
+   "cholesterol": 0,
+   "potassium": 180,
+   "calcium": 50,
+   "iron": 2,
+   "magnesium": 25,
+   "zinc": 0.4,
+   "vitA": 30,
+   "vitC": 6,
+   "vitD": 0,
+   "vitB12": 0,
+   "folate": 10
+  },
+  "portions": [
+   [
+    "1 tablespoon",
+    15
+   ]
+  ],
+  "prior": {
+   "servingG": 12
+  },
+  "confidence": 0.45
+ },
+ "chutney-powder": {
+  "name": "Chutney powder (podi)",
+  "group": "condiments",
+  "per100g": {
+   "kcal": 440,
+   "protein": 18,
+   "carbs": 46,
+   "fat": 21,
+   "fiber": 13,
+   "sugars": 3,
+   "satFat": 3,
+   "sodium": 1600,
+   "monoFat": 8,
+   "polyFat": 8,
+   "cholesterol": 0,
+   "potassium": 800,
+   "calcium": 190,
+   "iron": 6,
+   "magnesium": 170,
+   "zinc": 3,
+   "vitA": 40,
+   "vitC": 2,
+   "vitD": 0,
+   "vitB12": 0,
+   "folate": 180
+  },
+  "portions": [
+   [
+    "1 tablespoon",
+    10
+   ]
+  ],
+  "prior": {
+   "servingG": 10
+  },
+  "confidence": 0.45
+ },
+ "smoked-salmon-cold": {
+  "name": "Smoked salmon, cold-smoked",
+  "group": "staple-proteins",
+  "from": "usda:2706292",
+  "fix": {
+   "kcal": 182,
+   "protein": 23,
+   "carbs": 0,
+   "fat": 10,
+   "satFat": 2,
+   "sodium": 1180
+  },
+  "confidence": 0.6
+ },
+ "fish-sauce-dip": {
+  "name": "Fish sauce dip (nuoc cham)",
+  "group": "condiments",
+  "from": "usda:2706457",
+  "fix": {
+   "kcal": 57,
+   "protein": 1.1,
+   "carbs": 13,
+   "fat": 0,
+   "sugars": 12,
+   "sodium": 1700,
+   "potassium": 60,
+   "magnesium": 25,
+   "calcium": 10
+  },
+  "confidence": 0.6
+ },
+ "fish-curry-home": {
+  "name": "Fish curry, home style",
+  "group": "indian",
+  "from": "usda:2706460",
+  "fix": {
+   "kcal": 130,
+   "protein": 11,
+   "carbs": 4,
+   "fat": 7.8
+  },
+  "confidence": 0.6
+ },
+ "beans-boiled": {
+  "name": "Beans, boiled",
+  "group": "staple-proteins",
+  "from": "usda:2707347",
+  "fix": {
+   "kcal": 135,
+   "protein": 8.9,
+   "carbs": 23.7,
+   "fat": 0.5,
+   "satFat": 0.1
+  },
+  "confidence": 0.6
+ },
+ "lentils-boiled": {
+  "name": "Lentils, boiled",
+  "group": "staple-proteins",
+  "from": "usda:2707423",
+  "fix": {
+   "kcal": 118,
+   "protein": 9,
+   "carbs": 20,
+   "fat": 0.4,
+   "satFat": 0.05
+  },
+  "confidence": 0.6
+ },
+ "prawn-crackers": {
+  "name": "Prawn crackers",
+  "group": "snacks-sweets",
+  "from": "usda:2708246",
+  "fix": {
+   "kcal": 519,
+   "protein": 2.5,
+   "carbs": 62,
+   "fat": 29,
+   "fiber": 1,
+   "sugars": 5,
+   "satFat": 3,
+   "sodium": 750
+  },
+  "confidence": 0.6
+ },
+ "gnocchi-boiled": {
+  "name": "Potato gnocchi, boiled",
+  "group": "italian",
+  "from": "usda:2708722",
+  "fix": {
+   "kcal": 146,
+   "protein": 4.2,
+   "carbs": 30,
+   "fat": 1,
+   "satFat": 0.3,
+   "fiber": 2
+  },
+  "confidence": 0.6
+ },
+ "fruit-compote-camera": {
+  "name": "Fruit compote",
+  "group": "snacks-sweets",
+  "from": "usda:2709217",
+  "fix": {
+   "vitC": 1.5
+  },
+  "confidence": 0.6
+ },
+ "chocolate-spread": {
+  "name": "Chocolate spread",
+  "group": "snacks-sweets",
+  "from": "usda:2710289",
+  "fix": {
+   "satFat": 10.6
+  },
+  "confidence": 0.6
+ }
+}

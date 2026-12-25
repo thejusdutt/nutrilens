@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as ort from 'onnxruntime-node';
 import {
-  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead, unpackModel,
+  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead, CloseHead, unpackModel,
 } from '@nutrilens/food-recognition';
 import { ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
@@ -105,5 +105,5 @@ export async function createRecognizer(opts = {}) {
   };
   const dishHead = opts.dishHead === false ? null : head(DishHead, 'dishes');
   const plateHead = opts.plateHead === false ? null : head(PlateHead, 'plate');
-  return { recognizer: new FoodRecognizer(zs, vocab, dishHead, plateHead), zs, vocab };
+  return { recognizer: new FoodRecognizer(zs, vocab, dishHead, plateHead, head(CloseHead, 'close')), zs, vocab };
 }

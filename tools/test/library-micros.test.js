@@ -15,13 +15,17 @@ describe.runIf(hasSource())('foods taken from USDA', { timeout: 60000 }, () => {
   it('iron, calcium and zinc of every library dish follow from its recipe', () => {
     const sr = new Map(loadUsda('sr').map((f) => [String(f.id), f.per100g]));
     const { foods } = json('nutrition-library.json');
+    const fixes = JSON.parse(readFileSync(join(root, 'tools/data/record-fixes.json'), 'utf8'));
+    const corrected = new Set(Object.keys(fixes));
     const bad = [];
+    for (const [id, { fix }] of Object.entries(fixes)) if (id.startsWith('lib:')) for (const [k, v] of Object.entries(fix)) if (foods[id.slice(4)].per100g[k] !== v) bad.push(`${id}.${k}`);
     const lines = (file) => readFileSync(join(root, 'tools/data', file), 'utf8').split('\n').filter((l) => l && !l.startsWith('#'));
     const recipes = [...lines('library-recipes.txt').map((l) => l.split(' = ')),
       ...lines('extra-dishes.txt').map((l) => l.split(' | ')).map((f) => [f[0], f[4]])];
     for (const [slug, recipe] of recipes) {
       const parts = recipe.split(' ').map((p) => p.split(':'));
       const total = (k) => parts.reduce((s, [id, g]) => s + (id === 'w' ? 0 : (sr.get(id)[k] ?? 0) * g / 100), 0);
+      if (corrected.has(`lib:${slug}`)) continue; // checked against record-fixes.json below
       const f = foods[slug].per100g;
       if (f.kcal < 15) continue; // scaled by weight, not energy
       for (const k of ['iron', 'calcium', 'zinc']) {

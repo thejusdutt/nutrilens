@@ -7,14 +7,14 @@ model this 13 MB one replaced.
 | Photos | n | before | now |
 |---|---|---|---|
 | **All** | 9,017 | 78.1% / 93.9% | **72.4%** / 90.8% |
-| World dishes (Food500Cap) | 4,858 | 68.4% / 91.3% | **61.3%** / 86.6% |
+| World dishes (Food500Cap) | 4,858 | 68.4% / 91.3% | **61.3%** / 86.5% |
 | Vietnamese | 750 | 85.6% / 97.1% | **83.3%** / 96.0% |
 | Indian | 550 | 91.6% / 97.8% | **85.3%** / 96.2% |
 | Malaysian | 275 | 81.5% / 93.8% | **78.9%** / 91.6% |
 | Food-101 | 1,649 | 90.5% / 97.4% | **85.4%** / 96.1% |
 | Fruit, vegetables, everyday foods | 935 | 90.9% / 96.9% | **88.7%** / 96.0% |
 | Only foods the old camera knew | 3,544 | 86.3% / 95.6% | **80.4%** / 94.2% |
-| Known foods, hidden from training | 3,541 | 68.0% / 91.9% | **62.9%** / 90.3% |
+| Known foods, hidden from training | 3,541 | 68.0% / 91.9% | **63.3%** / 90.3% |
 
 Trained on 135,674 views of 68,831 photos of 563 foods; settings chosen on 3,505 others.
 Calibration error (ECE) 0.015.

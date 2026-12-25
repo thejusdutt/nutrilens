@@ -45,8 +45,8 @@ describe('foodsIn', () => {
 
   it('lists one chutney of a colour', () => {
     const food = (id) => ({ name: id.replace(/^cam:/, '').replaceAll('-', ' ') });
-    const found = ['cam:tomato-chutney', 'peanut-chutney', 'coconut-chutney', 'cam:coconut-chutney'].map((id) => ({ id }));
-    expect(newBeside([{ id: 'dosa' }], found, food).map((f) => f.id)).toEqual(['cam:tomato-chutney', 'coconut-chutney']);
+    const found = ['cam:tomato-chutney', 'cam:peanut-chutney', 'cam:coconut-chutney', 'cam:pizza', 'cam:tomato-chutney'].map((id) => ({ id }));
+    expect(newBeside([{ id: 'dosa' }], found, food).map((f) => f.id)).toEqual(['cam:tomato-chutney', 'cam:coconut-chutney']);
   });
 
   it('doubts a list that cannot be what the plate looks like, when a dish can', () => {
@@ -60,6 +60,6 @@ describe('foodsIn', () => {
     const named = { 'cam:dosa': { name: 'Dosa', per100g: { kcal: 163 }, prior: { servingG: 110 } }, dosa: { name: 'Dosa (plain)', per100g: { kcal: 163 }, prior: { servingG: 120 } } };
     const items = foodsIn({ top: [{ id: 'cam:dosa', prob: 0.9 }, { id: 'dosa', prob: 0.3 }], plate: [{ id: 'cam:dosa', prob: 0.9 }], seen: null }, (id) => named[id] ?? null);
     expect(items.map((f) => f.id)).toEqual(['dosa']);
-    expect([isDish(items), isDish([{ id: 'cam:toast' }]), isDish([])]).toEqual([true, false, false]);
+    expect([isDish(items), isDish([{ id: 'cam:dosa' }]), isDish([{ id: 'cam:toast' }]), isDish([])]).toEqual([true, true, false, false]);
   });
 });

@@ -25,7 +25,7 @@ White wine|Alcoholic beverage, wine, table, white|125|wine-white|glass
 Rosé wine|Alcoholic beverages, wine, rose|125|wine-rose|glass
 Sparkling wine|Alcoholic beverage, wine, table, white|110|prosecco champagne sekt|glass
 Beer|Alcoholic beverage, beer, regular, all|330|beer light-beer|glass
-Cocktail|Wine spritzer|200|cocktail aperitif-with-alcohol-aperol-spritz|glass
+Cocktail|Cocktail|200|cocktail aperitif-with-alcohol-aperol-spritz|glass
 White bread|Bread, white|45|bread-white bread bread-french-white-flour bread-half-white bread-ticino dough-puff-pastry-shortcrust-bread-pizza-dough gluten-free-bread|slice
 Bread roll|Roll, white, soft|55|roll-of-half-white-or-white-flour-with-large-void hamburger-bun|roll
 Braided loaf|Bread, egg, Challah|45|braided-white-loaf brioche white-bread-with-butter-eggs-and-milk|slice
@@ -54,7 +54,7 @@ Butter|Butter, stick|8|butter butter-herb margarine|knob
 Jam|Jam|18|jam|spoonful
 Honey|Honey|15|honey|spoonful
 Maple syrup|Syrups, maple|20|maple-syrup-concentrate|spoonful
-Chocolate spread|Chocolate hazelnut spread|18|hazelnut-chocolate-spread-nutella-ovomaltine-caotina|spoonful
+Chocolate spread|Chocolate spread|18|hazelnut-chocolate-spread-nutella-ovomaltine-caotina|spoonful
 Peanut butter|Peanut butter|18|peanut-butter|spoonful
 Almond butter|Almond butter|18|butter-spread-puree-almond|spoonful
 Yeast spread|Yeast extract spread|5|cenovis-yeast-spread|spoonful
@@ -96,7 +96,7 @@ Cordon bleu|Chicken or turkey cordon bleu|180|cordon-bleu-from-pork-schnitzel-fr
 Lamb|Lamb, chop|130|lamb lamb-chop|piece
 Meatballs|Meatballs|110|meat-balls|meatball 28
 Salmon|Fish, salmon, Atlantic, farmed, cooked, dry heat|130|salmon|piece
-Smoked salmon|Fish, salmon, smoked|45|salmon-smoked|serving
+Smoked salmon|Smoked salmon, cold-smoked|45|salmon-smoked|serving
 White fish|Fish, cod, Atlantic, cooked, dry heat|140|fish cod perch-fillets-lake|piece
 Fried fish|Fish, cod, fried|130|fish-crunchies-battered fish-fingers-breaded|piece
 Tuna|Fish, tuna, canned|80|tuna tuna-in-oil-drained|serving
@@ -123,7 +123,7 @@ Wholemeal pasta|Pasta, whole grain, cooked|180|pasta-wholemeal high-protein-past
 Filled pasta|Ravioli, cheese-filled, no sauce|220|pasta-ravioli-stuffing pasta-tortelloni-stuffing|serving
 Noodles|Egg Noodles, Cooked|180|pasta-noodles spaetzle|serving
 Rice noodles|Rice noodles, cooked|180|rice-noodles-vermicelli|serving
-Gnocchi|Gnocchi, potato|200|potato-gnocchi|serving
+Gnocchi|Potato gnocchi, boiled|200|potato-gnocchi|serving
 Lasagne|Lasagna with meat, from restaurant|280|lasagne-meat-prepared lasagne-vegetable-prepared|serving
 Couscous|Couscous, plain, cooked|150|couscous ebly bulgur|serving
 Tabbouleh|Tabbouleh|150|taboule-prepared-with-couscous|serving
@@ -187,9 +187,9 @@ Tzatziki|Tzatziki dip|45|tzatziki dips|spoonful
 Black olives|Olives, black|20|black-olives|serving
 Green olives|Olives, green|20|green-olives|serving
 Chickpeas|Chickpeas, from dried, no added fat|100|chickpeas|serving
-Lentils|Lentils|130|lentils lentils-green-du-puy-du-berry|serving
+Lentils|Lentils, boiled|130|lentils lentils-green-du-puy-du-berry|serving
 Dal|Dal|200|soup-of-lentils-dahl-dhal|bowl
-Beans|Beans|100|beans-kidney beans-white|serving
+Beans|Beans, boiled|100|beans-kidney beans-white|serving
 Chilli con carne|Chili with meat and beans|250|chili-con-carne-prepared|bowl
 Vegetable curry|Vegetable curry|250|curry-vegetarian|bowl
 Vegetable soup|Soup, vegetable|280|soup-vegetable soup-cream-of-vegetables soup-potato|bowl
@@ -247,7 +247,7 @@ Pomegranate|Pomegranates, raw|80|pomegranate|serving
 Persimmon|Persimmon, raw|160|kaki|persimmon
 Figs|Fig, raw|80|figs|fig 40
 Fruit salad|Fruit salad|150|fruit-salad|serving
-Fruit compote|Applesauce, unsweetened|120|applesauce-unsweetened-canned fruit-compotes fruit-coulis|serving
+Fruit compote|Fruit compote|120|applesauce-unsweetened-canned fruit-compotes fruit-coulis|serving
 Dates|Date|25|dates|date 8
 Dried fruit|Raisins|25|dried-raisins apricot-dried fig-dried mango-dried|handful
 Coconut|Coconut, fresh|25|coconut|serving
@@ -320,7 +320,7 @@ Aloo masala|Aloo masala (spiced potatoes)|100||serving
 Chana masala|Chana masala|200||bowl
 Rajma|Rajma|200||bowl
 Paneer curry|Paneer Butter Masala|220||bowl
-Fish curry|Fish curry|220||bowl
+Fish curry|Fish curry, home style|220||bowl
 Samosa|Samosa|100||samosa 50
 Pakora|Pakora|100||piece 25
 Vada pav|Vada Pav|150||vada pav
@@ -335,13 +335,13 @@ Mussels|Mussels|100||serving
 Crab|Crab|150||serving
 Squid|Calamari, cooked|120||serving
 Chilli sauce|Sriracha|15||spoonful
-Fish sauce dip|Fish sauce|30||spoonful
+Fish sauce dip|Fish sauce dip (nuoc cham)|30||spoonful
 Dipping sauce|Barbecue sauce|30||spoonful
 Peanut sauce|Peanut sauce|30||spoonful
 Salsa|Salsa|40||spoonful
 Kimchi|Kimchi|60||serving
 Refried beans|Refried beans|130||serving
-Prawn crackers|Shrimp chips|15||handful
+Prawn crackers|Prawn crackers|15||handful
 Plantain|Plantains, yellow, fried, Latino restaurant|100||serving
 Onion rings|Onion rings|90||serving
 Fried tofu|Tofu, fried|80||serving
@@ -350,3 +350,12 @@ Seaweed|Seaweed salad|50||serving
 Injera|Injera|150||piece
 Cassava|Cassava, cooked|150||serving
 Cornbread|Cornbread, made from home recipe|65||piece
+Bhatura|Bhatura, Fried|120||bhatura 60
+Vegetable poriyal|Classic mixed vegetables, frozen, cooked with oil|80||serving
+Peanut chutney|Peanut chutney|35||spoonful
+Tamarind chutney|Tamarind Chutney|20||spoonful
+Chutney powder|Chutney powder (podi)|10||spoonful
+Indian pickle|Indian pickle in oil|12||spoonful
+Payasam|Payasam|150||bowl
+Lassi|Lassi|250||glass
+Kurma|Kurma Vegetable|150||bowl

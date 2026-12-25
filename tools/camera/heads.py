@@ -85,7 +85,9 @@ def main(workdir, every):
 
     # --- calories, protein, carbohydrate, fat (weight is learned beside them, for the plates where only it is known) ---
     M = L['mass'].copy(); M[kind == 'daily', 0] = np.nan; known = (part == 'train') & ~np.isnan(M).all(1); looked = (kind == 'daily') | world
-    has = torch.tensor(~np.isnan(M)).float() * torch.tensor(np.select([looked, kind == 'fpb'], [SEEN_WEIGHT, 2.], 1.)).float()[:, None]; Z = torch.tensor(np.log(np.nan_to_num(M) + FLOOR)).float()
+    # A dish counts with its calories: all alike, large helpings came out a fifth too small, and days with them.
+    size = np.where(world, np.clip(np.nan_to_num(M[:, 1]) / 400, .25, 3), 1.); size[world] /= size[world].mean()
+    has = torch.tensor(~np.isnan(M)).float() * torch.tensor(np.select([looked, kind == 'fpb'], [SEEN_WEIGHT, 2.], 1.) * size).float()[:, None]; Z = torch.tensor(np.log(np.nan_to_num(M) + FLOOR)).float()
     def weigh(rows):
         net = nn.Sequential(nn.Dropout(.2), nn.Linear(X.shape[1], HIDDEN), nn.ReLU(), nn.Dropout(.2), nn.Linear(HIDDEN, 5)); net[4].bias.data = torch.tensor([5.3, 5.4, 2.5, 2.8, 2.2])
         return fit(net, rows, lambda n, j: (F.smooth_l1_loss(n(X[j]), Z[j], reduction='none', beta=.3) * has[j]).sum() / has[j].sum(), 20)
