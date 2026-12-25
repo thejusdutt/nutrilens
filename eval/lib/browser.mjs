@@ -85,25 +85,13 @@ export const screenResult = (page) => page.evaluate(() => {
   };
 });
 
-/** Tap the middle of the photo: one use of the segmentation models, a fraction of a split's work. */
+/** Tap the middle of the photo, which adds what is there. */
 export async function tapPhoto(page) {
   await page.evaluate(() => {
-    const canvas = document.getElementById('overlay-canvas');
+    const canvas = document.getElementById('photo-canvas');
     const r = canvas.getBoundingClientRect();
     canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
   });
   await page.waitForFunction(() => document.getElementById('analyze-spinner').hidden, { timeout: 300000, polling: 200 });
-  return screenResult(page);
-}
-
-/** Press "Split the plate" and wait for the plate card or a message. */
-export async function splitPlate(page) {
-  await page.evaluate(() => {
-    document.getElementById('nonfood-warning').hidden = true;
-    document.getElementById('btn-split-plate').click();
-  });
-  await page.waitForFunction(() => document.getElementById('analyze-spinner').hidden
-    && (!document.getElementById('meal-card').hidden || !document.getElementById('nonfood-warning').hidden),
-  { timeout: 300000, polling: 200 });
   return screenResult(page);
 }

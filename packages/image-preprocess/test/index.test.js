@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  resizeBilinear, resizeBicubic, resizeShortestSide, centerCrop, crop, padTo,
+  resizeBilinear, resizeShortestSide, centerCrop, crop, padTo,
   toTensor, toGrayscale, sobel, boxBlur, otsuThreshold,
 } from '../src/index.js';
 
@@ -12,9 +12,9 @@ function solid(w, h, [r, g, b, a = 255]) {
 }
 
 describe('resize', () => {
-  it('preserves solid colors exactly (bilinear + bicubic)', () => {
+  it('preserves solid colors exactly ', () => {
     const img = solid(10, 8, [40, 90, 200]);
-    for (const fn of [resizeBilinear, resizeBicubic]) {
+    for (const fn of [resizeBilinear]) {
       const out = fn(img, 5, 4);
       expect(out.width).toBe(5);
       expect(out.height).toBe(4);

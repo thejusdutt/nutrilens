@@ -1,7 +1,9 @@
 node_modules/
 app/dist/
 app/public/ort/
-app/public/models/
+app/public/models/*
+# The camera is ours and small; anything else there was fetched.
+!app/public/models/camera/
 # tools/data holds the FNDDS release, model weights and embeddings — big, binary,
 # refetchable. Ignore everything in it, then whitelist the Claude verification
 # artefacts: they are the provenance of the corrections folded into

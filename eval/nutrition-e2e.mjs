@@ -144,11 +144,9 @@ try {
     const input = await page.$('#file-input');
     await input.uploadFile(join(root, 'eval/data', file));
     await waitFor(analysed, `analysis of ${file}`);
-    // A photo now resolves to a single dish and the plate card stays closed.
-    // Everything below drives the app through that card's rows, so open it —
-    // the arithmetic being checked is the same either way, and the split path
-    // is still shipped, just behind a tap.
-    await page.evaluate(() => document.getElementById('btn-split-plate')?.click());
+    // Everything below drives the app through the rows of the plate card. A photo of
+    // one dish does not open it; adding a food does.
+    if (await page.evaluate(() => document.getElementById('meal-card').hidden)) await addDish('banana');
     // waitFor runs its argument inside the page, so this must be a plain
     // browser-side predicate — not one that calls page.evaluate itself.
     await waitFor(

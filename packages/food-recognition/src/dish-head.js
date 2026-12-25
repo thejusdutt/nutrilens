@@ -1,18 +1,11 @@
-const dot = (weights, from, x) => {
-  let s = 0;
-  for (let i = 0; i < x.length; i++) s += weights[from + i] * x[i];
-  return s;
-};
-const logit = (p) => { const c = Math.min(1 - 1e-4, Math.max(1e-4, p)); return Math.log(c / (1 - c)); };
+import { eightBits, logit } from './layer.js';
 
 /**
  * Names the dish in a whole photograph, from a vocabulary learned on photographs.
  *
  * The zero-shot head knows a dish by its name alone, which is little to go on for
- * "banh beo". This is a small network (one hidden layer beside a direct linear
- * path) over the image embedding that head already computes, trained on labelled
- * photos of several hundred foods to correct its opinion, so it costs no extra model
- * run and starts from what is already good.
+ * "banh beo". This is one layer over the features the model has already computed,
+ * learned together with them on labelled photos of several hundred foods.
  *
  * Foods it had no photos of stay with the zero-shot head: a small gate, learned by
  * hiding known foods from training, decides how much of the answer is theirs.
@@ -20,49 +13,30 @@ const logit = (p) => { const c = Math.min(1 - 1e-4, Math.max(1e-4, p)); return M
  * For whole photographs only: it has never seen a crop of a side bowl.
  *
  * File format (tools/camera/heads.py): `dishes.json` holds
- * { foods, inputs, hidden, embeddingScale, trust, temperature, gate }. `dishes.bin`
- * holds, for d inputs, h hidden units and n foods, float32 scale[h], bias[h],
- * scale[n], scale[n], bias[n], then the int8 weights input→hidden [h × d],
- * hidden→food [n × h] and input→food [n × d], one row per output.
+ * { foods, inputs, scale, temperature, gate }. `dishes.bin` holds, for d inputs and n
+ * foods, float32 scale[n], bias[n], then the int8 weights [n × d], one row per food.
  */
 export class DishHead {
   /**
-   * @param {{foods:string[], inputs:number, hidden:number, embeddingScale:number, trust:number, temperature:number, gate:number[]}} meta
+   * @param {{foods:string[], inputs:number, scale:number, temperature:number, gate:number[]}} meta
    * @param {ArrayBuffer} buffer
    */
   constructor(meta, buffer) {
     const n = meta.foods.length;
-    const { inputs: d, hidden: h } = meta;
-    if (buffer.byteLength !== (2 * h + 3 * n) * 4 + h * d + n * h + n * d) throw new Error('dish head does not match its description');
+    if (buffer.byteLength !== n * (8 + meta.inputs)) throw new Error('dish head does not match its description');
     Object.assign(this, meta);
-    let at = 0;
-    const floats = (count) => { at += count * 4; return new Float32Array(buffer, at - count * 4, count); };
-    const ints = (count) => { at += count; return new Int8Array(buffer, at - count, count); };
-    this.hiddenScale = floats(h); this.hiddenBias = floats(h);
-    this.foodScale = floats(n); this.directScale = floats(n); this.bias = floats(n);
-    this.toHidden = ints(h * d); this.toFood = ints(n * h); this.direct = ints(n * d);
+    this.layer = eightBits(new Float32Array(buffer, 0, n), new Float32Array(buffer, n * 4, n), new Int8Array(buffer, n * 8));
     this.known = new Set(meta.foods);
   }
 
   /**
-   * @param {Float32Array} embedding L2-normalised image embedding
+   * @param {Float32Array} features what the recognition model saw
    * @param {{id:string, prob:number}[]} others what the zero-shot head makes of the photo, every food it can name
    * @returns {{id:string, prob:number}[]} every food either head can name, most likely first
    */
-  name(embedding, others) {
-    const x = new Float32Array(this.inputs);
-    for (let i = 0; i < embedding.length; i++) x[i] = embedding[i] * this.embeddingScale;
-    const active = new Float32Array(this.hidden);
-    for (let u = 0; u < active.length; u++) active[u] = Math.max(0, dot(this.toHidden, u * x.length, x) * this.hiddenScale[u] + this.hiddenBias[u]);
-    const opinion = new Map(others.map((o) => [o.id, o.prob]));
-    const scores = this.foods.map((id, f) => {
-      // Start from the zero-shot opinion of this food; a new food has none.
-      const start = opinion.has(id) ? this.trust * Math.log(opinion.get(id) / 1e-5 + 1) : 0;
-      const score = dot(this.toFood, f * active.length, active) * this.foodScale[f]
-        + dot(this.direct, f * x.length, x) * this.directScale[f] + this.bias[f];
-      return (score + start) / this.temperature;
-    });
-    const max = Math.max(...scores);
+  name(features, others) {
+    const scores = this.layer(Float32Array.from(features, (v) => v * this.scale)).map((s) => s / this.temperature);
+    const max = scores.reduce((m, s) => Math.max(m, s), -Infinity);
     const exp = scores.map((s) => Math.exp(s - max));
     const sum = exp.reduce((a, b) => a + b, 0);
 

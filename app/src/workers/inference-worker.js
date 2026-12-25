@@ -16,7 +16,7 @@
 // to download. tools/postbuild.mjs fails a build that names another variant.
 import * as ort from 'onnxruntime-web/wasm';
 import {
-  ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead, PlateHead,
+  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead,
 } from '@nutrilens/food-recognition';
 import { loadModelBytes, MODELS, ModelUnavailableError } from '../model-cache.js';
 
@@ -107,7 +107,7 @@ async function init() {
     labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale,
   }, { probe: await loadProbe() });
   const [dishes, plate] = await Promise.all([loadHead(DishHead, 'dishes'), loadHead(PlateHead, 'plate')]);
-  recognizer = new FoodRecognizer(null, zs, new FusionScorer(vocab), dishes, plate);
+  recognizer = new FoodRecognizer(zs, vocab, dishes, plate);
   console.log('[nutrilens-worker] ready');
   postMessage({ type: 'ready' });
 }

@@ -14,7 +14,7 @@ import onnxruntime as ort
 import pyarrow.parquet as pq
 from PIL import Image, ImageOps
 
-MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../app/public/models')
+MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../data')
 WORKERS = 4
 
 
@@ -59,8 +59,8 @@ def session(path):
 
 
 def work(k, todo, out, swin=True):
-    clip = session('mobileclip-s2/onnx/vision_model_slim.onnx')
-    swin = session('../../../tools/data/swin-food101/onnx/model_int8.onnx') if swin else None
+    clip = session('mobileclip-s2/onnx/vision_model.onnx')
+    swin = session('swin-food101/onnx/model_int8.onnx') if swin else None
     e, s, info = [], [], []; at = table = None; start = time.time()
     for n, (file, group, row, label, split) in enumerate(todo, 1):
         if at != (file, group):

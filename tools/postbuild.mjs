@@ -67,15 +67,16 @@ const record = existsSync(recordPath) ? JSON.parse(readFileSync(recordPath, 'utf
 const files = {};
 for (const url of Object.values(MODELS)) {
   if (existsSync(fileOf(url))) files[url] = createHash('sha256').update(readFileSync(fileOf(url))).digest('hex');
-  else console.warn(`${url} is not in the build (npm run fetch-assets): photo analysis will not work`);
+  else console.warn(`${url} is not in the build: photo analysis will not work`);
 }
 if (record.cache === MODEL_CACHE) {
   for (const [url, sha] of Object.entries(files)) {
-    if (record.files[url] !== sha) {
+    if (record.files[url] && record.files[url] !== sha) {
       problems.push(`${url} changed, but devices that saved it under "${MODEL_CACHE}" would keep the old one: rename MODEL_CACHE in app/src/model-cache.js`);
     }
   }
-} else if (Object.keys(files).length === Object.keys(MODELS).length) {
+}
+if (Object.keys(files).some((url) => !record.files?.[url]) && !problems.length) {
   writeFileSync(recordPath, `${JSON.stringify({ cache: MODEL_CACHE, files }, null, 2)}\n`);
   console.log(`recorded the models saved as ${MODEL_CACHE}; commit tools/model-fingerprints.json`);
 }

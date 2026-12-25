@@ -95,7 +95,7 @@ const pending = new Map();
 
 /** A worker error in words the user can act on: a missing model names only a file. */
 const workerError = (m) => Object.assign(new Error(m.unavailable
-  ? 'This needs a model that is not on this device yet. Go online once, then use Settings → Photos without a connection → Download all models.'
+  ? 'The camera is not on this device yet. Go online once and take a photo, or use You → Photos without a connection → Save the camera now.'
   : m.message), { unavailable: m.unavailable });
 
 /** Start the model worker, and once more on a single thread if threads are what failed. */
@@ -411,6 +411,7 @@ function resetResultUI() {
   $('search-results').hidden = true;
   $('search-input').value = '';
   $('meal-card').hidden = true;
+  $('btn-add-dish').hidden = true;
   $('correction').hidden = false;
   $('btn-save').disabled = false;
   $('photo-hint').hidden = false;
@@ -518,6 +519,7 @@ $('search-input').addEventListener('input', async (e) => {
 function renderPortion() {
   const card = $('portion-card');
   card.hidden = false;
+  $('btn-add-dish').hidden = false;
   const kcal = (foodById(state.selectedId)?.per100g?.kcal ?? 0) * state.grams / 100;
   // Amounts people eat of one dish run from about half the usual to twice it.
   $('portion-note').textContent = state.portionSet ? ''
@@ -575,6 +577,7 @@ function showMealCard() {
 function renderMeal() {
   const meal = state.meal;
   $('meal-card').hidden = false;
+  $('btn-add-dish').hidden = false;
   $('meal-count').textContent = `${meal.items.length} dish${meal.items.length > 1 ? 'es' : ''}`;
   renderPlate($('meal-items'), meal, {
     onChanged: ({ rerender = false } = {}) => {
@@ -992,7 +995,7 @@ async function appSaved() {
 /**
  * Save the app and all model files into Cache Storage, directly from the page;
  * rejects if any of them could not be kept. Deliberately NOT delegated to the
- * service worker: SWs are terminated by the browser mid-download on ~100 MB
+ * service worker: SWs are terminated by the browser mid-download on large
  * files, and page-side caching also works on the very first visit before the
  * SW controls the page.
  */
@@ -1016,7 +1019,7 @@ function swPrefetch(onProgress) {
 }
 
 /**
- * The barcode table is small next to the models (~4 MB against ~90 MB), so it
+ * The barcode table is small (~4 MB), so it
  * is fetched in the background on the first online visit rather than behind a
  * button: the first scan should work even if that scan happens offline.
  */
@@ -1052,7 +1055,7 @@ async function refreshPrefetchButton() {
     const reg = await navigator.serviceWorker?.getRegistration();
     const ready = !!reg?.active && await modelsSaved(Object.values(MODELS));
     btn.disabled = ready;
-    btn.textContent = ready ? 'Available offline' : 'Download all models';
+    btn.textContent = ready ? 'Available offline' : 'Save the camera now';
   } catch { /* Cache Storage unavailable: leave the button as it is */ }
 }
 

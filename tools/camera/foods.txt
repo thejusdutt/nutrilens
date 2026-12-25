@@ -284,3 +284,11 @@ Ice cream|Ice cream|90|dairy-ice-cream|scoop 50
 Sorbet|Sorbet|80|sorbet|scoop 50
 Chocolate mousse|Chocolate mousse|90|chocolate-mousse mousse|serving
 Custard|Custard|120|vanille-cream-cooked-custard-creme-dessert panna-cotta|serving
+Olive oil|Olive oil|10||spoonful
+Gazpacho|Gazpacho|250||bowl
+Spanish omelette|Tortilla española|150||slice
+Paella|Paella|300||serving
+Croquettes|Croquetas|100||croquette 35
+Potato and tuna salad|Potato salad|200||serving
+Cocoa with milk|Hot chocolate / cocoa, made with whole or reduced fat (2%) milk|240||cup
+Granola|Cereals ready-to-eat, granola, homemade|50||handful

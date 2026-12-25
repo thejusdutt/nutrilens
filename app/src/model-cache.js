@@ -10,7 +10,7 @@
  *
  * public/sw.js does not import this: it is a classic service worker and only
  * *serves* these caches, it never writes model bytes (browsers terminate
- * service workers mid-transfer on ~100 MB bodies).
+ * service workers mid-transfer on large bodies).
  */
 
 /**
@@ -22,15 +22,15 @@ export const MODEL_CACHE = 'nutrilens-models-v1';
 
 /** Every model file the app loads. Photo analysis works offline when all are saved. */
 export const MODELS = {
-  recognizer: '/models/mobileclip-s2/onnx/vision_model_slim.onnx',
+  recognizer: '/models/camera/model.onnx',
 };
 
 /**
- * Files earlier versions saved and this one does not use: until December 2026 the
- * app carried a 93 MB Food-101 classifier, whose job the dish head learned, and a
- * slower export of the recognition model.
+ * Files earlier versions saved and this one does not use: a 93 MB Food-101 classifier,
+ * the 72 MB model the camera learned from, and one that traced outlines.
  */
 export const RETIRED_MODELS = [
+  '/models/mobileclip-s2/onnx/vision_model_slim.onnx',
   '/models/swin-food101/onnx/model_int8.onnx',
   '/models/swin-food101/config.json',
   '/models/mobileclip-s2/onnx/vision_model_fp16.onnx',
@@ -145,7 +145,7 @@ async function fetchParts(url, manifest, onProgress) {
 
 /**
  * @private Stream a whole file to bytes with throttled progress.
- * `no-store` bypasses the HTTP disk cache: ~100 MB writes to it can fail with
+ * `no-store` bypasses the HTTP disk cache: large writes to it can fail with
  * ERR_CACHE_WRITE_FAILURE, and Cache Storage is our persistence layer anyway.
  * Length is deliberately NOT checked against Content-Length here — on hosts
  * that compress responses it reports the encoded size, not the decoded one.

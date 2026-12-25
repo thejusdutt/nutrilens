@@ -1,5 +1,12 @@
 import { resizeShortestSide, centerCrop, toTensor } from '@nutrilens/image-preprocess';
-import { softmax } from './swin-classifier.js';
+
+/** Numerically stable softmax. */
+export function softmax(logits) {
+  const max = logits.reduce((m, v) => Math.max(m, v), -Infinity);
+  const out = Float32Array.from(logits, (v) => Math.exp(v - max));
+  const sum = out.reduce((s, v) => s + v, 0);
+  return out.map((v) => v / sum);
+}
 
 /**
  * Open-vocabulary zero-shot classifier: CLIP-style vision tower + a matrix of

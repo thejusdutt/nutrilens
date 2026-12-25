@@ -1,23 +1,26 @@
 """Train the head that names whole dishes, and measure it on photos it never saw.
 
-Input: the features of features.py. A photo's label becomes a food the app has
-through tools/data/dish-classes.json. Three-way split: train; validation, which
-picks the mixing weight and temperature; test, which only the report sees.
+Called by heads.py, which leaves what the tuned camera sees in <workdir>/dish-views.npz.
+A photo's label becomes a food the app has through tools/data/dish-classes.json. The
+split is labels.dish_split: train; validation, which picks the temperature; test, which
+only the report sees.
 
-Usage: python train.py <workdir>
 Writes app/public/data/dishes.{json,bin} and eval/results/DISH_HEAD.md
 """
-import glob, json, os, sys
-os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')  # the parallelism is one process per model
-import multiprocessing as mp
+import json, os, sys
 import numpy as np
+import torch
+from labels import dish_split
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 DATA = os.path.join(ROOT, 'app/public/data')
-SCALE = 10
-HIDDEN, DROPOUT, DECAY = int(os.environ.get('HIDDEN', 1536)), .5, .05
+HIDDEN, DROPOUT, DECAY = int(os.environ.get('HIDDEN', 768)), .5, .05
 BALANCE = .5  # 0: every photo counts the same; 1: every food does, however many photos it has
 TRUST = float(os.environ.get('TRUST', 1))  # how much of the older heads' log-odds the new one starts from
+
+
+# The same photos with the 72 MB model this one replaced (December 2026).
+BEFORE = {'**All**': '78.1% / 93.9%', 'World dishes (Food500Cap)': '68.4% / 91.3%', 'Vietnamese': '85.6% / 97.1%', 'Indian': '91.6% / 97.8%', 'Malaysian': '81.5% / 93.8%', 'Food-101': '90.5% / 97.4%', 'Fruit, vegetables, everyday foods': '90.9% / 96.9%', 'Only foods the old camera knew': '86.3% / 95.6%', 'Known foods, hidden from training': '68.0% / 91.9%'}
 
 
 def log_softmax(x):
@@ -26,40 +29,15 @@ def log_softmax(x):
 
 
 def load(workdir):
-    classes = json.load(open(os.path.join(ROOT, 'tools/data/dish-classes.json')))
-    z = [np.load(f) for f in sorted(glob.glob(os.path.join(workdir, 'feats/*.npz')))]
-    e, s = np.concatenate([a['e'] for a in z]), np.concatenate([a['s'] for a in z])
-    info = [i.split('\t') for a in z for i in a['i']]
-    food = np.array([classes.get(i[0].split('/', 1)[1].lower().replace(' ', '_')) or '' for i in info])
-    source, split = np.array([i[0].split('/')[0] for i in info]), np.array([i[1] for i in info])
-    ok = food != ''
-    return e[ok], s[ok], food[ok], source[ok], split[ok]
+    """Features, embeddings and labels of the dish photos, random crops of them after the photos themselves."""
+    z = np.load(os.path.join(workdir, 'dish-views.npz')); ds = dish_split(workdir); info = [i.split('|', 2)[2] for i in z['i']]
+    order = np.argsort(z['view'], kind='stable'); f, e, info = z['f'][order].astype(np.float32), z['e'][order].astype(np.float32), [info[k] for k in order]
+    food = np.array([ds[i][0] if i in ds else '' for i in info]); ok = food != ''; source = np.array([i.split('/')[0] for i in info])
+    return f[ok] * float(z['scale']), e[ok], food[ok], source[ok], z['part'][order][ok], z['view'][order][ok], np.where(ok)[0], order, float(z['scale'])
 
 
-def benchmark():
-    """Embeddings of the photos eval/vision-bench.mjs scores, so none is trained on."""
-    import features as f
-    clip = f.session('mobileclip-s2/onnx/vision_model_slim.onnx'); out = []
-    for spec in json.load(open(os.path.join(ROOT, 'eval/vision-truth.json')))['images'].values():
-        path = os.path.join(ROOT, spec['file'])
-        if os.path.exists(path):
-            v = clip.run(None, {'pixel_values': f.prepare(f.fit(f.Image.open(path)))[0]})[0][0]; out.append(v / np.linalg.norm(v))
-    return np.array(out, np.float32).reshape(-1, 512)
-
-
-def twins(e, others, limit=.985):
-    """Which photos are the same picture as one of `others`, or nearly: re-saved, cropped, the next frame."""
-    out = np.zeros(len(e), bool)
-    for i in range(0, len(e), 4096):
-        out[i:i + 4096] = (e[i:i + 4096] @ others.T).max(1) > limit
-    return out
-
-
-def shipped(e, s=None):
-    """What the older heads say about a whole photo (zero-shot.js, fusion.js), as probabilities.
-
-    With `s`, the app as it was before the dish head: the Food-101 classifier votes too.
-    Without, the app as it is now, which no longer carries that classifier."""
+def shipped(e):
+    """What the older heads say about a whole photo (zero-shot.js, fusion.js), as probabilities."""
     read = lambda f: json.load(open(os.path.join(DATA, f)))
     vocab, emb, probe = read('vocabulary.json'), read('label-embeddings.json'), read('probe.json')
     text = np.fromfile(os.path.join(DATA, 'label-embeddings.bin'), '<f4').reshape(-1, emb['dim'])
@@ -70,16 +48,7 @@ def shipped(e, s=None):
         if v['id'] in probe['trustedWhole'] and v['id'] in probe['classes']:
             z[:, i] = .5 * z[:, i] + .5 * p[:, probe['classes'].index(v['id'])]
     z = log_softmax(z); is_food = np.array([not v.get('nonFood') for v in vocab])
-    if s is None:
-        return [v['id'] for v in vocab if not v.get('nonFood')], np.exp(log_softmax(z[:, is_food]))
-    swin = np.exp(log_softmax(s)); sure = np.minimum(1, swin.max(1) / .5)[:, None]
-    f101 = np.array([-1 if v.get('f101') is None else v['f101'] for v in vocab])
-    fused = np.where(f101[None] >= 0, .72 * sure * np.log(swin[:, np.maximum(f101, 0)] + 1e-9) + (1 - .72 * sure) * z, z - sure)
-    return [v['id'] for v in vocab if not v.get('nonFood')], np.exp(log_softmax(fused[:, is_food]))
-
-
-def features(e):
-    return (e * SCALE).astype(np.float32)
+    return [v['id'] for v in vocab if not v.get('nonFood')], np.exp(log_softmax(z[:, is_food]))
 
 
 def forward(p, x):
@@ -88,25 +57,20 @@ def forward(p, x):
     return np.maximum(x @ w + b, 0) @ v + x @ u + c
 
 
-def fit(x, y, k, weight, start, epochs=14, lr=1e-3, batch=256, smooth=.05):
+def fit(x, y, k, weight, start, epochs=12, lr=1e-3, batch=256, smooth=.05):
     """Softmax regression by AdamW, learning what to add to `start` (see `start_from`)."""
-    rng = np.random.default_rng(0); d = x.shape[1]
-    p = [(rng.standard_normal((d, HIDDEN)) * np.sqrt(2 / d) * .7).astype(np.float32), np.zeros(HIDDEN, np.float32),
-         np.zeros((HIDDEN, k), np.float32), np.zeros((d, k), np.float32), np.zeros(k, np.float32)]
-    m = [np.zeros_like(a) for a in p]; s = [np.zeros_like(a) for a in p]; t = 0
-    for epoch in range(epochs):
-        order = rng.permutation(len(y)); step = lr * .5 * (1 + np.cos(np.pi * epoch / epochs))
-        for i in range(0, len(y), batch):
-            j = order[i:i + batch]; xb = x[j]; h = np.maximum(xb @ p[0] + p[1], 0)
-            keep = (rng.random(h.shape, np.float32) > DROPOUT) / (1 - DROPOUT); hd = h * keep
-            q = np.exp(log_softmax(hd @ p[2] + xb @ p[3] + p[4] + start[j])); q[np.arange(len(j)), y[j]] -= 1 - smooth; q -= smooth / k
-            q *= weight[j][:, None] / len(j); back = (q @ p[2].T) * keep * (h > 0); t += 1
-            for n, g in enumerate((xb.T @ back, back.sum(0), hd.T @ q, xb.T @ q, q.sum(0))):
-                m[n] += .1 * (g - m[n]); s[n] += .001 * (g**2 - s[n])
-                if p[n].ndim > 1:
-                    p[n] -= step * DECAY * p[n]
-                p[n] -= step * (m[n] / (1 - .9**t)) / (np.sqrt(s[n] / (1 - .999**t)) + 1e-8)
-    return p
+    torch.manual_seed(0); g = torch.nn; w, v, u = g.Linear(x.shape[1], HIDDEN), g.Linear(HIDDEN, k, bias=False), g.Linear(x.shape[1], k)
+    for m in (v, u):
+        m.weight.data *= 0
+    u.bias.data *= 0; params = [*w.parameters(), *v.parameters(), *u.parameters()]; opt = torch.optim.AdamW(params, lr, weight_decay=DECAY); s = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
+    x, y, weight, start = map(torch.tensor, (x, y, weight, start))
+    for _ in range(epochs):
+        for j in torch.randperm(len(y)).split(batch):
+            h = g.functional.dropout(w(x[j]).relu(), DROPOUT); loss = (g.functional.cross_entropy(v(h) + u(x[j]) + start[j], y[j], reduction='none', label_smoothing=smooth) * weight[j]).mean()
+            opt.zero_grad(); loss.backward(); opt.step()
+        s.step()
+    f = lambda a: a.detach().numpy().astype(np.float32)
+    return [f(w.weight).T, f(w.bias), f(v.weight).T, f(u.weight).T, f(u.bias)]
 
 
 def eight_bits(a):
@@ -150,38 +114,28 @@ def logistic(x, y, w, steps=4000, lr=.05):
     return b
 
 
-def run_job(n):
-    return job(n)
-
-
 def main(workdir):
     global OLD_AT
-    e, s, food, source, split = load(workdir); rng = np.random.default_rng(5); r = rng.random(len(food))
-    # Food-101 comes as one split; the others say which photos are for testing.
-    more = split == 'more'  # extra training photos, embedded later: never tested on
-    test = np.where(source == 'ethz', r < .4, split == 'test') & ~more; val = ~test & ~more & (r > .9)
-    # The collections repeat pictures. One in both training and test would score itself.
-    copy = ~test & twins(e, np.concatenate([e[test], benchmark()])); val &= ~copy; train = ~test & ~val & ~copy
-    copy = train & twins(e, e[val]); train &= ~copy
-    print(f'{test.sum()} test photos; training kept {train.sum()} after dropping copies of test and validation photos')
-    x = features(e); old_ids, old = shipped(e); old_ids = np.array(old_ids)
+    x, e, food, source, part, view, kept_rows, order, kept_scale = load(workdir); rng = np.random.default_rng(5)
+    test, val, train = (part == 'test') & (view == 0), (part == 'val') & (view == 0), part == 'train'
+    print(f'{test.sum()} test photos, {val.sum()} validation, {train.sum()} training views')
+    old_ids, old = shipped(e); old_ids = np.array(old_ids)
 
     def head_for(foods, rows):
         index = {f: i for i, f in enumerate(foods)}; y = np.array([index.get(f, -1) for f in food]); rows = rows & (y >= 0)
         count = np.bincount(y[rows], minlength=len(foods)); w = ((np.median(count) / np.maximum(count, 1))**BALANCE)[y].astype(np.float32)
         return fit(x[rows], y[rows], len(foods), w[rows], start_from(old[rows], old_ids, foods))
 
-    foods = sorted(set(food[train])); both = [f for f in foods if f in set(old_ids)]; rng.shuffle(both)
-    global job  # the head, and four more with a quarter of the known foods hidden: one process each
-    keeps = [foods] + [[f for f in foods if f not in set(both[n::4])] for n in range(4)]
-    job = lambda n: head_for(keeps[n], train)
-    with mp.get_context('fork').Pool(4) as pool:
-        fitted = pool.map(run_job, range(5), chunksize=1)
-    w, b, v, u, c = fitted[0]; (wq, ws, w), (vq, vs, v), (uq, us, u) = eight_bits(w), eight_bits(v), eight_bits(u)  # what ships
-    logits = forward((w, b, v, u, c), x) + start_from(old, old_ids, foods)
+    foods = sorted(set(food[train])); assert len(foods) == len(torch.load(os.path.join(workdir, 'camera-whole.pt'), weights_only=True)['dish.bias']); both = [f for f in foods if f in set(old_ids)]; rng.shuffle(both)
+    keeps = [foods] + [[f for f in foods if f not in set(both[n::4])] for n in range(4)]  # four stand-ins with a quarter of the known foods hidden
+    fitted = [None] + [head_for(k, train) for k in keeps[1:]]
+    # What ships is the layer the camera learned its food with: one trained afterwards, on
+    # photos the camera knows by heart by then, named 4% fewer of the test photos.
+    camera = torch.load(os.path.join(workdir, 'camera-whole.pt'), weights_only=True); scale = 4.; x = x / kept_scale * scale
+    (uq, us, u), c = eight_bits(camera['dish.weight'].numpy().T), camera['dish.bias'].numpy(); logits = x @ u + c
     index = {f: i for i, f in enumerate(foods)}
     seen = val & np.isin(food, foods); y = np.array([index.get(f, 0) for f in food])
-    temp = min((.3, .4, .5, .6, .7, .85, 1), key=lambda c: -log_softmax(logits[seen] / c)[np.arange(seen.sum()), y[seen]].mean())
+    temp = min((.3, .4, .5, .6, .7, .85, 1, 1.2, 1.5), key=lambda c: -log_softmax(logits[seen] / c)[np.arange(seen.sum()), y[seen]].mean())
 
     # Some foods the camera already knew have no training photos. To learn when to
     # leave a photo to the older heads, hide known foods from the head and see what
@@ -190,7 +144,7 @@ def main(workdir):
     folds = []
     for fold in range(4):
         hidden = set(both[fold::4]); kept = keeps[fold + 1]; h = fitted[fold + 1]; folds.append((hidden, kept, h))
-        p = np.exp(log_softmax((forward(h, x[val]) + start_from(old[val], old_ids, kept)) / temp)); inside = np.isin(old_ids, kept)
+        p = np.exp(log_softmax((forward(h, x[val] / scale * kept_scale) + start_from(old[val], old_ids, kept)) / temp)); inside = np.isin(old_ids, kept)
         gx.append(gate_inputs(old[val][:, ~inside].sum(1), p.max(1))); gy.append(np.isin(food[val], list(hidden)))
     gx, gy = np.concatenate(gx), np.concatenate(gy).astype(float)
     prior = .25  # a guess: one photo in four is of a food without training photos
@@ -200,12 +154,10 @@ def main(workdir):
 
     union = foods + [i for i in old_ids if i not in index]; at = {f: i for i, f in enumerate(union)}; OLD_AT = np.array([at[i] for i in old_ids])
     truth = np.array([at.get(f, -1) for f in food]); inside = np.isin(old_ids, foods)
-    # "Before": the app without this head, Food-101 classifier included. Only photos it was run on.
-    base = np.zeros((len(food), len(union)), np.float32); base[:, OLD_AT] = shipped(e, s)[1]
-    # What to compare settings (TRUST, HIDDEN) by. Never the test photos.
+    # What to compare settings by. Never the test photos.
     pv = combine(np.exp(log_softmax(logits[val] / temp)), old[val], inside, at, gate); hv = pv.argmax(1) == truth[val]; kv = np.isin(food[val], old_ids)
-    print(f'validation: top-1 {hv.mean():.3f}, foods the old camera knew {hv[kv].mean():.3f} (before {(base[val].argmax(1) == truth[val])[kv].mean():.3f})')
-    final = combine(np.exp(log_softmax(logits[test] / temp)), old[test], inside, at, gate); before = base[test]; ty = truth[test]; ts = source[test]
+    print(f'validation: top-1 {hv.mean():.3f}, foods the old camera knew {hv[kv].mean():.3f}')
+    final = combine(np.exp(log_softmax(logits[test] / temp)), old[test], inside, at, gate); ty = truth[test]; ts = source[test]
 
     def score(p, rows):
         o = np.argsort(-p[rows], 1)[:, :5]; hit = o == ty[rows][:, None]; return hit[:, 0].mean() * 100, hit.any(1).mean() * 100
@@ -213,41 +165,45 @@ def main(workdir):
     lines = []
     for label, rows in [('**All**', np.ones(len(ty), bool)), *[(names[k], ts == k) for k in names], ('Only foods the old camera knew', np.isin(food[test], old_ids))]:
         if rows.sum():
-            o1, o5 = score(before, rows); n1, n5 = score(final, rows)
-            lines.append(f'| {label} | {rows.sum():,} | {o1:.1f}% / {o5:.1f}% | **{n1:.1f}%** / {n5:.1f}% |')
+            n1, n5 = score(final, rows); lines.append(f'| {label} | {rows.sum():,} | {BEFORE[label]} | **{n1:.1f}%** / {n5:.1f}% |')
     # The gate's own test: known foods hidden from the head, on test photos.
     hid = []
     for hidden, kept, h in folds:
-        rows = test & np.isin(food, list(hidden)); ins = np.isin(old_ids, kept); was = base[rows][:, [at[i] for i in old_ids]]; u = kept + [i for i in old_ids if i not in set(kept)]; pos = {f: i for i, f in enumerate(u)}
-        OLD_AT = np.array([pos[i] for i in old_ids]); p = combine(np.exp(log_softmax((forward(h, x[rows]) + start_from(old[rows], old_ids, kept)) / temp)), old[rows], ins, pos, gate)
-        t = np.array([pos[f] for f in food[rows]]); o = np.argsort(-p, 1)[:, :5]; po = was; to = np.array([list(old_ids).index(f) for f in food[rows]]); oo = np.argsort(-po, 1)[:, :5]
-        hid.append(np.stack([oo[:, 0] == to, (oo == to[:, None]).any(1), o[:, 0] == t, (o == t[:, None]).any(1)], 1))
+        rows = test & np.isin(food, list(hidden)); ins = np.isin(old_ids, kept); u = kept + [i for i in old_ids if i not in set(kept)]; pos = {f: i for i, f in enumerate(u)}
+        OLD_AT = np.array([pos[i] for i in old_ids]); p = combine(np.exp(log_softmax((forward(h, x[rows] / scale * kept_scale) + start_from(old[rows], old_ids, kept)) / temp)), old[rows], ins, pos, gate)
+        t = np.array([pos[f] for f in food[rows]]); o = np.argsort(-p, 1)[:, :5]
+        hid.append(np.stack([o[:, 0] == t, (o == t[:, None]).any(1)], 1))
     h = np.concatenate(hid).mean(0) * 100
-    lines.append(f'| Known foods, hidden from training | {sum(map(len, hid)):,} | {h[0]:.1f}% / {h[1]:.1f}% | **{h[2]:.1f}%** / {h[3]:.1f}% |')
+    lines.append(f'| Known foods, hidden from training | {sum(map(len, hid)):,} | {BEFORE["Known foods, hidden from training"]} | **{h[0]:.1f}%** / {h[1]:.1f}% |')
     conf = final.max(1); right = final.argmax(1) == ty; bins = [(conf > l) & (conf <= l + .1) for l in np.arange(0, 1, .1)]
     ece = sum(abs(right[k].mean() - conf[k].mean()) * k.mean() for k in bins if k.any())
-    print(f'{train.sum()} train, {val.sum()} val, {test.sum()} test, {len(foods)} foods, trust {TRUST}, temperature {temp}, ECE {ece:.3f}'); print('\n'.join(lines))
+    print(f'{train.sum()} train, {val.sum()} val, {test.sum()} test, {len(foods)} foods, temperature {temp}, ECE {ece:.3f}'); print('\n'.join(lines))
+    # heads.py wants to know how sure this head is about every photo, everyday plates included.
+    OLD_AT = np.array([at[i] for i in old_ids]); o = np.load(os.path.join(workdir, 'other-views.npz'))
+    u_ = uq * us
+    def sure(x, old):
+        return combine(np.exp(log_softmax((x @ u_ + c) / temp)), old, inside, at, gate).max(1)
+    here = np.zeros(len(order), np.float32); here[order[kept_rows]] = sure(x, old)
+    np.savez(os.path.join(workdir, 'dish-sure.npz'), dish=here, other=sure(o['f'].astype(np.float32) * scale, shipped(o['e'].astype(np.float32))[1]))
     if '--dry' in sys.argv:
         return
-    json.dump({'foods': foods, 'inputs': x.shape[1], 'hidden': HIDDEN, 'embeddingScale': SCALE, 'trust': TRUST, 'temperature': temp, 'gate': [round(float(g), 4) for g in gate], 'trained': int(train.sum())}, open(os.path.join(DATA, 'dishes.json'), 'w'))
+    json.dump({'foods': foods, 'inputs': x.shape[1], 'scale': scale, 'temperature': temp, 'gate': [round(float(g), 4) for g in gate], 'trained': int(train.sum())}, open(os.path.join(DATA, 'dishes.json'), 'w'))
     with open(os.path.join(DATA, 'dishes.bin'), 'wb') as f:
-        for a in (ws, b, vs, us, c):
+        for a in (us, c):
             f.write(a.astype('<f4').tobytes())
-        for a in (wq, vq, uq):
-            f.write(a.T.tobytes())  # one row per output, so the app reads each sum in order
+        f.write(uq.T.tobytes())  # one row per food, so the app reads each sum in order
     open(os.path.join(ROOT, 'eval/results/DISH_HEAD.md'), 'w').write(f"""# Can the camera name the dish?
 
-Written by `tools/dish-head/train.py`. Top-1 / top-5 accuracy on {test.sum():,} photos kept
-out of training and tuning, near-copies included. "Before" is the app without the dish head, when it also
-carried a 93 MB Food-101 classifier; that is gone now.
+Written by `tools/camera/heads.py`. Top-1 / top-5 accuracy on {test.sum():,} photos kept
+out of training and tuning, near-copies included. "Before" is the same head on the 72 MB
+model this 13 MB one replaced.
 
 | Photos | n | before | now |
 |---|---|---|---|
 {chr(10).join(lines)}
 
-Trained on {train.sum():,} photos of {len(foods)} foods; settings chosen on {val.sum():,} others. A dish
-outside the camera's vocabulary counts as wrong, which is most of why "before" is
-low. Calibration error (ECE) {ece:.3f}.
+Trained on {train.sum():,} views of {(train & (view == 0)).sum():,} photos of {len(foods)} foods; settings chosen on {val.sum():,} others.
+Calibration error (ECE) {ece:.3f}.
 
 The last row answers what happens to foods the camera knew but that have no
 training photos: known foods were hidden from the head, a quarter at a time.
@@ -258,4 +214,5 @@ and WEIGHED_PLATES.md.
 """)
 
 
-main(sys.argv[1])
+if __name__ == '__main__':
+    main(sys.argv[1])

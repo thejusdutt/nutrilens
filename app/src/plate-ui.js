@@ -143,7 +143,7 @@ function openGramEntry(it, done) {
  * plus a search over every food the app knows.
  *
  * The same sheet adds a dish the scan missed: pass an item with no candidates
- * and a title of "Add a dish".
+ * and a title of "Add another food".
  */
 export function openFixSheet(it, { onPick, title = 'What is this?', intro }) {
   const results = el('div.fix-list');
@@ -192,7 +192,7 @@ export function openFixSheet(it, { onPick, title = 'What is this?', intro }) {
  */
 export function openAddDish(onAdd) {
   openFixSheet({ id: null, grams: 100, candidates: [] }, {
-    title: 'Add a dish',
+    title: 'Add another food',
     intro: 'Anything the scan missed — it starts at a typical serving, then step it to size.',
     onPick: onAdd,
   });

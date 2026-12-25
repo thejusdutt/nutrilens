@@ -1,6 +1,0 @@
-{
-  "date": "2026-07-17T16:00:21.669Z",
-  "swinVariant": "int8",
-  "runtime": "onnxruntime-node 23.9.0",
-  "vocabSize": 239
-}

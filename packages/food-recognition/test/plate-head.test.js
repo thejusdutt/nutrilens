@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PlateHead, howMuch, tidy } from '../src/plate-head.js';
-import { FoodRecognizer, FusionScorer } from '../src/index.js';
+import { FoodRecognizer } from '../src/index.js';
 
 /** Two inputs; three foods; one hidden unit that carries the calories. */
 function head(over = {}) {
@@ -58,7 +58,7 @@ describe('a photo of plain things', () => {
     const dishes = { inputs: 2, name: () => [{ id: 'kaya-toast', prob: dishProb }] };
     const h = head();
     h.read = () => ({ foods: [{ id: 'toast', prob: 0.8 }, { id: 'water', prob: 0.7 }, { id: 'ham', prob: 0.1 }], kcal: 88, everyday });
-    return new FoodRecognizer(null, zeroShot, new FusionScorer(vocab), dishes, h);
+    return new FoodRecognizer(zeroShot, vocab, dishes, h);
   };
 
   it('lists what is there', async () => {

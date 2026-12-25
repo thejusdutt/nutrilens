@@ -1,8 +1,6 @@
 {
   "cache": "nutrilens-models-v1",
   "files": {
-    "/models/mobileclip-s2/onnx/vision_model_slim.onnx": "339ae481d3284940b8f4d08d16511f26411916b402d7794896ff941a37b4ea5d",
-    "/models/slimsam/onnx/vision_encoder_quantized.onnx": "cce23c7b2e5d4f330932738fb67ba518e04b0d99ccdd1cccd22a7da4e01f2971",
-    "/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx": "cb90b279f549d2cab7fd6e20c38522438c65d84bdcca3d2a764cff7d857fdce2"
+    "/models/camera/model.onnx": "0c28bad74818b0df9e316040e639559c5563de02caf8241604b40cb05e3eb894"
   }
 }

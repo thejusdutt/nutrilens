@@ -121,9 +121,6 @@
               <div id="plate-macros" class="plate-macros"></div>
             </div>
             <div id="meal-items" class="meal-items"></div>
-            <div class="plate-actions">
-              <button id="btn-add-dish" class="ghost">Add a dish</button>
-            </div>
           </div>
           <div id="candidates" class="candidates"></div>
           <div id="portion-card" class="card" hidden>
@@ -136,6 +133,7 @@
             </div>
             <p id="portion-note" class="muted tiny"></p>
           </div>
+          <button id="btn-add-dish" class="ghost" hidden>Add another food</button>
           <div id="nutrition-card" class="card" hidden>
             <div class="card-head">
               <h3 id="nutrition-title">Nutrition</h3>
@@ -267,8 +265,8 @@
 
       <details class="card">
         <summary><h3>Photos without a connection</h3></summary>
-        <p class="muted">Download the recognition models once (~90 MB) and photos work with no connection. The download starts only when you press the button.</p>
-        <button id="btn-prefetch" class="primary">Download all models</button>
+        <p class="muted">The camera model (13 MB) is saved with your first photo, and photos then work with no connection. Going somewhere without one before that? Save it now.</p>
+        <button id="btn-prefetch" class="primary">Save the camera now</button>
         <progress id="prefetch-progress" max="1" value="0" hidden></progress>
         <p id="barcode-db-status" class="muted tiny" role="status" aria-live="polite"></p>
         <p id="storage-status" class="muted tiny" role="status" aria-live="polite"></p>
@@ -292,7 +290,7 @@
 
       <details class="card">
         <summary><h3>About</h3></summary>
-        <p class="muted tiny">Recognition runs MobileCLIP-S2 and SlimSAM, with a dish classifier trained for this app, in your browser via ONNX Runtime Web.
+        <p class="muted tiny">Recognition runs in your browser via ONNX Runtime Web: a MobileCLIP model trained further for this app on photos of dishes, everyday plates and weighed meals.
           Nutrition data: USDA FoodData Central (FNDDS 2021–2023 and SR Legacy). Foods marked “Estimate” are computed from a typical recipe over USDA ingredients. Packaged products: © Open Food Facts contributors, bundled under the Open Database License (ODbL 1.0); the bundled table is a derived database under the same licence.
           Exercise energy: 2011 Compendium of Physical Activities with the ACSM formula.
           Estimates are informational, not medical advice.</p>

@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as ort from 'onnxruntime-node';
 import {
-  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead, PlateHead,
+  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead,
 } from '@nutrilens/food-recognition';
 import { ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
@@ -92,20 +92,12 @@ export async function createRecognizer(opts = {}) {
   const embBuf = readFileSync(join(dataDir, 'label-embeddings.bin'));
   const matrix = new Float32Array(embBuf.buffer, embBuf.byteOffset, embBuf.byteLength / 4);
 
-  // The Food-101 classifier left the app in December 2026; run-eval.mjs still measures it.
-  let swin = null; let labels = null;
-  if (opts.swin) {
-    const cfg = JSON.parse(readFileSync(join(root, 'tools/data/swin-food101/config.json'), 'utf8'));
-    labels = Object.entries(cfg.id2label).sort((a, b) => a[0] - b[0]).map(([, l]) => l);
-    swin = await SwinFoodClassifier.load(ort, join(root, `tools/data/swin-food101/onnx/model_${opts.swinVariant ?? 'int8'}.onnx`), labels, { temperature: opts.temperature ?? 1 });
-  }
   const zs = await ZeroShotFoodClassifier.load(
     ort,
-    join(models, 'mobileclip-s2/onnx/vision_model_slim.onnx'),
+    join(models, 'camera/model.onnx'),
     { labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale },
     { probe: loadProbe(dataDir, opts.probe), probeAlpha: opts.probeAlpha },
   );
-  const scorer = new FusionScorer(vocab, opts.fusion ?? {});
   const head = (Head, file) => {
     if (!existsSync(join(dataDir, `${file}.json`))) return null;
     const bin = readFileSync(join(dataDir, `${file}.bin`));
@@ -113,5 +105,5 @@ export async function createRecognizer(opts = {}) {
   };
   const dishHead = opts.dishHead === false ? null : head(DishHead, 'dishes');
   const plateHead = opts.plateHead === false ? null : head(PlateHead, 'plate');
-  return { recognizer: new FoodRecognizer(swin, zs, scorer, dishHead, plateHead), swin, zs, scorer, vocab, labels };
+  return { recognizer: new FoodRecognizer(zs, vocab, dishHead, plateHead), zs, vocab };
 }

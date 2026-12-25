@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Fetch all runtime model assets and source datasets.
-# Models land in app/public/models/<name>/ mirroring the HF repo layout that
-# transformers.js expects when env.localModelPath points at app/public/models.
+# Fetch what is needed to rebuild the food data and to train the camera. The app itself
+# needs none of it: its one model is in the repository (app/public/models/camera).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,41 +13,22 @@ get () { # get <dest> <url>
   curl -fsSL --retry 3 -o "$dest.part" "$url" && mv "$dest.part" "$dest"
 }
 
-# --- Swin-Food101 classifier: build time and evaluation only since December 2026 ---
-# The database build reads its label list; tools/dish-head uses it as the "before".
+# --- Food-101 classifier: the database build reads its list of labels ---
 SWIN=$HF/onnx-community/swin-finetuned-food101-ONNX/resolve/main
 get tools/data/swin-food101/onnx/model_int8.onnx   "$SWIN/onnx/model_int8.onnx"
 get tools/data/swin-food101/config.json            "$SWIN/config.json"
-get tools/data/swin-food101/preprocessor_config.json "$SWIN/preprocessor_config.json"
 
-# --- MobileCLIP-S2 (zero-shot open-vocabulary head) ---
-# Stored in 16 bits, computed in 32 (tools/slim-model.mjs): the fp16 export gives the
-# same answers a quarter slower. The int8 export is unusable: quantised arithmetic
-# destroys CLIP vision towers (measured: cosine sims collapse to noise).
-# S2 over S0: +25-60pt zero-shot top-1 on out-of-Food-101 foods (see eval).
+# --- MobileCLIP-S2: its text half turns food names into the vectors the camera compares
+# a photo with (tools/build-embeddings.mjs); its picture half taught the camera ---
 MC=$HF/Xenova/mobileclip_s2/resolve/main
 get tools/data/mobileclip-s2/onnx/vision_model.onnx "$MC/onnx/vision_model.onnx"
-[ -s app/public/models/mobileclip-s2/onnx/vision_model_slim.onnx ] || {
-  mkdir -p app/public/models/mobileclip-s2/onnx
-  node tools/slim-model.mjs tools/data/mobileclip-s2/onnx/vision_model.onnx app/public/models/mobileclip-s2/onnx/vision_model_slim.onnx
-}
-rm -rf app/public/models/swin-food101 app/public/models/mobileclip-s2/onnx/vision_model_fp16.onnx # earlier versions'
-get app/public/models/mobileclip-s2/config.json                 "$MC/config.json"
-get app/public/models/mobileclip-s2/preprocessor_config.json    "$MC/preprocessor_config.json"
-# Text tower + tokenizer are BUILD-TIME ONLY (embedding precomputation in Node).
-# fp32 text: the fp16 text export trips an ORT graph-fusion bug, and build-time
-# size is irrelevant.
-get tools/data/mobileclip-s2/onnx/text_model.onnx  "$MC/onnx/text_model.onnx"
+get tools/data/mobileclip-s2/onnx/text_model.onnx  "$MC/onnx/text_model.onnx" # the 16-bit export trips a bug in ONNX Runtime
 get tools/data/mobileclip-s2/tokenizer.json        "$MC/tokenizer.json"
 get tools/data/mobileclip-s2/tokenizer_config.json "$MC/tokenizer_config.json"
 get tools/data/mobileclip-s2/config.json           "$MC/config.json"
 
-# --- SlimSAM (segmentation for portion estimation) ---
-SAM=$HF/Xenova/slimsam-77-uniform/resolve/main
-get app/public/models/slimsam/onnx/vision_encoder_quantized.onnx "$SAM/onnx/vision_encoder_quantized.onnx"
-get app/public/models/slimsam/onnx/prompt_encoder_mask_decoder_quantized.onnx "$SAM/onnx/prompt_encoder_mask_decoder_quantized.onnx"
-get app/public/models/slimsam/config.json               "$SAM/config.json"
-get app/public/models/slimsam/preprocessor_config.json  "$SAM/preprocessor_config.json"
+# Models of earlier versions; the build would publish them.
+rm -rf app/public/models/swin-food101 app/public/models/mobileclip-s2 app/public/models/slimsam
 
 # --- USDA FNDDS 2021-2023 (nutrition source data, build-time) ---
 get tools/data/fndds.zip "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_survey_food_csv_2024-10-31.zip"

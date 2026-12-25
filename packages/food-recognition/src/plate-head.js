@@ -1,17 +1,10 @@
-const logit = (p) => { const c = Math.min(1 - 1e-4, Math.max(1e-4, p)); return Math.log(c / (1 - c)); };
-/** One sum of int8 weights × x, at row `r`. */
-const row = (weights, r, x) => {
-  let s = 0;
-  const from = r * x.length;
-  for (let i = 0; i < x.length; i++) s += weights[from + i] * x[i];
-  return s;
-};
+import { eightBits, logit } from './layer.js';
 
 /**
  * Everything on an everyday plate, from one look.
  *
  * Two opinions about the same photo, both small layers over features the recognition
- * model has already computed. One says which of 283 plain foods are there: it learned
+ * model has already computed. One says which of 291 plain foods are there: it learned
  * from the photos of a food diary with every item named. The other says how many
  * calories the plate holds: it learned from plates weighed on a scale.
  *
@@ -36,11 +29,8 @@ export class PlateHead {
     let at = 0;
     const floats = (k) => { at += k * 4; return new Float32Array(buffer, at - k * 4, k); };
     const ints = (k) => { at += k; return new Int8Array(buffer, at - k, k); };
-    this.foodScale = floats(n); this.foodBias = floats(n);
-    this.hiddenScale = floats(h); this.hiddenBias = floats(h);
-    this.outScale = floats(1); this.outBias = floats(1);
-    this.everydayScale = floats(1); this.everydayBias = floats(1);
-    this.toFood = ints(n * d); this.toHidden = ints(h * d); this.toKcal = ints(h); this.toEveryday = ints(d);
+    const sides = [n, h, 1, 1].map((k) => [floats(k), floats(k)]);
+    [this.toFood, this.toHidden, this.toKcal, this.toEveryday] = [n * d, h * d, h, d].map((k, i) => eightBits(...sides[i], ints(k)));
   }
 
   /**
@@ -52,13 +42,13 @@ export class PlateHead {
    */
   read(features, dishProb = 0.5) {
     const x = Float32Array.from(features, (v) => v * this.scale);
-    const foods = this.foods.map(({ id }, i) => ({ id, prob: 1 / (1 + Math.exp(-(row(this.toFood, i, x) * this.foodScale[i] + this.foodBias[i]))) }));
-    const active = Float32Array.from(this.hiddenBias, (b, u) => Math.max(0, row(this.toHidden, u, x) * this.hiddenScale[u] + b));
+    const there = this.toFood(x);
+    const foods = this.foods.map(({ id }, i) => ({ id, prob: 1 / (1 + Math.exp(-there[i])) }));
     foods.sort((a, b) => b.prob - a.prob);
     // The look of the photo, and how well either opinion fits it.
     const signs = [logit(dishProb), logit(foods[0].prob), logit(foods[1].prob), Math.log(foods.reduce((s, f) => s + f.prob, 0.05))];
-    const lean = row(this.toEveryday, 0, x) * this.everydayScale[0] + this.everydayBias[0] + signs.reduce((s, v, i) => s + v * this.everyday[i], 0);
-    return { foods, kcal: Math.exp(row(this.toKcal, 0, active) * this.outScale[0] + this.outBias[0]), everyday: 1 / (1 + Math.exp(-lean)) };
+    const lean = this.toEveryday(x)[0] + signs.reduce((s, v, i) => s + v * this.everyday[i], 0);
+    return { foods, kcal: Math.exp(this.toKcal(this.toHidden(x).map((v) => Math.max(0, v)))[0]), everyday: 1 / (1 + Math.exp(-lean)) };
   }
 
   /**
