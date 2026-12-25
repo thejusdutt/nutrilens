@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { foodsIn, mayLieBeside, newBeside, sameFood } from '../src/index.js';
+import { foodsIn, isDish, mayLieBeside, newBeside, sameFood } from '../src/index.js';
 
 const foods = { idli: { per100g: { kcal: 120 }, prior: { servingG: 120 } }, sambar: { per100g: { kcal: 86 }, prior: { servingG: 150 } }, vada: { per100g: { kcal: 240 }, prior: { servingG: 90 } } };
 const byId = (id) => foods[id] ?? null;
@@ -39,7 +39,7 @@ describe('foodsIn', () => {
 
   it('does not list the dish again as a plain food', () => {
     const may = (dish, food) => mayLieBeside(dish, `cam:${food}`);
-    expect([may('Fried rice', 'white-rice'), may('Masala Chai', 'tea-with-milk'), may('Jalebi', 'spaghetti'), may('Naan', 'chapati'), may('Cream of broccoli soup', 'broccoli')]).toEqual([false, false, false, false, false]);
+    expect([may('Fried rice', 'white-rice'), may('Masala Chai', 'tea-with-milk'), may('Jalebi', 'spaghetti'), may('Naan', 'chapati'), may('Cream of broccoli soup', 'broccoli'), may('Hamburger', 'green-salad')]).toEqual([false, false, false, false, false, false]);
     expect([may('Rajma', 'white-rice'), may('Dosa (plain)', 'coconut-chutney'), may('Hamburger', 'chips'), may('Pancakes', 'blueberries'), may('Fried rice', 'fried-egg')]).toEqual([true, true, true, true, true]);
   });
 
@@ -54,5 +54,12 @@ describe('foodsIn', () => {
     const result = (kcal) => ({ top: [], plate: [{ id: 'cam:green-salad', prob: 0.8 }], dish: { id: 'caesar', prob: 0.6 }, seen: [kcal, kcal / 20, kcal / 25, kcal / 13] });
     expect(foodsIn(result(340), (id) => named[id] ?? null).map((f) => f.id)).toEqual(['caesar']);
     expect(foodsIn(result(20), (id) => named[id] ?? null).map((f) => f.id)).toEqual(['cam:green-salad']);
+  });
+
+  it('takes a plain food that is a dish as well for the dish', () => {
+    const named = { 'cam:dosa': { name: 'Dosa', per100g: { kcal: 163 }, prior: { servingG: 110 } }, dosa: { name: 'Dosa (plain)', per100g: { kcal: 163 }, prior: { servingG: 120 } } };
+    const items = foodsIn({ top: [{ id: 'cam:dosa', prob: 0.9 }, { id: 'dosa', prob: 0.3 }], plate: [{ id: 'cam:dosa', prob: 0.9 }], seen: null }, (id) => named[id] ?? null);
+    expect(items.map((f) => f.id)).toEqual(['dosa']);
+    expect([isDish(items), isDish([{ id: 'cam:toast' }]), isDish([])]).toEqual([true, false, false]);
   });
 });

@@ -54,6 +54,16 @@ export class FoodRecognizer {
   }
 
   /**
+   * Only the plain foods on a piece of a photo, for what lies around a dish.
+   * @returns {Promise<{id:string, prob:number}[]>} likeliest first
+   */
+  async plainFoods(img) {
+    if (!this.plateHead) return [];
+    const { features } = await this.zeroShot.embed(img);
+    return this.plateHead.beside(this.plateHead.read(features));
+  }
+
+  /**
    * Toast and a glass of milk is not a dish: list what is there instead of naming it. A dish
    * keeps its name, and what lies beside it is listed with it: chutney, rice, fries.
    */

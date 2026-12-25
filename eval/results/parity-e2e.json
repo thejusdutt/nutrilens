@@ -206,8 +206,23 @@
     "section": "quick add",
     "label": "quick add keeps protein, carbs and fat",
     "ok": true,
-    "got": true,
-    "want": true
+    "got": [
+      20,
+      30,
+      12
+    ],
+    "want": [
+      20,
+      30,
+      12
+    ]
+  },
+  {
+    "section": "quick add",
+    "label": "a quick add can be edited",
+    "ok": true,
+    "got": 640,
+    "want": 640
   },
   {
     "section": "custom food lifecycle",
@@ -234,8 +249,8 @@
     "section": "saved meal",
     "label": "logging the saved meal matches the meal it was saved from",
     "ok": true,
-    "got": 270,
-    "want": "270 ±1"
+    "got": 466,
+    "want": "466 ±1"
   },
   {
     "section": "exercise",
@@ -262,8 +277,8 @@
     "section": "exercise",
     "label": "remaining = goal − food + exercise",
     "ok": true,
-    "got": 586,
-    "want": 586
+    "got": -126,
+    "want": -126
   },
   {
     "section": "habits and notes persist",
@@ -295,7 +310,7 @@
   },
   {
     "section": "complete day",
-    "label": "streak counts today",
+    "label": "the You screen counts the days in a row",
     "ok": true,
     "got": true,
     "want": true
@@ -386,10 +401,10 @@
   },
   {
     "section": "units",
-    "label": "entries show kJ",
+    "label": "entries are in kJ too: they add up to the day",
     "ok": true,
-    "got": true,
-    "want": true
+    "got": 7708,
+    "want": "7707 ±10"
   },
   {
     "section": "units",
@@ -416,12 +431,12 @@
     "section": "meal names and goals",
     "label": "its log button follows",
     "ok": true,
-    "got": "＋ Log midday",
-    "want": "＋ Log midday"
+    "got": "Log midday",
+    "want": "Log midday"
   },
   {
     "section": "meal names and goals",
-    "label": "breakfast shows its 25% goal of 399 (got \"270 / 399 kcal\")",
+    "label": "breakfast shows its 25% goal of 399 (got \"466 of 399\")",
     "ok": true,
     "got": true,
     "want": true
@@ -456,7 +471,7 @@
   },
   {
     "section": "net carbs and nutrient goals",
-    "label": "the nutrients table uses the fibre goal of 35 g (row: \"Fiber24 g35 g68%\")",
+    "label": "the nutrients table uses the fibre goal of 35 g (row: \"Fiber≥ 26 g35 g74%\")",
     "ok": true,
     "got": true,
     "want": true
@@ -484,10 +499,17 @@
   },
   {
     "section": "timestamps and multi-day",
-    "label": "the entry shows the time it was eaten (got \"1 × 1 cup, cooked · P 4 · C 44 · F 5 g · 08:30\")",
+    "label": "the food was logged",
     "ok": true,
     "got": true,
     "want": true
+  },
+  {
+    "section": "timestamps and multi-day",
+    "label": "the entry keeps the time it was eaten",
+    "ok": true,
+    "got": "08:30",
+    "want": "08:30"
   },
   {
     "section": "timestamps and multi-day",
@@ -613,15 +635,15 @@
     "section": "export CSV",
     "label": "CSV food rows sum to the diary total",
     "ok": true,
-    "got": 1376,
-    "want": "1376 ±7"
+    "got": 2088,
+    "want": "2088 ±7"
   },
   {
     "section": "export CSV",
-    "label": "CSV TOTAL row equals the diary total",
+    "label": "CSV day row equals the diary total",
     "ok": true,
-    "got": 1376,
-    "want": 1376
+    "got": 2088,
+    "want": 2088
   },
   {
     "section": "export CSV",
@@ -648,8 +670,8 @@
     "section": "backup round trip",
     "label": "restore brings back every diary entry",
     "ok": true,
-    "got": "{\"breakfast\":[{\"name\":\"Dosa (plain)\",\"detail\":\"1 × 1 small · P 1 · C 10 · F 1 g · 13:05\",\"kcal\":57},{\"name\":\"Sambar\",\"detail\":\"1 × 1 cup · P 11 · C 29 · F 7 g · 13:05\",\"kcal\":213},{\"name\":\"Poha\",\"detail\":\"1 × 1 cup, cooked · P 4 · C 44 · F 5 g · 08:30\",\"kcal\":246}],\"lunch\":[{\"name\":\"Canteen thali (estimate)\",\"detail\":\"1 × quick add · P 20 · C 30 · F 12 g · 13:05\",\"kcal\":320},{\"name\":\"Café Crème — ಕಾಫಿ\",\"detail\":\"1 × 1 cup · P 3 · C 12 · F 3 g · 13:05\",\"kcal\":90}],\"dinner\":[{\"name\":\"Tiffin\",\"detail\":\"1 × 1 meal · Saved meal · P 12 · C 39 · F 8 g · 13:05\",\"kcal\":270}],\"snacks\":[{\"name\":\"Idli\",\"detail\":\"1.5 × 100 g · P 7 · C 37 · F 0 g · 13:05\",\"kcal\":180}]}",
-    "want": "{\"breakfast\":[{\"name\":\"Dosa (plain)\",\"detail\":\"1 × 1 small · P 1 · C 10 · F 1 g · 13:05\",\"kcal\":57},{\"name\":\"Sambar\",\"detail\":\"1 × 1 cup · P 11 · C 29 · F 7 g · 13:05\",\"kcal\":213},{\"name\":\"Poha\",\"detail\":\"1 × 1 cup, cooked · P 4 · C 44 · F 5 g · 08:30\",\"kcal\":246}],\"lunch\":[{\"name\":\"Canteen thali (estimate)\",\"detail\":\"1 × quick add · P 20 · C 30 · F 12 g · 13:05\",\"kcal\":320},{\"name\":\"Café Crème — ಕಾಫಿ\",\"detail\":\"1 × 1 cup · P 3 · C 12 · F 3 g · 13:05\",\"kcal\":90}],\"dinner\":[{\"name\":\"Tiffin\",\"detail\":\"1 × 1 meal · Saved meal · P 12 · C 39 · F 8 g · 13:05\",\"kcal\":270}],\"snacks\":[{\"name\":\"Idli\",\"detail\":\"1.5 × 100 g · P 7 · C 37 · F 0 g · 13:05\",\"kcal\":180}]}"
+    "got": "{\"breakfast\":[{\"name\":\"Poha\",\"detail\":\"1 cup, cooked\",\"kcal\":246},{\"name\":\"Dosa (plain)\",\"detail\":\"1 large\",\"kcal\":253},{\"name\":\"Sambar\",\"detail\":\"1 cup\",\"kcal\":213}],\"lunch\":[{\"name\":\"Canteen thali (estimate)\",\"detail\":\"quick add\",\"kcal\":640},{\"name\":\"Café Crème — ಕಾಫಿ\",\"detail\":\"1 cup\",\"kcal\":90}],\"dinner\":[{\"name\":\"Tiffin\",\"detail\":\"1 meal\",\"kcal\":466}],\"snacks\":[{\"name\":\"Idli\",\"detail\":\"1.5 × 100 g\",\"kcal\":180}]}",
+    "want": "{\"breakfast\":[{\"name\":\"Poha\",\"detail\":\"1 cup, cooked\",\"kcal\":246},{\"name\":\"Dosa (plain)\",\"detail\":\"1 large\",\"kcal\":253},{\"name\":\"Sambar\",\"detail\":\"1 cup\",\"kcal\":213}],\"lunch\":[{\"name\":\"Canteen thali (estimate)\",\"detail\":\"quick add\",\"kcal\":640},{\"name\":\"Café Crème — ಕಾಫಿ\",\"detail\":\"1 cup\",\"kcal\":90}],\"dinner\":[{\"name\":\"Tiffin\",\"detail\":\"1 meal\",\"kcal\":466}],\"snacks\":[{\"name\":\"Idli\",\"detail\":\"1.5 × 100 g\",\"kcal\":180}]}"
   },
   {
     "section": "backup round trip",
@@ -697,8 +719,8 @@
     "section": "photo to diary",
     "label": "and the entries add up to the plate",
     "ok": true,
-    "got": 974,
-    "want": "973 ±1"
+    "got": 792,
+    "want": "792 ±1"
   },
   {
     "section": "photo to diary",

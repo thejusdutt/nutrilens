@@ -4,6 +4,7 @@
  * run against a stand-in for Cache Storage and a network that can be cut.
  * The same rules are checked in real Chrome by eval/offline-failures.mjs.
  */
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,6 +46,7 @@ describe('service worker', () => {
   /** A response, reduced to what decides whether a browser accepts it. */
   const reply = (body, { status = 200, redirected = false, headers = {} } = {}) => ({
     body, status, redirected, headers, ok: status < 400, clone() { return this; }, blob: async () => body,
+    arrayBuffer: async () => new TextEncoder().encode(body),
   });
   /** Cloudflare Pages: every file is there, and "/index.html" redirects to "/". */
   const pages = async (request) => {
@@ -52,7 +54,7 @@ describe('service worker', () => {
     return path === '/index.html' ? reply('/', { redirected: true }) : reply(path);
   };
 
-  function start(version, network) {
+  function start(version, network, fingerprints = {}) {
     const on = {};
     const self = { addEventListener: (type, fn) => { on[type] = fn; }, skipWaiting: vi.fn(), clients: { claim: vi.fn() } };
     const fetch = vi.fn(network);
@@ -60,11 +62,12 @@ describe('service worker', () => {
       constructor(url, init) { Object.assign(this, { method: 'GET', url: new URL(url, ORIGIN).href }, init); }
     }
     class Response {
-      constructor(body, init) { Object.assign(this, reply(body, init)); }
+      constructor(body, init) { Object.assign(this, reply(typeof body === 'string' ? body : new TextDecoder().decode(body), init)); }
     }
     vm.runInNewContext(
-      source.replace('__NUTRILENS_SHELL_VERSION__', version).replace('__NUTRILENS_MODEL_CACHE__', 'nutrilens-models-v1'),
-      { self, caches, fetch, Request, Response, URL, location: { origin: ORIGIN } },
+      source.replace('__NUTRILENS_SHELL_VERSION__', version).replace('__NUTRILENS_MODEL_CACHE__', 'nutrilens-models-v1')
+        .replace('const FINGERPRINTS = {};', `const FINGERPRINTS = ${JSON.stringify(fingerprints)};`),
+      { self, caches, fetch, Request, Response, URL, location: { origin: ORIGIN }, Headers, TextDecoder, TextEncoder, crypto, Uint8Array },
     );
     const run = (type) => { let work; on[type]({ waitUntil: (p) => { work = p; } }); return work; };
     return {
@@ -120,6 +123,17 @@ describe('service worker', () => {
     const retry = start('v2', pages);
     await retry.install();
     expect(retry.fetched()).toEqual(['/assets/index.js']);
+    expect(retry.self.skipWaiting).toHaveBeenCalled();
+  });
+
+  it('does not mix files of two versions', async () => {
+    const hash = (body) => createHash('sha256').update(body).digest('hex').slice(0, 16);
+    const wants = { '/data/dishes.bin': hash('/data/dishes.bin') };
+    const v2 = start('v2', (request) => (pathOf(request) === '/data/dishes.bin' ? reply('of the version before') : pages(request)), wants);
+    await expect(v2.install()).rejects.toThrow('/data/dishes.bin is from another version');
+    const retry = start('v2', pages, wants);
+    await retry.install();
+    expect(retry.fetched()).toEqual(['/data/dishes.bin']);
     expect(retry.self.skipWaiting).toHaveBeenCalled();
   });
 

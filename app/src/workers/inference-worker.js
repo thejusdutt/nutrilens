@@ -5,18 +5,19 @@
  *   → { type:'init', singleThread?:boolean }
  *   ← { type:'progress', label, loaded, total }   (repeated, bytes)
  *   ← { type:'ready' }
- *   → { type:'recognize', id, image:{data:ArrayBuffer,width,height} }
+ *   → { type:'recognize', id, image:{data:ArrayBuffer,width,height}, whole?:boolean, plain?:boolean }
+ *       (whole: an entire photo; plain: only the plain foods on a piece of one)
  *   ← { type:'recognized', id, result }
  *   ← { type:'error', id?, message, unavailable:boolean }   (unavailable: a model is not on this device)
  */
 // The plain WASM build, never '/webgpu' or the default entry: those load the
 // asyncify or JSEP runtime, whose very large functions send Safari's compiler on
 // iOS 26.2 into a loop that ends with the page being killed
-// (microsoft/onnxruntime issue 26827). It is also 11 MB less
+// (microsoft/onnxruntime issue 26827). And it is far less
 // to download. tools/postbuild.mjs fails a build that names another variant.
 import * as ort from 'onnxruntime-web/wasm';
 import {
-  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead,
+  ZeroShotFoodClassifier, FoodRecognizer, DishHead, PlateHead, unpackModel,
 } from '@nutrilens/food-recognition';
 import { loadModelBytes, MODELS, ModelUnavailableError } from '../model-cache.js';
 
@@ -46,9 +47,8 @@ const fetchWithProgress = (url, label) => loadModelBytes(
   (loaded, total) => postMessage({ type: 'progress', label, loaded, total }),
 );
 
-// Session factory that plugs pre-fetched bytes into the library loaders. WASM
-// only: the shipped models are int8-quantized, which SIMD WASM runs efficiently
-// and WebGPU mostly hands back to the CPU node by node.
+// Session factory that plugs pre-fetched bytes into the library loaders. WASM only, and a
+// build of it with just the operations the camera uses: see tools/engine/build.sh.
 const ortLike = {
   Tensor: ort.Tensor,
   InferenceSession: { create: (bytes) => ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] }) },
@@ -95,18 +95,17 @@ async function loadHead(Head, file) {
 
 async function init() {
   console.log('[nutrilens-worker] init start');
-  const [vocab, embMeta] = await Promise.all([
+  // All at once: on a phone the wait is for the network, and none of these needs another.
+  const [vocab, embMeta, embBuf, probe, dishes, plate, model] = await Promise.all([
     fetch('/data/vocabulary.json').then((r) => r.json()),
     fetch('/data/label-embeddings.json').then((r) => r.json()),
+    fetch('/data/label-embeddings.bin').then((r) => r.arrayBuffer()),
+    loadProbe(), loadHead(DishHead, 'dishes'), loadHead(PlateHead, 'plate'),
+    fetchWithProgress(MODELS.recognizer, 'food recognition').then(unpackModel),
   ]);
-  const embBuf = await (await fetch('/data/label-embeddings.bin')).arrayBuffer();
-  const matrix = new Float32Array(embBuf);
-
-  const clipBytes = await fetchWithProgress(MODELS.recognizer, 'food recognition');
-  const zs = await ZeroShotFoodClassifier.load(ortLike, clipBytes, {
-    labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale,
-  }, { probe: await loadProbe() });
-  const [dishes, plate] = await Promise.all([loadHead(DishHead, 'dishes'), loadHead(PlateHead, 'plate')]);
+  const zs = await ZeroShotFoodClassifier.load(ortLike, model, {
+    labels: vocab.map((v) => v.id), matrix: new Float32Array(embBuf), dim: embMeta.dim, logitScale: embMeta.logitScale,
+  }, { probe });
   recognizer = new FoodRecognizer(zs, vocab, dishes, plate);
   console.log('[nutrilens-worker] ready');
   postMessage({ type: 'ready' });
@@ -127,7 +126,8 @@ self.onmessage = async (e) => {
       // Requests can race ahead of model loading (e.g. a button pressed while
       // the first download is still running) — queue behind init.
       await (initPromise ??= init());
-      const result = await recognizer.recognize(asRaw(msg.image), { whole: !!msg.whole });
+      const image = asRaw(msg.image);
+      const result = await (msg.plain ? recognizer.plainFoods(image) : recognizer.recognize(image, { whole: !!msg.whole }));
       postMessage({ type: 'recognized', id: msg.id, result });
     }
   } catch (err) {

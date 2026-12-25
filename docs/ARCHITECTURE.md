@@ -11,7 +11,7 @@
 │  diary in IndexedDB ⇄ nutrilens.csv                                           │
 │                                                                               │
 │  service worker: the app shell, cache first                                   │
-│  Cache Storage: camera model (13 MB), barcode table (4 MB)                    │
+│  Cache Storage: camera model (8 MB), barcode table (4 MB)                     │
 └───────────────────────────────────────────────────────────────────────────────┘
 
 At build time, never shipped:

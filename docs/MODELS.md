@@ -1,6 +1,6 @@
 # The camera model
 
-One ONNX file of 13 MB (`app/public/models/camera/model.onnx`) runs on the device with
+One file of 7.5 MB (`app/public/models/camera/model.bin`) runs on the device with
 ONNX Runtime Web: plain WebAssembly, several threads where the browser allows them. It is
 fetched once, from the app's own address, and kept in Cache Storage. Until December 2026
 the app downloaded three models of 180 MB together, then two of 85.
@@ -23,10 +23,16 @@ The heads are small layers in `app/public/data`, stored in 8 bits (0.95 MB toget
 - **Plate head** (`plate.bin`): 349 plain foods, each there or not; calories, protein,
   carbohydrate and fat of the whole photo; and whether this is one dish or a plate of things.
 
-Large layers of the model are stored in 8 bits and small ones in 16, and everything is
-computed in 32 (`tools/slim-model.mjs`): 45 MB become 13 and the features stay 99.8% the
-same. Computing in 8 bits, the usual way to shrink a model, turns this family's answers
-to noise.
+The model itself is 45 MB of full-precision numbers. What is downloaded holds of each only how many
+steps it lies from zero, and is gzipped: three to four bits for a weight of a large layer
+(`tools/camera/pack.py`; opened again by `packages/food-recognition/src/unpack-model.js` in 0.2 s).
+The upper layers were trained with their weights rounded that way and lost nothing by it. The
+lower ones each got as fine a step as they need. Everything is computed in 32 bits: computing in 8,
+the usual way to shrink a model, turns this family's answers to noise.
+
+It runs on ONNX Runtime, built with only the 17 operations it uses (`tools/engine/build.sh`): 1.7 MB instead
+of 13.5, 0.5 MB on the wire. The first photo ever takes 5 s on a good mobile connection and 22 s on a
+slow one, half of what it took before; a phone also has an eighth of the code to compile.
 
 ## From a look to a list
 
@@ -36,8 +42,8 @@ to noise.
    that can.
 2. **One dish**: its usual serving, moved part of the way to what the photo looks like. With
    it goes what the plate head sees beside it, if people serve that beside such a dish
-   (`packages/plate-analyzer/src/beside.js`), and the small bowls a dish is known to come with
-   are looked for in parts of the photo (`companions.js`). All of it together is then fitted
+   (`packages/plate-analyzer/src/beside.js`), and what four closer looks at the
+   corners of the photo add (`around.js`). All of it together is then fitted
    as in 3.
 3. **A plate**: every food it is sure enough of, in the amounts people usually eat. Then all
    the amounts are changed together, as little as possible, until the foods add up to about
@@ -53,7 +59,7 @@ alone cannot say what they are made of. Together they are better than either.
 
 ## How it was trained
 
-`tools/camera/`, on four processor cores, in about six hours:
+`tools/camera/`, on four processor cores, in about eight hours:
 
 ```bash
 python fetch.py <workdir>       # photos and labels, about 60 GB
@@ -62,7 +68,9 @@ python prepare.py <workdir>     # the frozen half of the model, run once over 29
 python train.py <workdir>       # 8 rounds
 python train.py <workdir> --again   # 5 more: photos blended, and the larger model's opinions
 python heads.py <workdir>       # the small layers, and eval/results/{DISH,PLATE}_HEAD.md
-python export.py <workdir>      # the 13 MB file
+python train.py <workdir> --pack    # 4 more, with rounded weights and the photos that came later
+python heads.py <workdir>       # the small layers again, after deleting <workdir>/seen1.npz
+python export.py <workdir>      # the 7.5 MB file
 ```
 
 It learned from about 130,000 photos: 69,000 of dishes with a name; 38,000 of a Swiss food
@@ -76,12 +84,12 @@ looked at one by one, by Claude, and written down as foods and grams
 one part of the training data that is. With them, the error on people left out of training
 fell from 51% to 36%.
 
-The same was done for 654 photos of dishes from many cuisines (`tools/camera/world-seen.txt`): the
+The same was done for 1,146 photos of dishes from many cuisines (`tools/camera/world-seen.txt`): the
 helping, and what lies beside the dish. Until then dishes came out 27% too low. The usual serving
 of all 616 dishes was judged again one by one (`tools/data/servings.tsv`), and eight estimates in
 the dish library that had left out the broth or the like were corrected
 (`tools/data/library-fixes.json`). Four dishes that had no photos got some: plain dosa, dal, vada
-pav and malai kofta. They are rows added to the finished head, so the 13 MB file did not change.
+pav and malai kofta.
 
 ## Licences
 
@@ -95,7 +103,8 @@ Before any commercial use, these need a second look or a replacement:
 | Food Portion Benchmark | CC BY-NC 4.0 |
 | FoodNExTDB (AI4Food, a copy on Hugging Face) | MIT stated on the copy |
 | Nutrition5k, Indian dishes | CC BY 4.0 |
+| ONNX Runtime, our build in `tools/engine` | MIT, © Microsoft |
 | Indian foods in 15 classes (bharat-raghunathan/indian-foods-dataset) | CC0 |
-| Indian cuisine photos (Dashyash/indian_cuisine_dataset), a hundred of them looked at | none stated |
+| Indian cuisine photos (Dashyash/indian_cuisine_dataset), three hundred of them looked at | none stated |
 
 No photo ships with the app. The code in this repository is MIT; the model file is not.

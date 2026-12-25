@@ -12,6 +12,7 @@
  * Usage: node eval/offline-failures.mjs [--only <regex>] [--dist <dir>] [--headed]
  * Needs `npm run build` and the photos in eval/data.
  */
+import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -82,7 +83,13 @@ async function play([name, run]) {
 function release(site, path) {
   if (path === '/sw.js') {
     const source = readFileSync(join(dist, 'sw.js'), 'utf8');
-    return { body: source.replace(/(const SHELL_VERSION = )'[^']+'/, `$1'${site.release}'`) };
+    // A release with another barcode table is stamped for that table, as postbuild.mjs would.
+    const print = (body) => createHash('sha256').update(body).digest('hex').slice(0, 16);
+    const table = site.files.get('/data/barcodes.json')?.body;
+    const hash = table && print(table);
+    const stamped = Object.entries(site.stamped ?? {});
+    return { body: source.replace(/(const SHELL_VERSION = )'[^']+'/, `$1'${site.release}'`).replace(/("\/data\/barcodes\.json":)"\w+"/, (all, key) => (hash ? `${key}"${hash}"` : all))
+      .replace(/"(\/[^"]+)":"\w{16}"/g, (all, url) => { const own = stamped.find(([u]) => u === url); return own ? `"${url}":"${print(own[1])}"` : all; }) };
   }
   if (path === '/') {
     return { body: readFileSync(join(dist, 'index.html'), 'utf8').replace('<html', `<html data-release="${site.release}"`) };
@@ -151,6 +158,20 @@ scenario('an update that loses a file leaves the old version working', async ({ 
   await workerSettled((await open()).page);
   const updated = await open({ offline: true });
   check('offline after the update succeeds', updated.version === 'v2', updated.version);
+});
+
+scenario('an update that gets files of two versions is not used', async ({ site, open, check }) => {
+  await workerSettled((await open()).page);
+  site.release = 'v2';
+  // The release has new weights, but a network still spreading it answers with the previous ones.
+  site.stamped = { '/data/dishes.bin': 'the weights of v2' };
+  await workerSettled((await open()).page);
+  const mixed = await open({ offline: true });
+  check('offline after the mixed update', mixed.version === 'v1', mixed.version);
+  site.files.set('/data/dishes.bin', { body: site.stamped['/data/dishes.bin'] });
+  await workerSettled((await open()).page);
+  const updated = await open({ offline: true });
+  check('offline once all of it is there', updated.version === 'v2', updated.version);
 });
 
 scenario('a phone that an old version locked out gets back in', async ({ site, open, check }) => {

@@ -101,6 +101,14 @@ const modelPlaceholder = '__NUTRILENS_MODEL_CACHE__';
 if (!sw.includes(shellPlaceholder) || !sw.includes(modelPlaceholder)) {
   throw new Error('Service-worker cache placeholders are missing');
 }
+// What the worker checks its downloads against.
+const short = (body) => createHash('sha256').update(body).digest('hex').slice(0, 16);
+const pagePath = fileOf('/');
+const build = short(readFileSync(pagePath));
+writeFileSync(pagePath, readFileSync(pagePath, 'utf8').replace('<html', `<html data-build="${build}"`));
+const noFingerprints = 'const FINGERPRINTS = {};';
+if (!sw.includes(noFingerprints)) throw new Error('sw.js has no place for the fingerprints');
+sw = sw.replace(noFingerprints, `const FINGERPRINTS = ${JSON.stringify(Object.fromEntries(assets.map((url) => [url, url === '/' ? build : short(readFileSync(fileOf(url)))])))};`);
 sw = sw.replace(shellPlaceholder, shellVersion).replace(modelPlaceholder, MODEL_CACHE);
 writeFileSync(swPath, sw);
 

@@ -10,8 +10,8 @@ Usage: python heads.py <workdir> [--every 6]     after train.py
 import json, os, subprocess, sys
 import numpy as np
 import torch
-from labels import DAILY, KIND, NAMES, WORLD, ROOT, describe
-from train import Tail, Views, listed_loss, small
+from labels import DAILY, KIND, NAMES, ROOT, describe, set_apart
+from train import Tail, Views, listed_loss, rounded, small
 
 nn, F = torch.nn, torch.nn.functional
 DATA = os.path.join(ROOT, 'app/public/data'); HIDDEN = 64
@@ -19,7 +19,7 @@ DATA = os.path.join(ROOT, 'app/public/data'); HIDDEN = 64
 # training done: how sure to be of a food to list it, and what is added to calories and grams before their logarithm, so that a lettuce
 # leaf more or less is no error.
 MIN_PROB, MOST, FLOOR = .3, 6, 5
-BESIDE_PROB = .5  # to list a food beside a dish that has a name
+BESIDE_PROB = .4  # to list a food beside a dish that has a name; chosen, like CLOSE_PROB in around.js, on 460 judged dishes
 SECOND = .85  # and to list two of a kind, say toast and white bread
 SEEN_WEIGHT = 10  # of a photo looked at, against one of the 40 times as many weighed
 
@@ -32,6 +32,9 @@ def look(workdir, every):
     left = np.where(todo)[0]
     if len(left):
         t = Tail(small(workdir)); t.load_state_dict(torch.load(os.path.join(workdir, 'camera.pt'), weights_only=True)); t.eval()
+        for p in t.parameters():  # what it sees once packed
+            if p.ndim > 1 and p.numel() >= 2000:
+                p.data = rounded(p.data)
         with torch.no_grad(), torch.autocast('cpu', torch.bfloat16):
             for a in range(0, len(left), 256):
                 k = left[a:a + 256]; x, y = t(V.get(rows[k])); f[k] = x.float().numpy(); e[k] = F.normalize(y.float(), dim=1).numpy()
@@ -71,10 +74,7 @@ logit = lambda p: np.log(np.clip(p, 1e-4, 1 - 1e-4) / (1 - np.clip(p, 1e-4, 1 - 
 
 def main(workdir, every):
     torch.manual_seed(0); torch.set_num_threads(4); f, e, info = look(workdir, every); L = describe(workdir, info); kind, part, view = L['kind'], L['part'], L['view']
-    # Photos much like one of the world test are in no training, under whatever name they come.
-    n = f / np.linalg.norm(f, axis=1, keepdims=True); photos = {v['photo'] for v in json.load(open(os.path.join(ROOT, 'eval/world-truth.json'))).values()}; short = np.array([i.split('|', 2)[2] if k == 'dish' else i.split('|', 2)[0] + '|' + i.split('|', 2)[2] for i, k in zip(info, kind)])
-    mine = np.isin(short, list(photos)); q = np.isin(kind, ['dish', 'indian']) & (part != 'test') & ~mine; q[q] = np.concatenate([(n[np.where(q)[0][a:a + 20000]] @ n[mine].T).max(1) > .97 for a in range(0, q.sum(), 20000)]); part[q & (kind == 'indian')] = 'none'; world = np.array([s.replace('indian|', '').replace('\t', '→') in WORLD for s in short]) & ~q & (part != 'test'); L['mass'][q] = np.nan; L['plate'][q] = -1; del n
-    print(f'{mine.sum()} views of the world test; {q.sum()} like them left out; {world.sum()} of world photos looked at', flush=True)
+    mine, _, world, short = set_apart(info, L, f)
     scale = float(1 / f[::7].std()); X = torch.tensor(f * scale); lines = []; say = lambda s: (print(s, flush=True), lines.append(s))
 
     # --- plain foods ---
@@ -123,10 +123,9 @@ def main(workdir, every):
     say(f'| Photos of 22 people the camera never saw ({len(q):,}), against what nutritionists wrote | {(g & ((said @ member) > 0)).sum() / g.sum():.0%} of the foods listed are of a kind they saw; {(said & ((g @ member.T) > 0)).sum() / said.sum():.0%} of the kinds they saw are listed |')
     for k, what in (('overhead', 'Plates from above'), ('side', 'Plates from the side')):
         q = np.where((kind == k) & (part == 'test') & (view == 0))[0]; say(f'| {what}, weighed ({len(q):,}) | calories off by {np.abs(kcal[q] - M[q, 1]).mean() / M[q, 1].mean():.0%} |')
-    q = np.where(world & known & (view == 0))[0]; off = np.abs(strange[q] - M[q, 1:]).mean(0) / M[q, 1:].mean(0)
-    say(f'| Dishes from many cuisines ({len(q)}), against a careful look; each left out of training in turn | calories off by {off[0]:.0%}, protein {off[1]:.0%}, carbohydrate {off[2]:.0%}, fat {off[3]:.0%} |')
-    q = np.where((kind == 'daily') & known & (view == 0))[0]; off = np.abs(strange[q] - M[q, 1:]).mean(0) / M[q, 1:].mean(0)
-    say(f'| Photos of daily life ({len(q)}), against a careful look; the people in them left out of training | calories off by {off[0]:.0%}, protein {off[1]:.0%}, carbohydrate {off[2]:.0%}, fat {off[3]:.0%} |')
+    # Only the eighth of these that train.py --pack kept for validation: the camera knows the others.
+    q = np.where(world & known & (view == 0) & (np.array([sum(map(ord, s)) % 8 for s in short]) == 0))[0]; off = np.abs(strange[q] - M[q, 1:]).mean(0) / M[q, 1:].mean(0)
+    say(f'| Dishes from many cuisines ({len(q)}) no training saw, against a careful look | calories off by {off[0]:.0%}, protein {off[1]:.0%}, carbohydrate {off[2]:.0%}, fat {off[3]:.0%} |')
     h = a[~r]; say(f'| One dish or a plate of things ({len(h):,}) | {((every_day[h] > 0) == (yt[h].numpy() == 1)).mean():.0%} told right |')
     m = kind == 'mine'; np.savez(os.path.join(workdir, 'daily.npz'), P=P[m], whole=whole[m], lean=every_day[m], i=np.array(info)[m])
     if every > 1:

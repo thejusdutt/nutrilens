@@ -1,6 +1,6 @@
 {
   "cache": "nutrilens-models-v1",
   "files": {
-    "/models/camera/model.onnx": "3b090e6cd77f43e0ec3c266eed4ae6566d4e88824758db6e43043abe4bdede48"
+    "/models/camera/model.bin": "9e1393e6d8411b62f4631a03bbf8d0228b9f8b3d9e09b17dc8db80ff49aec09f"
   }
 }
