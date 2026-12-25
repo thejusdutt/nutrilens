@@ -10,7 +10,7 @@ The app downloads **85 MB** of models instead of 180: MobileCLIP-S2 and SlimSAM.
 
 - **Swin-Food101 is gone** (93 MB). A 2 MB *dish head* on top of MobileCLIP, trained on
   about 69,000 photos of 559 foods, names more foods, and most of them better; see
-  `eval/results/DISH_HEAD.md` and `tools/dish-head/`. Side dishes found on the
+  `eval/results/DISH_HEAD.md` and `tools/camera/`. Side dishes found on the
   benchmark photos are the same without Swin. `npm run fetch-assets` still gets it, for
   `eval/run-eval.mjs` and as the "before" of that report.
 - **MobileCLIP is stored in 16 bits and computed in 32** (`tools/slim-model.mjs`): the

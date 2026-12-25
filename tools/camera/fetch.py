@@ -1,4 +1,4 @@
-"""Download the labelled food photos the dish head is trained on (about 16 GB).
+"""Download the food photos the camera is trained on (about 28 GB).
 
 Food500Cap (from ISIA Food-500), a Vietnamese, an Indian and a Malaysian set, and
 the Food-101 validation split, then everyday foods: a raw-food set (MIT),
@@ -6,6 +6,11 @@ FoodSeg103 (Apache 2.0) and a fast-food set, all public on Hugging Face, and pla
 from Nutrition5k (Google Research, CC BY 4.0). Only a small matrix of
 weights learned from them ships; no photo does. The dish
 sets other than the Indian one (CC BY 4.0) state no licence: check them before using the weights commercially.
+
+For everyday plates: the Food Recognition Benchmark 2022 (photos from a food diary, every
+item named; the copy used states no licence), a cleaned Nutrition5k with FlavoriaFoodWeight1700
+(weighed plates, CC BY 4.0), and the Food Portion Benchmark (phone photos of weighed
+portions, CC BY-NC 4.0: **non-commercial**).
 
 Usage: python fetch.py <workdir>
 """
@@ -96,3 +101,26 @@ for split, n in (('test', 300), ('train', 900)):
 with ThreadPoolExecutor(12) as pool:
     list(pool.map(lambda i: save(f'{BASE}imagery/realsense_overhead/{i}/rgb.png', os.path.join(PLATES, i + '.png')), chosen))
 json.dump({i: m for i, m in chosen.items() if os.path.exists(os.path.join(PLATES, i + '.png'))}, open(os.path.join(PLATES, 'meta.json'), 'w'))
+
+# --- everyday plates, for `prepare.py` ------------------------------------------------
+from urllib.parse import quote
+W = sys.argv[1]
+for d in ('fr', 'cl/imgs', 'fpb', 's0'):
+    os.makedirs(os.path.join(W, d), exist_ok=True)
+FR, CL, FPB = 'zhiyingzou0202/food_recognition_2022_processed', 'shalev396/calorie-lens-data', 'issai/Food_Portion_Benchmark'
+raw = lambda ds, p: f'{HF}/datasets/{ds}/resolve/main/{quote(p)}'
+jobs = [(raw(FR, p), f'fr/{os.path.basename(p)}') for p in tree(FR) if p.endswith('.parquet') and '/test' not in p]
+for p in tree(CL):
+    if p.startswith(('overhead/', 'side/')):
+        jobs.append((raw(CL, p), f"cl/imgs/{p.replace('/', '_')}"))
+    elif p.endswith('.parquet') or p == 'ingredients.csv':
+        jobs.append((raw(CL, p), f"cl/{p.replace('/', '_')}"))
+photos = [p for p in tree(FPB) if '/images/' in p and '/test/' not in p]
+random.seed(1); random.shuffle(photos)
+for p in [p for p in photos if '/val/' in p] + [p for p in photos if '/train/' in p][:4600]:
+    name = f"fpb/{p.split('/')[2]}__{os.path.basename(p)[:-4]}"
+    jobs += [(raw(FPB, p), name + '.jpg'), (raw(FPB, p.replace('/images/', '/labels/')[:-4] + '.txt'), name + '.txt')]
+jobs.append((f'{HF}/apple/MobileCLIP-S0/resolve/main/mobileclip_s0.pt', 's0/s0.pt'))
+jobs.append((f'{HF}/Xenova/mobileclip_s0/resolve/main/onnx/vision_model.onnx', 's0/vision_model.onnx'))
+with ThreadPoolExecutor(8) as pool:
+    list(pool.map(lambda j: save(j[0], os.path.join(W, j[1])), jobs))

@@ -44,7 +44,7 @@ Public domain.
 
 ## Training photos for the dish head
 
-`tools/dish-head/fetch.py` downloads Food500Cap (ISIA Food-500), three sets of
+`tools/camera/fetch.py` downloads Food500Cap (ISIA Food-500), three sets of
 Vietnamese, Indian and Malaysian dishes and the Food-101 validation split from
 Hugging Face. No photo ships, only a matrix of weights. The Indian set is CC BY
 4.0; **the others state no licence**, so check them before commercial use.

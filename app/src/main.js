@@ -5,7 +5,7 @@
  */
 import { toRawImage, crop, ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
-import { findCompanions, findMissedCompanions, mainFirst, GOES_WITH } from '@nutrilens/plate-analyzer';
+import { foodsIn, findCompanions, findMissedCompanions, mainFirst, GOES_WITH } from '@nutrilens/plate-analyzer';
 import { renderPlate, openAddDish, portionControl } from './plate-ui.js';
 import { bestServing } from './servings.js';
 import { makeEntry } from '@nutrilens/diary';
@@ -248,7 +248,8 @@ const state = {
   raw: null,
   candidates: [],
   selectedId: null,
-  userGrams: null,
+  grams: null,
+  portionSet: false, // whether the person has changed it
   meal: null, // { items: [{ id, grams, prob, candidates }] } once there is more than one food
   saveDate: null,
 };
@@ -269,7 +270,6 @@ function discardAnalysis() {
   state.raw = null;
   state.candidates = [];
   state.selectedId = null;
-  state.userGrams = null;
   state.meal = null;
   state.saveDate = null;
   pendingPhotoContext = null;
@@ -308,7 +308,6 @@ async function startAnalysis(blob) {
   if (run !== analysisRun) return;
   state.raw = raw;
   state.selectedId = null;
-  state.userGrams = null;
   drawPhoto();
   try {
     setSpinner('Getting ready…');
@@ -318,15 +317,15 @@ async function startAnalysis(blob) {
     if (run !== analysisRun) return;
     $('nonfood-warning').hidden = result.isFood;
     state.candidates = mainFirst(result.top.filter((t) => foodById(t.id)));
-    const found = (result.plate ?? []).filter((t) => foodById(t.id));
+    const found = foodsIn(result, foodById);
     if (found.length > 1) {
       state.meal = { items: found.map((t) => ({ ...t, candidates: state.candidates.slice(0, 5) })) };
       showMealCard();
     } else if (state.candidates.length) {
-      selectFood(state.candidates[0].id);
+      selectFood(found[0].id, found[0].grams);
     }
     setSpinner(null);
-    if (state.meal) return;
+    if (state.meal || result.plate) return;
     // The main dish is on screen now; side dishes join it when found.
     await addSideDishes(run);
   } catch (err) {
@@ -369,7 +368,7 @@ async function addSideDishes(run) {
       if (state.meal) return; // the user added something themselves
       meal = {
         items: [{
-          id: mainId, grams: currentGrams(), prob: state.candidates[0]?.prob ?? 1,
+          id: mainId, grams: state.grams, prob: state.candidates[0]?.prob ?? 1,
           candidates: state.candidates.slice(0, 5),
         }, ...sides],
       };
@@ -444,9 +443,10 @@ async function chooseMain(id) {
   await addSideDishes(run);
 }
 
-function selectFood(id) {
+function selectFood(id, grams = usualGrams(id)) {
   state.selectedId = id;
-  state.userGrams = null;
+  state.grams = grams;
+  state.portionSet = false;
   renderCandidates();
   renderPortion();
   renderNutritionCard();
@@ -458,7 +458,7 @@ const usualGrams = (id) => foodById(id)?.prior?.servingG ?? 250;
 /** Put a food on the plate, which until now may have been a single dish. */
 function addToPlate(item) {
   if (!state.meal) {
-    state.meal = { items: state.selectedId ? [{ id: state.selectedId, grams: currentGrams(), prob: 1, candidates: state.candidates.slice(0, 5) }] : [] };
+    state.meal = { items: state.selectedId ? [{ id: state.selectedId, grams: state.grams, prob: 1, candidates: state.candidates.slice(0, 5) }] : [] };
   }
   state.meal.items.push(item);
   showMealCard();
@@ -515,18 +515,17 @@ $('search-input').addEventListener('input', async (e) => {
 // ---------------------------------------------------------------------------
 // Portion + nutrition rendering
 // ---------------------------------------------------------------------------
-function currentGrams() { return state.userGrams ?? usualGrams(state.selectedId); }
-
 function renderPortion() {
   const card = $('portion-card');
   card.hidden = false;
-  const kcal = (foodById(state.selectedId)?.per100g?.kcal ?? 0) * currentGrams() / 100;
+  const kcal = (foodById(state.selectedId)?.per100g?.kcal ?? 0) * state.grams / 100;
   // Amounts people eat of one dish run from about half the usual to twice it.
-  $('portion-note').textContent = state.userGrams != null ? ''
-    : `A typical serving${kcal >= 20 ? `, so anywhere from ${fmt.kcal(kcal / 2)} to ${fmt.energy(kcal * 2)}` : ''}. Change it to what you had.`;
-  const item = { id: state.selectedId, grams: currentGrams() };
+  $('portion-note').textContent = state.portionSet ? ''
+    : `Judged from one photo${kcal >= 20 ? `: it could be ${fmt.kcal(kcal / 2)}, it could be ${fmt.energy(kcal * 2)}` : ''}. Set what you had.`;
+  const item = { id: state.selectedId, grams: state.grams };
   fill($('single-portion-control'), portionControl(item, foodById(state.selectedId), () => {
-    state.userGrams = item.grams;
+    state.grams = item.grams;
+    state.portionSet = true;
     $('portion-note').textContent = '';
     renderNutritionCard();
   }, { gramsId: 'portion-grams' }));
@@ -542,7 +541,7 @@ function renderNutritionCard() {
   if (state.meal) { renderMealNutrition(); return; }
   const id = state.selectedId;
   if (!id) return;
-  const grams = currentGrams();
+  const grams = state.grams;
   const r = nutrientsFor(foodById(id), grams);
   if (!r) return;
 
@@ -645,7 +644,7 @@ async function savePhoto() {
     }
   } else {
     const id = state.selectedId;
-    const grams = currentGrams();
+    const grams = state.grams;
     const f = foodById(id);
     const r = nutrientsFor(f, grams);
     ids.push(await saveMeal(makeEntry({

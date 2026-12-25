@@ -10,7 +10,7 @@
  * then an ordinary file in their own storage. Elsewhere (Safari, Firefox) the browser
  * keeps it with the app and "Save a copy" puts it in Files. It is never sent anywhere.
  */
-import { FILE_NAME, mergeDiaries, parseDiaryCSV, sameFood, toDiaryCSV } from './diary-csv.js';
+import { FILE_NAME, diaryLines, mergeDiaries, parseDiaryCSV, sameFood } from './diary-csv.js';
 import { onWrite, readStores, replaceStores } from './db.js';
 import { reloadAll } from './foods.js';
 import { emit, on } from './ui.js';
@@ -62,8 +62,15 @@ const own = {
 const place = () => (handle && !needsPermission ? own : kept);
 
 // --- writing ----------------------------------------------------------------------
+/** The whole diary as text, made in slices short enough that a finger does not notice. */
 async function currentText() {
-  return toDiaryCSV({ stores: await readStores(), preferences: readPrefs() }, meta);
+  const parts = [];
+  let since = performance.now();
+  for (const line of diaryLines({ stores: await readStores(), preferences: readPrefs() }, meta)) {
+    parts.push(line);
+    if (performance.now() - since > 8) { await new Promise((r) => { setTimeout(r); }); since = performance.now(); }
+  }
+  return parts.join('');
 }
 
 async function write() {

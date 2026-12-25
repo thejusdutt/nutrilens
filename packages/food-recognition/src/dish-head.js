@@ -19,7 +19,7 @@ const logit = (p) => { const c = Math.min(1 - 1e-4, Math.max(1e-4, p)); return M
  *
  * For whole photographs only: it has never seen a crop of a side bowl.
  *
- * File format (tools/dish-head/train.py): `dishes.json` holds
+ * File format (tools/camera/heads.py): `dishes.json` holds
  * { foods, inputs, hidden, embeddingScale, trust, temperature, gate }. `dishes.bin`
  * holds, for d inputs, h hidden units and n foods, float32 scale[h], bias[h],
  * scale[n], scale[n], bias[n], then the int8 weights input→hidden [h × d],

@@ -10,15 +10,19 @@
  *
  * Works on the protobuf directly, so the build needs nothing but Node.
  *
- * Usage: node tools/slim-model.mjs <fp32.onnx> <out.onnx> [--int8-limit 0.012]
+ * Usage: node tools/slim-model.mjs <fp32.onnx> <out.onnx> [--int8-limit 0.012] [--int8-from 100000]
  *   --int8-limit  store a weight in 8 bits when that changes it by less than this
  *                 share (default 0: never)
+ *   --int8-from   and only when it has at least this many numbers. The small layers
+ *                 near the photo are a sliver of the file and where 8 bits hurt most
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const [src, dst] = process.argv.slice(2);
 const limitAt = process.argv.indexOf('--int8-limit');
 const LIMIT = limitAt < 0 ? 0 : Number(process.argv[limitAt + 1]);
+const fromAt = process.argv.indexOf('--int8-from');
+const FROM = fromAt < 0 ? 0 : Number(process.argv[fromAt + 1]);
 const FLOAT = 1; const INT8 = 3; const FLOAT16 = 10;
 
 // --- just enough protobuf ---------------------------------------------------
@@ -88,7 +92,7 @@ for (const f of graph) {
   const dims = t.filter((x) => x.id === 1).flatMap((x) => (x.type === 0 ? [x.value] : [...fields(Buffer.concat([varint(8), x.value]))].map((y) => y.value)));
   const w = new Float32Array(raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length));
   const layer = [...(usedBy.get(name) ?? [])].every((op) => ['Conv', 'MatMul', 'Gemm'].includes(op)) && dims.length >= 2;
-  const best = LIMIT > 0 && layer ? (dims.length === 2 ? [0, 1] : [0]).map((a) => eightBits(w, dims, a)).sort((a, b) => a.error - b.error)[0] : null;
+  const best = LIMIT > 0 && layer && w.length >= FROM ? (dims.length === 2 ? [0, 1] : [0]).map((a) => eightBits(w, dims, a)).sort((a, b) => a.error - b.error)[0] : null;
   if (best && best.error < LIMIT) {
     rest.push(tensor(`${name}/i8`, INT8, dims, Buffer.from(best.q.buffer)), tensor(`${name}/scale`, FLOAT, best.dims, Buffer.from(best.scale.buffer)));
     expand.push(node('Cast', [`${name}/i8`], `${name}/f`, toFloat), node('Mul', [`${name}/f`, `${name}/scale`], name)); count8 += w.length;

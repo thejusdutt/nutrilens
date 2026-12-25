@@ -94,7 +94,7 @@ describe('ZeroShotFoodClassifier probe blend', () => {
     // Image embedding leans slightly toward label 0 — a near-tie the confident
     // probe can flip, which is the only case where trusting it changes anything
     // (the blend lifts a trusted label, it does not suppress the rest).
-    zs.embed = async () => Float32Array.from([0.72, 0.70]);
+    zs.embed = async () => ({ embedding: Float32Array.from([0.72, 0.70]), features: null });
     return zs;
   }
 

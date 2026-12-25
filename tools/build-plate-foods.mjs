@@ -1,7 +1,7 @@
 /**
  * The everyday foods the camera can find, as the app wants them.
  *
- * tools/plate-head/foods.txt names each food, the nutrition record that prices it, an
+ * tools/camera/foods.txt names each food, the nutrition record that prices it, an
  * ordinary amount and what one of it is called. This finds the records and writes
  * app/public/data/plate-foods.json; the numbers themselves stay in the tables they
  * came from.
@@ -21,7 +21,7 @@ for (const f of readUsdaTable(data('usda-foods.json')).index) add(f.id, f.name);
 for (const [slug, f] of Object.entries(data('nutrition-library.json').foods)) add(`lib:${slug}`, f.name);
 
 const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const foods = readFileSync(join(root, 'tools/plate-head/foods.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((line) => {
+const foods = readFileSync(join(root, 'tools/camera/foods.txt'), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((line) => {
   const [name, record, grams, , unit] = line.split('|');
   const of = byName.get(record.toLowerCase());
   if (!of) throw new Error(`${name}: no food is called “${record}”`);

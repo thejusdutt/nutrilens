@@ -41,15 +41,18 @@ function cell(v) {
  * @param {{stores:Record<string,object[]>, preferences:Record<string,string|null>}} state
  * @param {Record<string,{name:string,unit:string}>} meta  the nutrients, in table order
  */
-export function toDiaryCSV({ stores, preferences = {} }, meta) {
+export const toDiaryCSV = (state, meta) => [...diaryLines(state, meta)].join('');
+
+/** The same text a line at a time, so a long diary can be written between frames. */
+export function* diaryLines({ stores, preferences = {} }, meta) {
   const keys = Object.keys(meta);
   const head = [...LEAD, ...keys.map((k) => `${meta[k].name} (${meta[k].unit})`), ...TAIL];
-  const rows = [];
-  const add = (kind, values, nutrients = {}) => rows.push(head.map((h, i) => {
+  const line = (kind, values, nutrients = {}) => `${head.map((h, i) => {
     if (h === 'Kind') return kind;
     const n = keys[i - LEAD.length];
     return cell(n ? round(nutrients[n]) : values[h]);
-  }).join(','));
+  }).join(',')}\r\n`;
+  yield `${BOM}${head.map(cell).join(',')}\r\n`;
 
   const byDate = new Map();
   const on = (date) => { if (!byDate.has(date)) byDate.set(date, { foods: [], exercise: [], day: null, body: null }); return byDate.get(date); };
@@ -62,30 +65,29 @@ export function toDiaryCSV({ stores, preferences = {} }, meta) {
   for (const date of [...byDate.keys()].sort()) {
     const { foods, exercise, day, body } = byDate.get(date);
     const totals = foods.length ? dayTotals(foods.map(normalizeEntry)) : null;
-    add('Day', {
+    yield line('Day', {
       Date: date, 'Water (glasses)': day?.water || '', Steps: day?.steps || '', 'Weight (kg)': day?.weightKg ?? '', Note: day?.note ?? '',
       More: day ? rest({ completed: day.completed || null, exerciseKcal: day.exerciseKcal || null }, new Set()) : '',
     }, totals ? { ...totals.nutrients, kcal: totals.kcal } : {});
     for (const e of foods.sort(inOrder)) {
-      add('Food', {
+      yield line('Food', {
         Date: date, Time: e.ts ? clock(e.ts) : '', Meal: e.slot, Name: e.foodName, Brand: e.brand, Amount: e.servings, Serving: e.servingLabel,
         'Serving (g)': e.servingGrams, 'Total (g)': e.grams, Source: e.source, 'Food ID': e.foodId, More: rest(e, known),
       }, { ...e.nutrients, kcal: e.kcal });
     }
     for (const e of exercise.sort(inOrder)) {
-      add('Exercise', { Date: date, Time: e.ts ? clock(e.ts) : '', Name: e.name, Minutes: e.minutes, More: rest(e, new Set(['id', 'date', 'ts', 'name', 'minutes', 'kcal'])) }, { kcal: e.kcal });
+      yield line('Exercise', { Date: date, Time: e.ts ? clock(e.ts) : '', Name: e.name, Minutes: e.minutes, More: rest(e, new Set(['id', 'date', 'ts', 'name', 'minutes', 'kcal'])) }, { kcal: e.kcal });
     }
-    if (body) add('Body', { Date: date, 'Weight (kg)': body.weightKg ?? '', More: rest(body, new Set(['date', 'weightKg'])) });
+    if (body) yield line('Body', { Date: date, 'Weight (kg)': body.weightKg ?? '', More: rest(body, new Set(['date', 'weightKg'])) });
   }
   // Nutrients of your own foods are per 100 g, which is what "Total (g)" says.
-  const own = (kind, f, id) => add(kind, {
+  const own = (kind, f, id) => line(kind, {
     Name: f.name, Brand: f.brand, Serving: f.portions?.[0]?.[0], 'Serving (g)': f.portions?.[0]?.[1], 'Total (g)': 100, 'Food ID': id, More: JSON.stringify(f),
   }, f.per100g);
-  for (const f of stores.foods ?? []) own('My food', f, `my:${f.id}`);
-  for (const p of stores.products ?? []) own('Product', p.food ?? {}, p.barcode);
-  for (const m of stores.meals ?? []) add(m.kind === 'recipe' ? 'Recipe' : 'Saved meal', { Name: m.name, Amount: m.servings, 'Food ID': `${m.kind}:${m.id}`, More: rest(m, new Set(['id', 'name', 'servings', 'kind'])) });
-  for (const key of PREFS) if (preferences[key] != null) add('Setting', { Name: key, More: preferences[key] });
-  return `${BOM}${[head.map(cell).join(','), ...rows].join('\r\n')}\r\n`;
+  for (const f of stores.foods ?? []) yield own('My food', f, `my:${f.id}`);
+  for (const p of stores.products ?? []) yield own('Product', p.food ?? {}, p.barcode);
+  for (const m of stores.meals ?? []) yield line(m.kind === 'recipe' ? 'Recipe' : 'Saved meal', { Name: m.name, Amount: m.servings, 'Food ID': `${m.kind}:${m.id}`, More: rest(m, new Set(['id', 'name', 'servings', 'kind'])) });
+  for (const key of PREFS) if (preferences[key] != null) yield line('Setting', { Name: key, More: preferences[key] });
 }
 
 // ---------------------------------------------------------------------------
@@ -232,9 +234,11 @@ export function parseDiaryCSV(text, meta) {
   return { stores, preferences, skipped, own };
 }
 
+/** The file keeps whole seconds, cut off, not rounded. */
+const second = (e) => Math.floor((e.ts ?? 0) / 1000);
 /** What makes two rows the same meal, whoever wrote them. */
-export const sameFood = (e) => [e.date, e.slot, Math.round((e.ts ?? 0) / 1000), e.foodName, e.kcal].join('|');
-export const sameExercise = (e) => [e.date, Math.round((e.ts ?? 0) / 1000), e.name, e.kcal].join('|');
+export const sameFood = (e) => [e.date, e.slot, second(e), e.foodName, e.kcal].join('|');
+export const sameExercise = (e) => [e.date, second(e), e.name, e.kcal].join('|');
 
 /**
  * Put another diary into this one. Nothing already here is changed or doubled:

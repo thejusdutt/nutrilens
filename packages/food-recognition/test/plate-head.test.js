@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { PlateHead, howMuch, tidy } from '../src/plate-head.js';
+import { FoodRecognizer, FusionScorer } from '../src/index.js';
 
 /** Two inputs; three foods; one hidden unit that carries the calories. */
 function head(over = {}) {
   const meta = {
-    inputs: 2, scale: 1, hidden: 1, minProb: 0.3, most: 6, pull: 0.5,
+    inputs: 2, scale: 1, hidden: 1, minProb: 0.3, most: 6, pull: 0.5, everyday: [-1, 1, 0, 0],
     foods: [{ id: 'toast', grams: 30, kcal: 88 }, { id: 'water', grams: 250, kcal: 0 }, { id: 'ham', grams: 40, kcal: 40 }], ...over,
   };
-  const floats = new Float32Array([0.1, 0.1, 0.1, 0, 0, 0, 0.1, 0, 0.1, 0]); // food scale, bias; hidden scale, bias; out scale, bias
-  const ints = new Int8Array([50, 0, 0, 50, -50, 0, 10, 0, 100]); // food rows; input → hidden; hidden → kcal
+  const floats = new Float32Array([0.1, 0.1, 0.1, 0, 0, 0, 0.1, 0, 0.1, 0, 0.1, 0]); // scale and bias: foods, hidden, calories, everyday
+  const ints = new Int8Array([50, 0, 0, 50, -50, 0, 10, 0, 100, 20, 0]); // input → foods, hidden; hidden → calories; input → everyday
   const buffer = new Uint8Array(floats.byteLength + ints.byteLength);
   buffer.set(new Uint8Array(floats.buffer)); buffer.set(new Uint8Array(ints.buffer), floats.byteLength);
   return new PlateHead(meta, buffer.buffer);
@@ -20,6 +21,12 @@ describe('PlateHead', () => {
     expect(foods.map((f) => f.id)).toEqual(['toast', 'water', 'ham']);
     expect(foods[0].prob).toBeCloseTo(1 / (1 + Math.exp(-2.5)), 5);
     expect(kcal).toBeCloseTo(Math.exp(5), 1); // hidden 0.5 × 10 × 0.1 = 0.5; × 100 × 0.1 = 5
+  });
+
+  it('leans to a plate of plain things when they fit better than any dish', () => {
+    const x = new Float32Array([0.5, 0.1]);
+    expect(head().read(x, 0.05).everyday).toBeGreaterThan(0.99); // ln(19) + 2.5 + 1
+    expect(head().read(x, 0.99).everyday).toBeLessThan(0.3);
   });
 
   it('lists only what it is fairly sure of, at most so many', () => {
@@ -41,5 +48,33 @@ describe('PlateHead', () => {
   it('never goes beyond a third or three times, nor guesses from nothing', () => {
     expect([howMuch(100, 100000, 0.5), howMuch(1000, 1, 1), howMuch(0, 500, 0.5), howMuch(100, 0, 0.5)]).toEqual([3, 1 / 3, 1, 1]);
     expect([3.4, 47, 163].map(tidy)).toEqual([3, 45, 160]);
+  });
+});
+
+describe('a photo of plain things', () => {
+  const vocab = [{ id: 'kaya-toast', name: 'Kaya toast' }, { id: 'hands', name: 'hands', nonFood: true }];
+  const recognizer = (dishProb, everyday) => {
+    const zeroShot = { classify: async () => ({ probs: Float32Array.from([0.9, 0.1]), embedding: new Float32Array(2), features: new Float32Array(2) }) };
+    const dishes = { inputs: 2, name: () => [{ id: 'kaya-toast', prob: dishProb }] };
+    const h = head();
+    h.read = () => ({ foods: [{ id: 'toast', prob: 0.8 }, { id: 'water', prob: 0.7 }, { id: 'ham', prob: 0.1 }], kcal: 88, everyday });
+    return new FoodRecognizer(null, zeroShot, new FusionScorer(vocab), dishes, h);
+  };
+
+  it('lists what is there', async () => {
+    const r = await recognizer(0.6, 0.9).recognize({}, { whole: true });
+    expect(r.plate.map((f) => f.id)).toEqual(['toast', 'water']);
+    expect(r.top.map((f) => f.id)).toEqual(['toast', 'water', 'ham', 'kaya-toast']);
+  });
+
+  it('stays with the dish when it is one', async () => {
+    const r = await recognizer(0.6, 0.2).recognize({}, { whole: true });
+    expect(r.plate).toBeNull();
+    expect(r.top[0].id).toBe('kaya-toast');
+    expect(r.kcal).toBe(88);
+  });
+
+  it('is only asked about whole photos', async () => {
+    expect((await recognizer(0.6, 0.9).recognize({})).plate).toBeNull();
   });
 });

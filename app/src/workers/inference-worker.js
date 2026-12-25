@@ -16,7 +16,7 @@
 // to download. tools/postbuild.mjs fails a build that names another variant.
 import * as ort from 'onnxruntime-web/wasm';
 import {
-  ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead,
+  ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead, PlateHead,
 } from '@nutrilens/food-recognition';
 import { loadModelBytes, MODELS, ModelUnavailableError } from '../model-cache.js';
 
@@ -82,13 +82,13 @@ async function loadProbe() {
   }
 }
 
-/** The head that names whole dishes. Without its files the app falls back to zero-shot. */
-async function loadDishHead() {
+/** What was learned on top of the model: naming dishes, and finding plain foods. Without its files the app falls back to zero-shot. */
+async function loadHead(Head, file) {
   try {
-    const meta = await fetch('/data/dishes.json').then((r) => (r.ok ? r.json() : null));
-    return meta && new DishHead(meta, await (await fetch('/data/dishes.bin')).arrayBuffer());
+    const meta = await fetch(`/data/${file}.json`).then((r) => (r.ok ? r.json() : null));
+    return meta && new Head(meta, await (await fetch(`/data/${file}.bin`)).arrayBuffer());
   } catch (err) {
-    console.warn('[nutrilens-worker] dish head unavailable', err?.message);
+    console.warn(`[nutrilens-worker] ${file} head unavailable`, err?.message);
     return null;
   }
 }
@@ -106,7 +106,8 @@ async function init() {
   const zs = await ZeroShotFoodClassifier.load(ortLike, clipBytes, {
     labels: vocab.map((v) => v.id), matrix, dim: embMeta.dim, logitScale: embMeta.logitScale,
   }, { probe: await loadProbe() });
-  recognizer = new FoodRecognizer(null, zs, new FusionScorer(vocab), await loadDishHead());
+  const [dishes, plate] = await Promise.all([loadHead(DishHead, 'dishes'), loadHead(PlateHead, 'plate')]);
+  recognizer = new FoodRecognizer(null, zs, new FusionScorer(vocab), dishes, plate);
   console.log('[nutrilens-worker] ready');
   postMessage({ type: 'ready' });
 }

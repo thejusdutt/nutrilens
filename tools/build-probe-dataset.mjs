@@ -88,7 +88,7 @@ for (const { file, label } of samples) {
     views.push({ img: crop(image, x, y, w, h), source: `crop${i}` });
   }
   for (const { img, source } of views) {
-    vectors.push(await zs.embed(img));
+    vectors.push((await zs.embed(img)).embedding);
     rows.push({ label, source, file: relative(root, file).replace(/\\/g, '/') });
   }
   if (++done % 200 === 0) console.log(`  ${done}/${samples.length}`);

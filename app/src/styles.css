@@ -392,8 +392,9 @@ button.food-row { background: none; border-radius: 0; width: 100%; padding: 0; t
 
 .toast-host { position: fixed; inset: auto 16px calc(136px + var(--safe)); z-index: 70; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 body:has(#ask[hidden]) .toast-host { bottom: calc(74px + var(--safe)); }
-.toast { background: var(--ink); color: var(--accent-ink); padding: 13px 22px; border-radius: 999px; font-size: 15px; display: flex; align-items: center; gap: 16px; pointer-events: auto; animation: rise .2s ease-out; }
-.toast-action { background: none; color: inherit; padding: 0; min-height: 24px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; position: relative; }
+.toast { background: var(--ink); color: var(--accent-ink); padding: 13px 22px; border-radius: 999px; font-size: 15px; display: flex; align-items: center; gap: 16px; animation: rise .2s ease-out; }
+/* Only its button takes a tap: a message must not cover what is under it. */
+.toast-action { pointer-events: auto; background: none; color: inherit; padding: 0; min-height: 24px; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; position: relative; }
 .toast-action::after { content: ''; position: absolute; inset: -12px; }
 .toast.out { opacity: 0; transition: opacity .3s ease; }
 @keyframes rise { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }

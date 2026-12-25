@@ -91,7 +91,9 @@ describe('files from elsewhere', () => {
 describe('putting two diaries together', () => {
   it('changes nothing when it is the same diary', () => {
     const mine = { ...state().stores };
-    const merged = mergeDiaries(mine, parseDiaryCSV(toDiaryCSV(state(), meta), meta).stores);
+    // Meals are logged at any fraction of a second.
+    for (const [i, e] of [...mine.history, ...mine.exercise].entries()) e.ts += [900, 499, 501, 999][i % 4];
+    const merged = mergeDiaries(mine, parseDiaryCSV(toDiaryCSV({ stores: mine }, meta), meta).stores);
     for (const s of Object.keys(mine)) expect(merged[s]).toHaveLength(mine[s].length);
   });
 

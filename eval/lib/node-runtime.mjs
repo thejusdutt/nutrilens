@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as ort from 'onnxruntime-node';
 import {
-  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead,
+  SwinFoodClassifier, ZeroShotFoodClassifier, FusionScorer, FoodRecognizer, DishHead, PlateHead,
 } from '@nutrilens/food-recognition';
 import { ANALYSIS_SIDE } from '@nutrilens/image-preprocess';
 import { NutritionEngine } from '@nutrilens/nutrition-engine';
@@ -106,11 +106,12 @@ export async function createRecognizer(opts = {}) {
     { probe: loadProbe(dataDir, opts.probe), probeAlpha: opts.probeAlpha },
   );
   const scorer = new FusionScorer(vocab, opts.fusion ?? {});
-  const headPath = join(dataDir, 'dishes.json');
-  let dishHead = null;
-  if (opts.dishHead !== false && existsSync(headPath)) {
-    const bin = readFileSync(join(dataDir, 'dishes.bin'));
-    dishHead = new DishHead(JSON.parse(readFileSync(headPath, 'utf8')), bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
-  }
-  return { recognizer: new FoodRecognizer(swin, zs, scorer, dishHead), swin, zs, scorer, vocab, labels };
+  const head = (Head, file) => {
+    if (!existsSync(join(dataDir, `${file}.json`))) return null;
+    const bin = readFileSync(join(dataDir, `${file}.bin`));
+    return new Head(JSON.parse(readFileSync(join(dataDir, `${file}.json`), 'utf8')), bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+  };
+  const dishHead = opts.dishHead === false ? null : head(DishHead, 'dishes');
+  const plateHead = opts.plateHead === false ? null : head(PlateHead, 'plate');
+  return { recognizer: new FoodRecognizer(swin, zs, scorer, dishHead, plateHead), swin, zs, scorer, vocab, labels };
 }

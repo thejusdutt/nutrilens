@@ -8,8 +8,7 @@
  * and the calories and macros attached to them. This harness measures exactly
  * that, end to end, on the same code the PWA runs:
  *
- *   whole-image recognition → SAM region proposals → per-region naming
- *   → portion estimation → nutrition lookup → plate totals
+ *   recognition → foods and amounts → nutrition lookup → plate totals
  *
  * Ground truth lives in eval/vision-truth.json: for each photo, the dishes a
  * careful human reader identifies and the energy/macros they'd expect. It is
@@ -26,11 +25,10 @@
  *   node eval/vision-bench.mjs                 # score every image, write the report
  *   node eval/vision-bench.mjs --only 'dosa|idli'  # regex filter on the image key
  *   node eval/vision-bench.mjs --json out.json # machine-readable results
- *   node eval/vision-bench.mjs --set globalPrior=0 --set mergeSameFood=false
+ *   node eval/vision-bench.mjs --no-companions --no-plate  # what a part adds
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { DEFAULTS } from '@nutrilens/plate-analyzer';
 import { decodeImage, loadFoods, root } from './lib/node-runtime.mjs';
 import { createPipeline } from './lib/pipeline.mjs';
 
@@ -38,30 +36,13 @@ const args = process.argv.slice(2);
 const flag = (name) => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
 const only = flag('--only');
 const jsonOut = flag('--json');
-// The trained linear probe is blended into region naming by default; these turn
-// it off or re-weight it, so a run can be attributed to it or not.
-const noProbe = args.includes('--no-probe');
-const probeAlpha = flag('--probe-alpha');
-// Score the plate-splitting path instead of the shipped single-dish default.
-const splitPlate = args.includes('--split');
-// Turn off the side-dish pass (findCompanions) to measure what it adds.
-const noCompanions = args.includes('--no-companions');
-const overrides = {};
-for (let i = 0; i < args.length; i++) {
-  if (args[i] !== '--set') continue;
-  const [k, v] = args[i + 1].split('=');
-  overrides[k] = v === 'true' ? true : v === 'false' ? false : Number(v);
-}
+const off = { companions: args.includes('--no-companions'), plate: args.includes('--no-plate') };
 
-// Refuse anything not understood. A bare `--containedFraction=0` used to be
-// skipped in silence, so the run reported the defaults under the name of the
-// setting it was meant to be testing — two benchmark runs that looked like an
-// A/B and were the same configuration twice.
-const KNOWN = new Set(['--only', '--json', '--set', '--probe-alpha', '--no-probe', '--flat-oov', '--split', '--no-companions']);
+// Refuse anything not understood: a run must not report the shipped setting under another name.
 for (let i = 0; i < args.length; i++) {
-  if (KNOWN.has(args[i])) { i++; continue; }
-  console.error(`unknown argument: ${args[i]}`);
-  console.error('usage: vision-bench [--only <id>] [--json <path>] [--set key=value]...');
+  if (['--only', '--json'].includes(args[i])) { i++; continue; }
+  if (['--no-companions', '--no-plate'].includes(args[i])) continue;
+  console.error(`unknown argument: ${args[i]}\nusage: vision-bench [--only <id>] [--json <path>] [--no-companions] [--no-plate]`);
   process.exit(2);
 }
 
@@ -69,62 +50,24 @@ const truth = JSON.parse(readFileSync(join(root, 'eval/vision-truth.json'), 'utf
 const engine = loadFoods();
 
 console.log('loading models…');
-const { analyse } = await createPipeline({
-  probe: !noProbe,
-  probeAlpha: probeAlpha == null ? undefined : Number(probeAlpha),
-  fusion: args.includes('--flat-oov') ? { oovAdaptive: false } : {},
-});
+const { analyse } = await createPipeline({ plateHead: !off.plate });
 
-/**
- * Run the exact pipeline the app runs on one photo.
- *
- * The pipeline itself lives in ./lib/pipeline.mjs and is shared with the
- * stability harness. It was briefly duplicated here, and the duplicate went
- * stale within the hour: this file kept weighing the dominant mask after the
- * app had stopped, so the benchmark reported numbers for a path nothing
- * shipped. One copy, or the copies disagree and the disagreement reads as a
- * result.
- *
- * @returns {{items:{id,name,grams,kcal}[], totals:object, plate:object|null}}
- */
-export async function analyzePhoto(image, options = {}) {
-  const { whole, plate, regions, items } = await analyse(image, options, { split: splitPlate, companions: !noCompanions });
-  return summarise(image, whole, plate, items, items, regions);
-}
-
-/**
- * Turn a list of named, weighed items into the record the scorer reads.
- * Shared by both paths so the single-dish default and the split plate cannot
- * drift apart in their arithmetic.
- *
- * `rawItems` keeps the region masks, which the summary throws away. Absorption
- * bugs — a filling inside a dish surviving as its own line — are only
- * diagnosable with the masks in hand.
- */
-function summarise(image, whole, plate, items, rawItems, regions) {
+/** What the app would put in the diary for one photo, with its numbers. */
+export async function analyzePhoto(image) {
+  const { items, result } = await analyse(image, { companions: !off.companions });
   const named = items.map((it) => {
     const n = engine.forPortion(it.id, it.grams).nutrients;
     const v = (k) => n[k]?.value ?? 0;
     return {
-      id: it.id,
-      name: engine.food(it.id).name,
-      grams: it.grams,
-      prob: Number(it.prob.toFixed(3)),
-      method: it.portion.method,
-      sizeFactor: it.portion.sizeFactor,
-      single: !!it.singleDish,
-      areaFrac: it.region ? Number((it.region.areaPx / (image.width * image.height)).toFixed(3)) : null,
-      kcal: Math.round(v('kcal')),
-      carbs: v('carbs'), protein: v('protein'), fat: v('fat'), fiber: v('fiber'),
+      id: it.id, name: engine.food(it.id).name, grams: it.grams, prob: Number(it.prob.toFixed(3)),
+      kcal: Math.round(v('kcal')), carbs: v('carbs'), protein: v('protein'), fat: v('fat'), fiber: v('fiber'),
     };
   });
   const sum = (k) => named.reduce((a, b) => a + (b[k] ?? 0), 0);
   return {
-    whole: whole.top.slice(0, 3).map((t) => `${t.id} ${(t.prob * 100).toFixed(0)}%`),
+    whole: result.top.slice(0, 3).map((t) => `${t.id} ${(t.prob * 100).toFixed(0)}%`),
     items: named,
-    rawItems,
-    regions,
-    plate: plate ? { confidence: Number(plate.confidence.toFixed(2)), used: plate.confidence >= 0.7 } : null,
+    everyday: !!result.plate,
     totals: {
       kcal: Math.round(sum('kcal')),
       carbs: Math.round(sum('carbs')),
@@ -159,7 +102,7 @@ for (const [key, spec] of entries) {
   if (!existsSync(file)) { console.warn(`skip ${key}: ${spec.file} missing`); skipped.push(key); continue; }
   const image = await decodeImage(readFileSync(file));
   const t0 = Date.now();
-  const got = await analyzePhoto(image, overrides);
+  const got = await analyzePhoto(image);
   const ms = Date.now() - t0;
 
   // Dish identity: did we name every dish the reader saw, and nothing extra?
@@ -246,25 +189,7 @@ console.log('='.repeat(72));
 // Artifacts
 // ---------------------------------------------------------------------------
 
-/**
- * A row without the pixels.
- *
- * `got.rawItems` and `got.regions` carry every region's mask — one byte per
- * pixel, so a single photo is megabytes and twenty of them overflow the largest
- * string V8 will build. `--json` threw `RangeError: Invalid string length` on
- * every full run from the moment the masks were kept. They exist for in-process
- * diagnosis; nothing downstream reads them back.
- */
-function serializable({ got, ...row }) {
-  const { rawItems, regions, ...rest } = got;
-  return { ...row, got: rest };
-}
-
-const asJson = () => JSON.stringify({
-  options: { ...DEFAULTS, ...overrides },
-  summary,
-  rows: rows.map(serializable),
-}, null, 2);
+const asJson = () => JSON.stringify({ summary, rows }, null, 2);
 
 if (jsonOut) {
   writeFileSync(jsonOut, asJson());
@@ -277,10 +202,7 @@ if (jsonOut) {
  * clone without `eval/data/` would otherwise overwrite the numbers with a
  * partial measurement that still reads like the full one.
  */
-const tweaked = only || Object.keys(overrides).length || noProbe
-  || probeAlpha != null || args.includes('--flat-oov')
-  // --split measures the opt-in path, not the default one the report describes.
-  || splitPlate || noCompanions;
+const tweaked = only || off.companions || off.plate;
 const complete = !skipped.length && rows.length === Object.keys(truth.images).length;
 
 if (tweaked) {
@@ -320,7 +242,7 @@ function writeReport() {
     START,
     '',
     `Generated by \`npm run test:vision\` on ${date}. Scores the shipped photo`,
-    'pipeline end to end — recognition, segmentation, portion, nutrition — against',
+    'pipeline end to end — recognition, portion, nutrition — against',
     'what a careful human reader says is on each plate (eval/vision-truth.json).',
     '',
     'Bands, not point values: portion estimation from one uncalibrated photo is',
