@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { siteHeaders } from '../tools/serve-dist.mjs';
 
 function crossOriginIsolationHeaders() {
   return {
@@ -33,5 +34,5 @@ export default defineConfig({
   // SharedArrayBuffer → multi-threaded WASM inference (several× faster).
   // The app still works without them (single-threaded fallback).
   server: { port: 5199, headers: crossOriginIsolationHeaders() },
-  preview: { port: 5199, headers: crossOriginIsolationHeaders() },
+  preview: { port: 5199, headers: siteHeaders() },
 });

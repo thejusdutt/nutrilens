@@ -7,7 +7,8 @@
  *    depends on missing files not being answered with index.html + 200,
  *  - correct Content-Length, no on-the-fly compression (large model files
  *    stream reliably through service workers),
- *  - COOP/COEP headers → crossOriginIsolated → multi-threaded WASM.
+ *  - the headers of app/public/_headers for every path: COOP/COEP →
+ *    crossOriginIsolated → multi-threaded WASM, and the content security policy.
  *
  * Usage: node tools/serve-dist.mjs [port=5199] [dir=app/dist]
  */
@@ -26,6 +27,12 @@ const MIME = {
   '.woff2': 'font/woff2',
 };
 
+/** What app/public/_headers sets on every path, so that tests run under the live rules. */
+export const siteHeaders = () => Object.fromEntries(readFileSync(join(root, 'app/public/_headers'), 'utf8')
+  .split(/\r?\n\r?\n/).find((block) => block.startsWith('/*')).split(/\r?\n/).slice(1)
+  .filter((line) => line.trim())
+  .map((line) => [line.slice(0, line.indexOf(':')).trim(), line.slice(line.indexOf(':') + 1).trim()]));
+
 /** The Cache-Control rules of app/public/_headers, plus the Pages default. */
 function cacheControl(pathname) {
   if (/^\/(models|ort)\//.test(pathname)) return 'public, max-age=31536000, immutable';
@@ -42,12 +49,11 @@ const isFile = (path) => existsSync(path) && statSync(path).isFile();
  * @returns {import('node:http').Server}
  */
 export function createDistServer(dir, override = () => null) {
+  const everywhere = siteHeaders();
   return createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     const pathname = decodeURIComponent(url.pathname);
-    const head = (status, headers) => res.writeHead(status, {
-      'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', ...headers,
-    });
+    const head = (status, headers) => res.writeHead(status, { ...everywhere, ...headers });
 
     const own = override(pathname);
     if (own?.drop) { req.socket.destroy(); return; }

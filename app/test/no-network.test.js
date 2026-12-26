@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { siteHeaders } from '../../tools/serve-dist.mjs';
 
 const app = join(dirname(fileURLToPath(import.meta.url)), '..');
 const walk = (dir) => readdirSync(dir).flatMap((f) => {
@@ -47,5 +48,18 @@ describe('shipped app makes no network requests', () => {
       }
     }
     expect(hits).toEqual([]);
+  });
+
+  it('is held to its own origin by the browser', () => {
+    const policy = Object.fromEntries(siteHeaders()['Content-Security-Policy'].split(';')
+      .map((part) => part.trim().split(' ')).map(([name, ...sources]) => [name, sources]));
+    expect(policy['default-src']).toEqual(["'none'"]);
+    for (const sources of Object.values(policy)) {
+      for (const source of sources) expect(["'none'", "'self'", "'wasm-unsafe-eval'", "'unsafe-inline'", 'blob:', 'data:']).toContain(source);
+    }
+    expect(policy['script-src']).toEqual(["'self'", "'wasm-unsafe-eval'"]);
+    // What the policy forbids: scripts and handlers written into the page itself.
+    const page = readFileSync(join(app, 'index.html'), 'utf8');
+    expect(page).not.toMatch(/<script(?![^>]*\ssrc=)|\son[a-z]+=/);
   });
 });

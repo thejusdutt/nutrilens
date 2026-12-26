@@ -90,7 +90,8 @@ if (problems.length) {
 
 // --- cache names ------------------------------------------------------------
 // The worker's own source counts too, so two versions of it never share a cache.
-const hash = createHash('sha256').update(sw);
+// So do the headers: the worker saves the page together with them.
+const hash = createHash('sha256').update(sw).update(readFileSync(join(dist, '_headers')));
 for (const url of [...assets].sort()) {
   hash.update(url);
   hash.update(readFileSync(fileOf(url)));
