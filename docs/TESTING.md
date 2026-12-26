@@ -4,7 +4,7 @@ Each layer answers a different question, and all of them exercise the code that 
 
 ## 1. Unit tests — "is the math right?" (`npm test`)
 
-354 vitest cases across every package and the app, in about ten seconds. The ones that
+About 350 vitest cases across every package and the app, in about ten seconds. The ones that
 carry weight:
 
 - **provenance**: every shipped per-100 g value traced back to the USDA files, or to the

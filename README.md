@@ -167,7 +167,7 @@ docs/                  architecture, models, datasets, testing, design, research
 ## Tests
 
 ```bash
-npm test                       # 354 unit tests, every shipped USDA value traced to its source
+npm test                       # about 350 unit tests, every shipped USDA value traced to its source
 npm run test:tracker           # every diary flow end to end
 npm run test:parity            # MyFitnessPal parity, feature by feature
 npm run test:nutrition-ui      # the numbers on screen against an independent calculation
