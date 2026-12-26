@@ -21,12 +21,15 @@ const shipped = [
 ];
 // SVG and XHTML namespaces are identifiers, not requests.
 const ALLOWED = /^https?:\/\/www\.w3\.org\//;
+// Search engines and link previews need the page's own full address. These tags
+// may name it and nothing else; the browser requests none of them.
+const OWN_ADDRESS = /<(?:link rel="canonical" href|meta property="og:(?:url|image)" content)="https:\/\/nutrilens-e4o\.pages\.dev\/(?:share\.png)?" \/>/g;
 
 describe('shipped app makes no network requests', () => {
   it('names no external origin', () => {
     const hits = [];
     for (const file of shipped) {
-      for (const m of readFileSync(file, 'utf8').matchAll(/https?:\/\/[^\s'"`)<>]+/g)) {
+      for (const m of readFileSync(file, 'utf8').replace(OWN_ADDRESS, '').matchAll(/https?:\/\/[^\s'"`)<>]+/g)) {
         if (!ALLOWED.test(m[0])) hits.push(`${relative(app, file)}: ${m[0]}`);
       }
     }

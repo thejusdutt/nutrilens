@@ -38,6 +38,7 @@ for (const url of assets) {
 /** Files nobody misses offline. Anything else in the build has to be precached. */
 const NOT_PRECACHED = [
   /^\/(sw\.js|_headers|404\.html)$/, // the worker itself, and files for the host
+  /^\/share\.png$/, // the picture other sites show for a link to the app
   /^\/(models\/|data\/barcodes-)/, // the app saves these into the model cache
 ];
 for (const entry of readdirSync(dist, { recursive: true, withFileTypes: true })) {

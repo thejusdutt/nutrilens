@@ -1,10 +1,12 @@
-# NutriLens
+# NutriLens: offline photo calorie counter and food diary
 
 **Take a photo of what you eat and see its calories, macros and 30 nutrients, all on your phone.**
 A complete food diary with a camera that needs no server: photos, barcodes and the diary
 never leave the device. There is no account and no telemetry, and once installed the app
 makes no network request at all (`app/test/no-network.test.js` fails the build if shipped
 code names another origin).
+
+**Try it: https://nutrilens-e4o.pages.dev**
 
 It covers what MyFitnessPal's free and Premium versions can do offline; the
 feature-by-feature table, with the test behind each row, is
